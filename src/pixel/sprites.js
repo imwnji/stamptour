@@ -1135,3 +1135,58 @@ export function swingChainSprite(seatY) {
   swingChainCache.set(seatY, spr)
   return spr
 }
+
+// 눈천사 (villageLayout NPCS 'angel') — 위에서 본, 눈밭에 등 대고 누운 아이 + 눈에 눌린 천사 자국
+//  아이: 머리가 위(북쪽), 팔·다리를 벌렸다 오므렸다. 프레임 0 = 팔 내리고 다리 모음 · 1 = 팔 옆으로 · 2 = 팔 머리 위로·다리 벌림
+//  바닥선(발치) = 그림 맨 아래. 자국은 아이 아래에 깔리는 납작한 그림 (외곽선 없음)
+export const ANGEL = { w: 26, h: 28 }
+export function angelKidSprites() {
+  const K = NPC_PAL.kidC
+  const kid = (f) => sprite(ANGEL.w, ANGEL.h, (P) => {
+    const cx = 13
+    // 팔 (몸 뒤에 먼저): 0 옆구리 · 1 수평 · 2 머리 위로 비스듬히
+    const arm = (side) => {
+      const sx = cx + side * 4 // 어깨
+      if (f === 0) { P.rect(side < 0 ? sx - 2 : sx + 1, 12, 2, 6, K.coatD); P.rect(side < 0 ? sx - 2 : sx + 1, 18, 2, 1, C.roofDark) }
+      else if (f === 1) { for (let k = 0; k < 6; k++) P.rect(sx + side * (1 + k), 12, 1, 2, K.coatD); P.rect(sx + side * 7, 12, 1, 2, C.roofDark) }
+      else { for (let k = 0; k < 6; k++) P.rect(sx + side * (1 + k), 11 - k, 1, 2, K.coatD); P.rect(sx + side * 7, 4, 1, 2, C.roofDark) }
+    }
+    arm(-1); arm(1)
+    // 다리: 모음 / 벌림 (장화 끝)
+    const legs = f === 2 ? [[9, -1], [16, 1]] : f === 1 ? [[10, -0.5], [15, 0.5]] : [[10, 0], [15, 0]]
+    for (const [x0, dir] of legs) {
+      for (let r = 0; r < 6; r++) P.rect(Math.round(x0 + dir * r * 0.5) - 1, 19 + r, 2, 1, K.leg)
+      P.rect(Math.round(x0 + dir * 3) - 1, 25, 2, 2, C.woodDark)
+    }
+    // 코트
+    P.rect(cx - 4, 11, 8, 9, K.coat); P.rect(cx + 2, 11, 2, 9, K.coatD); P.rect(cx - 4, 19, 8, 1, K.coatD)
+    P.px(cx - 1, 14, C.snowHi); P.px(cx - 1, 17, C.snowHi)
+    // 목도리
+    P.rect(cx - 4, 9, 8, 2, K.scarf); P.rect(cx - 4, 10, 8, 1, K.scarfD); P.rect(cx + 2, 11, 2, 3, K.scarf)
+    // 얼굴 (눈 감고 웃음) + 모자
+    P.rect(cx - 3, 4, 6, 5, K.skin); P.rect(cx - 3, 8, 6, 1, K.skinD)
+    P.px(cx - 2, 6, C.ink); P.px(cx + 1, 6, C.ink) // 감은 눈
+    P.px(cx - 3, 7, K.blush); P.px(cx + 2, 7, K.blush); P.px(cx - 1, 8, C.ink); P.px(cx, 8, C.ink) // 웃는 입
+    P.rect(cx - 4, 1, 8, 3, K.hat); P.rect(cx - 4, 3, 8, 1, K.hatD); P.rect(cx - 3, 1, 2, 1, K.hatL)
+    P.rect(cx - 1, 0, 2, 1, C.snowHi) // 방울
+  }, { outline: OUTLINE.decor })
+  return [kid(0), kid(1), kid(2)]
+}
+export function angelImprintSprite() {
+  const E = '#B7C8D8', F = '#D5E0E9', L = C.snowHi
+  return sprite(ANGEL.w + 8, ANGEL.h + 2, (P) => {
+    const cx = 17
+    // 날개: 팔이 쓸고 간 부채꼴 (위·옆) — 가장자리는 진하게, 안쪽엔 쓸린 결
+    P.ellipse(cx, 11, 15, 10, E); P.ellipse(cx, 11, 14, 9, F)
+    for (const r of [11, 7.5]) for (let a = -2.6; a <= -0.5; a += 0.32) {
+      P.px(Math.round(cx + Math.cos(a) * r), Math.round(11 + Math.sin(a) * r * 0.7), E)
+      P.px(Math.round(cx - Math.cos(a) * r), Math.round(11 + Math.sin(a) * r * 0.7), E)
+    }
+    // 치마: 다리가 쓸고 간 사다리꼴
+    for (let r = 0; r < 10; r++) { const hw = 5 + Math.round(r * 0.8); P.rect(cx - hw - 1, 18 + r, hw * 2 + 2, 1, E); P.rect(cx - hw, 18 + r, hw * 2, 1, F) }
+    // 머리 자국
+    P.ellipse(cx, 4, 5, 4, E); P.ellipse(cx, 4, 4, 3, F)
+    // 자국 둘레로 밀려난 눈 (밝게)
+    P.ellipse(cx - 15, 20, 2.5, 1.5, L); P.ellipse(cx + 15, 19, 2, 1.4, L); P.ellipse(cx - 9, 28.5, 2.2, 1.2, L); P.ellipse(cx + 10, 29, 2.6, 1.2, L)
+  }, { outline: false })
+}

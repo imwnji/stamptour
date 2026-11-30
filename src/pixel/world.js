@@ -318,6 +318,15 @@ function placeObjects() {
         // 아이: 2도트 앞줄 보정 · 엉덩이가 발치보다 4도트 위
         npc(x, z + 2 * d, (t) => ({ spr: K.down[4], dx, lift: 2 + SW.ground - seatY(t) - 4 }), SW.w)
       })
+    } else if (g.kind === 'angel') {
+      // 눈천사: 바닥에 천사 자국(정지) → 그 위에 누운 아이. 휘젓기 4번(0→1→2→1) 하고 잠깐 가만히 누워 쉼
+      const [x, z] = g.at
+      add('angel', S.angelImprintSprite(), x, z)
+      const F = S.angelKidSprites(), seq = [0, 1, 2, 1], FLAP = 0.18, N4 = 4 * seq.length * FLAP, REST = 1.8
+      npc(x, z + 1 / T, (t) => {
+        const q = (t + ph) % (N4 + REST)
+        return { spr: F[q < N4 ? seq[Math.floor(q / FLAP) % seq.length] : 0], lift: 2, noShadow: true }
+      }, S.ANGEL.w)
     } else if (g.kind === 'couple') {
       const [x, z] = g.at
       // 트리(왼쪽)를 바라보는 커플 — 가끔 여자가 트리를 가리킴
@@ -431,7 +440,7 @@ function drawGround({ objs, lamps }) {
     const w = o.spr.w, dx = SHADOW.dx, dy = SHADOW.dy
     if (o.kind === 'shop' || o.kind === 'house') p.rrect(Math.round(o.x - o.spr.ax + w * 0.08 + dx), o.y - 3 + dy, Math.round(w * 0.88), 5, 2, C.snowShade)
     else if (o.kind === 'tree') p.ellipse(o.x + dx, o.y - 1 + dy, w * 0.34, 2.4, C.snowShade)
-    else if (o.kind !== 'drift' && o.kind !== 'npc') p.ellipse(o.x + dx * 0.7, o.y - 0.5 + dy, w * 0.36, 1.6, C.snowShade)
+    else if (o.kind !== 'drift' && o.kind !== 'npc' && o.kind !== 'angel') p.ellipse(o.x + dx * 0.7, o.y - 0.5 + dy, w * 0.36, 1.6, C.snowShade)
   }
   return cv
 }
