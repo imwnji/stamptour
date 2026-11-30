@@ -19,7 +19,8 @@ const STAMP_FRAC = 0.52 // 도장 폭 = 종이 폭의 이 비율 — 좌우 도�
 // 도장별 크기 배율 — 그림 속 투명 여백이 커서 작아 보이는 도장만 (오른쪽·위 빈 곳을 채우게)
 const STAMP_SCALE = { dotle: 1.25 }
 const STEPS = [104, 32] // 빈 틈 장식(눈사람 + 눈덩이 넷) 크기 (css px, stampbook-snow.css --sb-snowrow = 52×16 도트 × 2)
-const STEPS_MIN = 52 // 같은 줄 도장 잉크 사이가 이만큼(px) 넘게 비면 눈사람 장식
+const SNOW_AFTER = ['favor', 'daechung', 'papier'] // 이 도장 바로 아래에 눈사람 + 눈덩이 넷 (파보르 · 인왕산 대충유원지 · 파피어프로스트)
+const SNOW_PAD = 10 // 위 도장 잉크와 장식 사이 (px)
 const ZIG = 0.03 // 줄마다 좌우로 살짝 비켜 찍는 정도 (종이 폭 비율) — 세로줄이 곧지 않고 지그재그
 const PRESS_MS = 300 // 도장 찍힘 길이 (styles.css @keyframes stampPress 와 맞춤)
 const REDUCED_MOTION = (() => {
@@ -192,6 +193,9 @@ function useStampLayout(ref) {
       const avgInkH = STAMP_BOOK.reduce((a, s) => a + (s.ink[3] - s.ink[1] + 1), 0) / STAMP_BOOK.length * k
       const stagger = Math.round((avgInkH + INK_GAP) / 2) // 오른쪽 줄이 내려가는 만큼
       const at = [], inks = []
+      // 눈사람 + 눈덩이 넷 (SNOW_AFTER 도장 바로 아래, 늘 같은 세 자리) — 자리를 먼저 잡아 두고 다음 도장들이 그 아래로 비켜 감
+      //  왼쪽 줄: 눈사람 왼쪽·눈덩이 오른쪽, 잉크 왼끝에 맞춤 / 오른쪽 줄: 뒤집어서 눈사람 오른쪽, 잉크 오른끝에 맞춤
+      const steps = [], obs = [] // obs = 도장 잉크 + 눈사람 장식 (부딪힘 검사용)
       STAMP_BOOK.forEach((s, i) => {
         const last = i === STAMP_BOOK.length - 1 && i % 2 === 0 // 홀수 개 마지막(펠트커피) = 가운데
         const row = Math.floor(i / 2)
@@ -206,39 +210,25 @@ function useStampLayout(ref) {
           x = i % 2 && !last ? G - 4 - (s.ink[2] + 1) * ki : x + (w - wi) / 2
           x = Math.round(Math.max(-s.ink[0] * ki, Math.min(G - (s.ink[2] + 1) * ki, x))) // 잉크만 종이 안에 (투명 여백은 밖으로 나가도 됨)
         }
-        // 잉크가 좌우로 겹치는 앞 도장들보다는 아래로
+        // 잉크가 좌우로 겹치는 앞 도장·장식보다는 아래로
         const [ix0, , ix1] = box(s, x, 0, ki)
-        inks.forEach(([x0, , x1, y1]) => { if (ix0 < x1 + 4 && x0 < ix1 + 4) y = Math.max(y, y1 + INK_GAP - s.ink[1] * ki) })
+        obs.forEach(([x0, , x1, y1]) => { if (ix0 < x1 + 4 && x0 < ix1 + 4) y = Math.max(y, y1 + INK_GAP - s.ink[1] * ki) })
         y = Math.max(0, Math.round(y))
         at.push([x, y, wi])
-        inks.push(box(s, x, y, ki))
+        const ink = box(s, x, y, ki)
+        inks.push(ink)
+        obs.push(ink)
+        if (SNOW_AFTER.includes(s.storeId)) {
+          const right = i % 2 === 1 && !last
+          const sx = Math.round(right ? Math.min(G - STEPS[0], ink[2] - STEPS[0]) : Math.max(0, ink[0]))
+          let sy = ink[3] + SNOW_PAD
+          obs.forEach(([x0, , x1, y1]) => { if (sx < x1 + 6 && x0 < sx + STEPS[0] + 6 && y1 > sy - 6) sy = Math.max(sy, y1 + 6) })
+          sy = Math.round(sy)
+          steps.push([sx, sy, right])
+          obs.push([sx, sy, sx + STEPS[0], sy + STEPS[1]])
+        }
       })
-      const height = Math.ceil(Math.max(...at.map(([, y, wi]) => y + wi * 0.75)))
-      // 같은 줄 위아래 도장 사이가 유난히 비면(잉크 사이 STEPS_MIN 이상) 눈사람 + 눈덩이 넷 — 다른 도장 잉크엔 안 닿게
-      //  왼쪽 줄: 눈사람 왼쪽·눈덩이 오른쪽 / 오른쪽 줄: 뒤집어서 눈사람 오른쪽
-      //  가운데 마지막 도장(펠트커피)은 그 사이 대신 위 도장(파피어프로스트) 바로 아래, 잉크 왼끝에 맞춰
-      const steps = []
-      const hits = (r) => inks.some(([x0, y0, x1, y1]) => r[0] < x1 + 6 && x0 < r[2] + 6 && r[1] < y1 + 6 && y0 < r[3] + 6)
-      for (let i = 2; i < STAMP_BOOK.length; i++) {
-        const a = inks[i - 2], b = inks[i], gap = b[1] - a[3]
-        if (i === STAMP_BOOK.length - 1 && i % 2 === 0) {
-          // 파피어프로스트 아래 여백: 잉크 왼끝 정렬, 바로 아래부터 조금씩 내려 보며 빈 자리
-          const x = Math.round(Math.max(0, a[0]))
-          for (const dy of [10, 18, 26, 34, 42, 50]) {
-            const y = Math.round(a[3] + dy)
-            if (!hits([x, y, x + STEPS[0], y + STEPS[1]])) { steps.push([x, y, false]); break }
-          }
-          continue
-        }
-        if (gap < STEPS_MIN) continue
-        const cy = Math.round((a[3] + b[1]) / 2 - STEPS[1] / 2)
-        // 눈사람이 바깥 끝 쪽: 왼쪽 줄은 위아래 도장 잉크 왼끝에, 오른쪽 줄은 잉크 오른끝에 맞춤 → 안 되면 안쪽으로 조금씩
-        const cx = i % 2 ? Math.max(a[2], b[2]) - STEPS[0] : Math.min(a[0], b[0])
-        for (const dx of [0, 10, 20, 30, 40]) {
-          const x = Math.round(Math.max(0, Math.min(G - STEPS[0], cx + (i % 2 ? -dx : dx))))
-          if (!hits([x, cy, x + STEPS[0], cy + STEPS[1]])) { steps.push([x, cy, i % 2 === 1]); break }
-        }
-      }
+      const height = Math.ceil(Math.max(...at.map(([, y, wi]) => y + wi * 0.75), ...steps.map(([, y]) => y + STEPS[1])))
       setLay({ w, at, height, steps })
     }
     calc()
