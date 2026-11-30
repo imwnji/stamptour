@@ -8,6 +8,7 @@ import { STORES } from './data/stores.js'
 import { placeholderPhoto } from './lib/photo.js'
 import PixelMap from './pixel/PixelMap.jsx'
 import PaperMap from './ui/PaperMap.jsx'
+import MoodPicker from './ui/MoodPicker.jsx'
 
 const DEMO_NOTES = ['손 시린 날엔 역시 라떼', '엽서 세 장 득템!', '국물이 진짜 따뜻했다', '창밖 인왕산이 하얘', '필름 한 롤 맡기고 옴', '유자차 김이 모락모락', '슈크림 붕어빵 최고']
 
@@ -19,6 +20,7 @@ export default function App() {
   const journal = useApp((s) => s.journal)
   const toast = useApp((s) => s.toast)
   const paperMap = useApp((s) => s.paperMap)
+  const moodOpen = useApp((s) => s.moodOpen)
 
   useEffect(() => {
     ;(async () => {
@@ -53,6 +55,7 @@ export default function App() {
         </div>
       )}
       {paperMap && <PaperMap />}
+      {moodOpen && <MoodPicker />}
       {activeStore && <StoreSheet key={activeStore} />}
       {stampOpen && <StampScreen />}
       {journal && <Journal />}

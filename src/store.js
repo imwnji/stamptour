@@ -22,6 +22,7 @@ export const useApp = create((set, get) => ({
   journalPage: null, // storeId (기록 보기)
   complete: false, // 완성 페이지
   paperMap: false, // 종이 지도 (매장 한눈에 보고 바로 이동)
+  moodOpen: false, // "무엇을 하고 싶나요?" 추천 (식사·디저트·산책별 가게)
   freshStamp: null, // 방금 찍힌 매장 (저널 반짝임)
   seenStamps: [], // 저널에서 확인한 도장 (저널 버튼 배지 = 아직 안 본 새 도장 수)
   postcard: null, // { storeId, t } 건물 엽서 부착 연출
@@ -60,7 +61,7 @@ export const useApp = create((set, get) => ({
   // 꾹 누르기: 걸어가지 않고 정보 카드만. 이미 그 가게 앞이면 평소 카드(도장 가능)
   peekStore(storeId) {
     const s = get()
-    if (s.walkTarget || s.phase !== 'map' || s.activeStore || s.journal || s.paperMap) return
+    if (s.walkTarget || s.phase !== 'map' || s.activeStore || s.journal || s.paperMap || s.moodOpen) return
     s.markHintSeen()
     set({ activeStore: storeId, peek: s.avatarNode !== 'f_' + storeId })
   },
@@ -118,10 +119,13 @@ export const useApp = create((set, get) => ({
   // 걷는 중 순간이동: 남은 길을 건너뛰고 바로 가게 앞 (도착 처리 arrived 는 PixelMap 이 그대로 부름)
   warpWalk: () => { if (get().walkTarget) set({ warp: Date.now() }) },
   closePaperMap: () => set({ paperMap: false }),
+  openMood: () => set({ moodOpen: true }),
+  closeMood: () => set({ moodOpen: false }),
 
   goToStore(storeId) {
     set({
       paperMap: false,
+      moodOpen: false,
       journal: null,
       journalPage: null,
       complete: false,

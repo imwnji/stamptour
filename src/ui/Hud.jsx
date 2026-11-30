@@ -1,6 +1,7 @@
 import { useApp } from '../store.js'
 import { STORES, STORE_BY_ID } from '../data/stores.js'
 import { diaryDate } from '../lib/photo.js'
+import { PixelIcon } from './MoodPicker.jsx'
 
 // 날씨 아이콘: 16x15 도트 눈송이 (칸 하나 = 1px, 굵은 가지 6갈래)
 const SNOW = [
@@ -36,6 +37,7 @@ export default function Hud() {
   const activeStore = useApp((s) => s.activeStore)
   const openJournal = useApp((s) => s.openJournal)
   const openPaperMap = useApp((s) => s.openPaperMap)
+  const openMood = useApp((s) => s.openMood)
   const warpWalk = useApp((s) => s.warpWalk)
   const count = Object.keys(stamps).length
   const seenStamps = useApp((s) => s.seenStamps)
@@ -79,6 +81,13 @@ export default function Hud() {
           {unseen > 0 && <em aria-label={`새 도장 ${unseen}개`}>{unseen}</em>}
         </button>
       </header>
+      {/* 무엇을 하고 싶나요? 버튼 (왼쪽 아래, 걷는 중엔 숨김) — 식사·디저트·산책별 가게 추천 */}
+      {show && !activeStore && !walkTarget && (
+        <button className="map-fab mood-fab" onClick={openMood} aria-label="무엇을 하고 싶나요? 가게 추천 열기">
+          <PixelIcon name="ask" />
+          <span>무엇을 하고 싶나요?</span>
+        </button>
+      )}
       {/* 마을 지도 버튼 (걷는 중엔 숨김) */}
       {show && !activeStore && !walkTarget && (
         <button className="map-fab" onClick={openPaperMap} aria-label="마을 지도 열기">

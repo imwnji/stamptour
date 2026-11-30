@@ -5,7 +5,7 @@
 //        나무는 경계·뒤편에 작은 군집으로, 소품은 목적 있는 몇 자리에만.
 import { MAP_W, MAP_H, STREETS, PLAZAS, distToStreets, rectDist } from '../data/map.js'
 import { STORES } from '../data/stores.js'
-import { TREES, PROPS, NPCS, HOUSES } from '../data/villageLayout.js'
+import { TREES, PROPS, NPCS, HOUSES, LIGHTS } from '../data/villageLayout.js'
 import { C } from './colors.js'
 import { rng, mirror } from './draw.js'
 import { MAP_SEED, PIXEL_UNIT, SHOP, TREE, VIEW, HOUSE } from './design.js'
@@ -26,7 +26,7 @@ export const CONTENT = (() => {
   PLAZAS.forEach((p) => { grow([p.rect[0], p.rect[1]]); grow([p.rect[2], p.rect[3]]) })
   STORES.forEach((s) => s.door && grow([s.door[0], s.door[1] - 5]))
   const m = VIEW.bounds
-  return { x0: Math.max(0, X(x0 - m)), x1: Math.min(GW, X(x1 + m)), y0: Math.max(0, Y(z0 - m)), y1: Math.min(GH, Y(z1 + m)) }
+  return { x0: Math.max(0, X(x0 - m)), x1: Math.min(GW, X(x1 + m)), y0: Math.max(0, Y(z0 - m - VIEW.boundsTop)), y1: Math.min(GH, Y(z1 + m)) }
 })()
 
 
@@ -142,13 +142,13 @@ function placeObjects() {
     lamp: () => S.festiveLampSprite(false), lampBanner: () => S.festiveLampSprite(true), bench: () => S.benchSprite(),
     snowman: () => S.snowmanSprite(0), snowman2: () => S.snowmanSprite(1), sign: () => S.signpostSprite(), fence: () => S.fenceSprite(),
     xmas: () => S.plazaTreeSprite(), gift: () => S.giftSprite(C.roof, C.snowHi),
-    gift2: () => S.giftSprite(C.sky, C.roof), table: () => S.outdoorTableSprite(0), table2: () => S.outdoorTableSprite(1), table3: () => mirror(S.outdoorTableSprite(2)), ribbonPine: () => S.ribbonPineSprite(), rock: () => S.buriedRockSprite(0),
+    gift2: () => S.giftSprite(C.sky, C.roof), table: () => S.outdoorTableSprite(0), table2: () => S.outdoorTableSprite(1), table3: () => mirror(S.outdoorTableSprite(2)), bistro: () => S.bistroSetSprite(), ribbonPine: () => S.ribbonPineSprite(), rock: () => S.buriedRockSprite(0),
   }
   const cache = {}
   const lamps = []
   PROPS.forEach(([kind, x, z]) => {
     const spr = (cache[kind] ||= SPR[kind]())
-    if (shopDist(x, z) < 0.3 || onLane(x, z, 0.2)) warn('소품이 가게·입구를 가림:', kind, x, z)
+    if ((shopDist(x, z) < 0.3 && kind !== 'bistro') || onLane(x, z, 0.2)) warn('소품이 가게·입구를 가림:', kind, x, z) // bistro = 일부러 가게 바로 앞에 붙임
     if (inHouse(x, z)) warn('소품이 주택과 겹침:', kind, x, z)
     add(kind === 'lampBanner' ? 'lamp' : kind.startsWith('table') ? 'table' : kind, spr, x, z)
     if (kind.startsWith('lamp')) lamps.push([x, z])
@@ -158,6 +158,37 @@ function placeObjects() {
   const N = S.npcSprites()
   const npc = (x, z, anim, cull = 24) => { if (distToStreets(x, z) < 0.2 && !PLAZAS.some((p) => rectDist(x, z, ...p.rect) < 0)) warn('NPC 가 길 위:', x, z); if (inHouse(x, z)) warn('NPC 가 주택과 겹침:', x, z); return add('npc', N.kidA.left[0], x, z, { anim, cull }) }
   const frameAt = (t, fps, n) => Math.floor(t * fps) % n
+  // 눈 위 흔적 (ground.js 가 바닥에 미리 찍음): 동선 발자국 + 아이들 놀이터의 밟혀 녹은 얼룩
+  const tracks = [] // { pts: [[x, y]…] (px, 꺾은선), foot: 'shoe'|'kid'|'paw', lanes: [옆 오프셋…] }
+  const slush = [] // [cx, cy, rx, ry] (px) — 겹치는 타원들을 합친 영역이 얼룩
+  const trail = (xa, xb, y, foot, lanes = [0]) => tracks.push({ pts: [[Math.min(xa, xb), y], [Math.max(xa, xb), y]], foot, lanes })
+  // 가장 가까운 길·광장 가장자리 점 (칸) — 사각형에 가두면 바깥 점의 최근접점
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
+  const nearestRoad = (x, z) => {
+    let best = null, bd = Infinity
+    const see = (px, pz) => { const d = Math.hypot(px - x, pz - z); if (d < bd) { bd = d; best = [px, pz] } }
+    STREETS.forEach((s) => {
+      for (let i = 0; i < s.pts.length - 1; i++) {
+        const [a, b] = [s.pts[i], s.pts[i + 1]]
+        see(clamp(x, Math.min(a[0], b[0]) - s.half, Math.max(a[0], b[0]) + s.half), clamp(z, Math.min(a[1], b[1]) - s.half, Math.max(a[1], b[1]) + s.half))
+      }
+    })
+    PLAZAS.forEach((p) => see(clamp(x, p.rect[0], p.rect[2]), clamp(z, p.rect[1], p.rect[3])))
+    return best
+  }
+  // 길가에서 걸어 들어온 발자국: 가장 가까운 길 가장자리 → 목적지(칸), 살짝 구불구불. stop = 목적지 앞에서 멈추는 거리(칸)
+  const walkIn = (x, z, foot = 'kid', lanes = [0], stop = 0.4, seed = 0) => {
+    const [rx, rz] = nearestRoad(x, z)
+    const L = Math.hypot(x - rx, z - rz)
+    if (L < 0.8) return
+    const ux = (x - rx) / L, uz = (z - rz) / L, ex = x - ux * stop, ez = z - uz * stop
+    const pts = [[X(rx), Y(rz)]]
+    const wob = [0.33, 0.66].map((f, k) => (Math.sin(seed * 2.3 + k * 1.9) * 0.35) * Math.min(1, L / 4))
+    ;[0.33, 0.66].forEach((f, k) => pts.push([X(rx + (ex - rx) * f - uz * wob[k]), Y(rz + (ez - rz) * f + ux * wob[k])]))
+    pts.push([X(ex), Y(ez)])
+    tracks.push({ pts, foot, lanes })
+  }
+  const trodden = (x, z, rx, ry) => slush.push([X(x), Y(z), rx * T, ry * T])
   // 0..1 왕복 위치 (끝에서 pause 초 쉼) → { u, dir, moving }
   const pingpong = (t, dur, pause) => {
     const P = 2 * (dur + pause)
@@ -186,6 +217,8 @@ function placeObjects() {
         })
         objs.push({ kind: 'drift', spr: S.driftSprite(14, 300 + k * 41 + gi), x: X(cx + side * (gap + 0.9)), y: Y(cz) + 2 }) // 눈 방벽
       })
+      trodden(cx, cz, gap + 1.6, 1.7)
+      walkIn(cx - gap, cz, 'kid', [0], 0.3, 1); walkIn(cx + gap, cz, 'kid', [0], 0.3, 2)
       // 날아가는 눈덩이 (두 아이 사이 포물선)
       npc(cx, cz + 0.05, (t) => {
         const p = (t + ph) % CYC, thrower = p < HALF ? 0 : 1, q = p % HALF
@@ -196,6 +229,8 @@ function placeObjects() {
     } else if (g.kind === 'snowman') {
       const [x, z] = g.at
       add('snowman', S.snowmanSprite(1), x, z)
+      trodden(x, z + 0.1, 2.4, 1.3)
+      walkIn(x - 1.25, z + 0.1, 'kid', [0], 0.3, 3); walkIn(x + 1.3, z + 0.15, 'kid', [0], 0.3, 4)
       npc(x - 1.25, z + 0.1, (t) => { const f = frameAt(t + ph, 2.5, 2) ? 3 : 0; return { spr: N.kidC.right[f], lift: f ? 1 : 0 } })
       npc(x + 1.3, z + 0.15, (t) => { const f = frameAt(t + ph + 0.2, 2.5, 2) ? 0 : 3; return { spr: N.kidD.left[f], lift: f ? 1 : 0 } })
     } else if (g.kind === 'stroll' || g.kind === 'walkDog') {
@@ -206,6 +241,9 @@ function placeObjects() {
         const m = pingpong(t + ph, dur, pause)
         return { dx: Math.round(-L / 2 + m.u * L + lead * m.dir * T), dir: m.dir, moving: m.moving }
       }
+      // 발자국: 끝에서 끝까지 왕복한 길 (앞서가는 만큼 양끝을 늘림)
+      if (g.kind === 'stroll') trail(X(x0 - 0.5), X(x1 + 0.5), Y(g.z), 'shoe', [-2, 2]) // 두 사람 → 두 줄
+      else { trail(X(x0), X(x1), Y(g.z), 'shoe', [0]); trail(X(x0 - 1.5), X(x1 + 1.5), Y(g.z + 0.05), 'paw', [2]) }
       if (g.kind === 'stroll') {
         // 커플: 앞뒤로 나란히 (여자가 0.95칸 앞), 걸을 때 다리 번갈아
         for (const [who, lead] of [['woman', 0.5], ['man', -0.45]]) {
@@ -237,6 +275,7 @@ function placeObjects() {
     } else if (g.kind === 'cat') {
       // 고양이: 천천히 왔다 갔다, 끝에서는 앉아서 꼬리 흔들기
       const [x0, x1] = g.x, L = (x1 - x0) * T, dur = (x1 - x0) / 0.8, pause = 2.4
+      trail(X(x0), X(x1), Y(g.z), 'paw', [0])
       npc((x0 + x1) / 2, g.z, (t) => {
         const m = pingpong(t + ph, dur, pause), C2 = N.cat
         const f = m.moving ? [1, 0, 2, 0][frameAt(t, 6, 4)] : frameAt(t, 1.5, 2) ? 3 : 0
@@ -262,6 +301,9 @@ function placeObjects() {
       const gx = (px) => px + 1 - AX // 그림 x → 발치 기준 dx
       const sitDrop = 2 // 앉은 그림은 엉덩이가 발바닥보다 위 → 그만큼 내림
       const walkFrom = gx(L.chute[1] + 6), walkTo = gx(L.ladderX)
+      trail(X(x) + walkFrom, X(x) + walkTo, Y(z) + F, 'kid', [-1, 2])
+      trodden(x - 0.6, z + 0.1, 3.6, 1.6)
+      walkIn(x, z + 0.3, 'kid', [-2, 2], 0.6, 5)
       const P = [2.2, 0.9, 0.5, 0.8, 0.5] // 돌아오기 · 사다리 · 발판 · 미끄럼 · 착지
       const CYC = P.reduce((a, b) => a + b, 0)
       ;[[N.kidA, 0], [N.kidB, CYC / 2]].forEach(([K, off]) => {
@@ -291,6 +333,8 @@ function placeObjects() {
       // 시소: 판 기울기(-4..4)에 맞춰 양 끝 아이가 오르내림
       const [x, z] = g.at, SS = S.SEESAW, AX = Math.floor((SS.w + 2) / 2)
       const frames = Array.from({ length: 9 }, (_, i) => S.seesawSprite(i - 4))
+      trodden(x, z + 0.1, 2.8, 1.3)
+      walkIn(x, z + 0.3, 'kid', [-2, 2], 0.6, 6)
       const tilt = (t) => Math.round(4 * Math.sin((t + ph) * 1.9))
       npc(x, z, (t) => ({ spr: frames[tilt(t) + 4] }), SS.w)
       for (const [K, px, face] of [[N.kidC, 6, 'right'], [N.kidD, 37, 'left']]) {
@@ -300,6 +344,8 @@ function placeObjects() {
       // 그네: 그네틀(정지) → 줄·의자 → 아이 순서로 1도트씩 앞줄에 둬서 늘 이 순서로 겹침
       const [x, z] = g.at, SW = S.SWING, AX = Math.floor((SW.w + 2) / 2), d = 1 / T
       add('swing', S.swingFrameSprite(), x, z)
+      trodden(x, z + 0.2, 2.6, 1.3)
+      walkIn(x, z + 0.4, 'kid', [-2, 2], 0.6, 7)
       const PER = 2.6 // 한 번 왕복 (초)
       SW.seats.forEach((sx, i) => {
         const K = i ? N.kidB : N.kidC
@@ -319,11 +365,37 @@ function placeObjects() {
       // 눈천사: 바닥에 천사 자국(정지) → 그 위에 누운 아이. 휘젓기 4번(0→1→2→1) 하고 잠깐 가만히 누워 쉼
       const [x, z] = g.at
       add('angel', S.angelImprintSprite(), x, z)
+      walkIn(x, z - 0.4, 'kid', [0], 1.0, 8) // 길에서 걸어와 눕기 직전 자리까지
       const F = S.angelKidSprites(), seq = [0, 1, 2, 1], FLAP = 0.18, N4 = 4 * seq.length * FLAP, REST = 1.8
       npc(x, z + 1 / T, (t) => {
         const q = (t + ph) % (N4 + REST)
         return { spr: F[q < N4 ? seq[Math.floor(q / FLAP) % seq.length] : 0], lift: 2, noShadow: true }
       }, S.ANGEL.w)
+    } else if (g.kind === 'dragDog') {
+      // 강아지가 위아래로 뛰고, 주인은 같은 길을 LAG 초 늦게 따라 끌려감 → 끝에서 강아지가 돌면 주인을 지나쳐 다시 끌고 감
+      //  두 물체 모두 구간 가운데를 땅 위치로 두고, 위아래 움직임은 lift(위 +)로
+      const { x } = g, [zN, zS] = g.z, mid = (zN + zS) / 2, L = (zS - zN) * T
+      const RUN = (zS - zN) / 3.2, PAUSE = 0.3, LAG = 0.7 // 강아지 3.2칸/초 · 끝에서 킁킁 · 주인은 0.7초(≈2.2칸) 뒤 → 위로 갈 때 강아지가 주인 머리에 겹치지 않게
+      const at = (tt) => { const m = pingpong(tt + ph, RUN, PAUSE); return { off: -L / 2 + m.u * L, dir: m.dir, moving: m.moving } } // off: 가운데 기준 아래(+) px
+      // 발자국: 주인 구두 자국 + 그 옆 강아지 발자국 (위아래로 오간 길 전체)
+      tracks.push({ pts: [[X(x) - 2, Y(zN)], [X(x) - 2, Y(zS)]], foot: 'shoe', lanes: [0] })
+      tracks.push({ pts: [[X(x) + 3, Y(zN) - 4], [X(x) + 3, Y(zS) + 2]], foot: 'paw', lanes: [0] })
+      // 주인 (산책하던 사람 그림 재사용): 끌려가며 몸이 좌우로 휘청, 강아지가 방향을 틀 때 팔이 확 당겨짐(손 든 프레임)
+      npc(x, mid, (t) => {
+        const m = at(t - LAG), d = at(t), K = N.walker
+        const face = m.dir > 0 ? K.down : K.up
+        const yank = d.dir !== m.dir // 강아지는 벌써 돌았는데 주인은 아직 → 확 당겨짐
+        const f = yank ? 3 : m.moving ? [1, 0, 2, 0][frameAt(t, 10, 4)] : 0
+        const wob = m.moving ? (frameAt(t, 7, 2) ? 1 : -1) : 0
+        const hx = X(x) + wob + (m.dir > 0 ? 4 : -4), hy = Y(mid) + Math.round(m.off) - 12 // 손
+        const gx = X(x), gy = Y(mid) + Math.round(d.off) - 6 // 강아지 목
+        return { spr: face[f], dx: wob, lift: -Math.round(m.off) + (m.moving && f % 2 ? 1 : 0), shadowDy: Math.round(m.off), rope: [hx, hy, gx, gy] }
+      }, 16)
+      npc(x, mid - 0.02, (t) => { // 강아지를 주인보다 먼저(뒤에) 그림 — 지나칠 때 주인 뒤로
+        const d = at(t), D = N.dog
+        const f = d.moving ? 1 + frameAt(t, 10, 2) : frameAt(t, 2, 2) * 2 // 쉴 땐 꼬리 흔들며 킁킁
+        return { spr: (d.dir > 0 ? D.down : D.up)[f], lift: -Math.round(d.off) + (d.moving && f === 1 ? 1 : 0), shadowDy: Math.round(d.off) }
+      }, 16)
     } else if (g.kind === 'couple') {
       const [x, z] = g.at
       // 트리(왼쪽)를 바라보는 커플 — 가끔 여자가 트리를 가리킴
@@ -333,8 +405,34 @@ function placeObjects() {
     }
   })
 
+  // 6) 크리스마스 전구 줄 (villageLayout LIGHTS) — 양 끝 나무 기둥(모서리는 함께 씀) + 처진 전구 줄
+  //  가로 줄은 한 장(땅 위치로 y 정렬), 세로 줄은 16도트씩 잘라 조각마다 y 정렬 → 지나가는 사람과 앞뒤가 자연스럽게
+  //  전구는 0.7초마다 색이 한 칸씩 돌아감 (움직임 줄이기 설정이면 멈춤 — PixelMap 이 t=0 으로 그림)
+  const pole = S.lightPoleSprite(), poles = new Set()
+  const lit = (spr0, spr1, x, y, ph) => objs.push({ kind: 'npc', deco: 'lights', spr: spr0, x, y, cull: Math.max(8, spr0.w), anim: (t) => ({ spr: Math.floor((t + ph) / 0.7) % 2 ? spr1 : spr0, noShadow: true }) })
+  LIGHTS.forEach(([x0, z0, x1, z1], li) => {
+    for (const [x, z] of [[x0, z0], [x1, z1]]) {
+      const key = x + ',' + z
+      if (poles.has(key)) continue
+      poles.add(key); add('lamp', pole, x, z)
+      if (distToStreets(x, z) < 0.2 && !PLAZAS.some((p) => rectDist(x, z, ...p.rect) < 0.6)) warn('전구 기둥이 길 위:', x, z)
+    }
+    const ph = li * 0.31
+    if (z0 === z1) { // 가로 줄
+      const len = X(x1) - X(x0)
+      lit(S.lightStrandH(len, 0), S.lightStrandH(len, 1), X(x0), Y(z0), ph)
+    } else { // 세로 줄: 처지며 가장 가까운 광장 가운데 쪽으로 살짝 휨
+      const near = PLAZAS.reduce((m, p) => { const d = rectDist(x0, (z0 + z1) / 2, ...p.rect); return d < m.d ? { d, p } : m }, { d: Infinity, p: null }).p
+      const px = X(x0), py0 = Y(z0), len = Y(z1) - py0, dir = near ? Math.sign((near.rect[0] + near.rect[2]) / 2 - x0) || 1 : 1
+      for (let a = 0; a < len; a += T) {
+        const b = Math.min(len, a + T)
+        lit(S.lightStrandSlice(len, a, b, 0, dir), S.lightStrandSlice(len, a, b, 1, dir), px, py0 + b, ph)
+      }
+    }
+  })
+
   objs.sort((a, b) => a.y - b.y)
-  return { objs, buildings, lamps, shopRects }
+  return { objs, buildings, lamps, shopRects, tracks, slush }
 }
 
 // ── 바닥 ── ground.js (길 실루엣·돌바닥·눈밭 명암·접지 그림자). 움직이는 아바타·NPC 는 바닥에 합치지 않음

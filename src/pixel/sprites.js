@@ -1,7 +1,7 @@
 // 도트 스프라이트 — 전부 코드로 한 픽셀씩 그림 (외부 이미지 없음)
 //  1칸(월드 1) = 16px. 빛은 왼쪽 위에서. 외곽선은 draw.js autoOutline 이 자동으로.
 import { C, shade, mix } from './colors.js'
-import { sprite, mirror, withScale } from './draw.js'
+import { sprite, mirror, withScale, canvas } from './draw.js'
 import { shopIcon } from './shopIcons.js'
 import { OUTLINE, HOUSE } from './design.js'
 
@@ -719,13 +719,13 @@ export function driftSprite(w, seed) {
 
 // ── 아바타: 주홍 니트 모자 + 남색 더플코트 + 겨자색 목도리 여행자 (아래·위·왼쪽·오른쪽, 걷기 3프레임 + 손 흔들기) ──
 // 내 아바타 (가게 탐방하는 플레이어) — 마을 사람들과 같은 그림체지만 한눈에 튀게:
-//  빨간 니트 모자 + 남색 코트는 그대로, 빨강·흰 줄무늬 목도리 + 겨자색 도장책 배낭 + 진한 외곽선 + 1.2배 (AVATAR_LOOK)
+//  빨간 니트 모자 + 남색 코트는 그대로, 빨강·흰 줄무늬 목도리 + 겨자색 도장책 배낭 + 진한 외곽선 + 4/3배 (AVATAR_LOOK)
 const AVATAR = {
   hat: '#D6553F', hatD: '#A9402F', hatL: '#EC8A72', hair: '#6B4433', hairD: '#4E3127', skin: '#FFDCC4', skinD: '#F0B89F', coat: '#43507A', coatD: '#2F3858', leg: '#5A5150', blush: '#F3A3A3',
   scarf: '#D6553F', scarfD: '#A9402F', stripe: '#F7F2E8', // 줄무늬 목도리
   pack: '#E9A93A', packD: '#B97F22', packL: '#F6CB72', // 도장책 배낭
 }
-export const AVATAR_LOOK = { scale: 1.2, outline: 0.85 }
+export const AVATAR_LOOK = { scale: 4 / 3, outline: 0.85 } // scale: 정수면 1배로 그린 뒤 도트를 scale×scale 블록으로 키움(가장 깔끔), 아니면 그 배율로 다시 그림
 
 function avatarPaint(dir, frame, AV = AVATAR) {
   return (P) => {
@@ -800,7 +800,16 @@ function avatarPaint(dir, frame, AV = AVATAR) {
 }
 
 export function avatarSprites() {
-  const make = (dir) => withScale(AVATAR_LOOK.scale, () => [0, 1, 2, 3].map((f) => sprite(17, 24, avatarPaint(dir, f), { outline: AVATAR_LOOK.outline })))
+  const k = AVATAR_LOOK.scale
+  const up = (spr) => { // 최근접 확대 (번짐 없음)
+    const cv = canvas(spr.w * k, spr.h * k), c = cv.getContext('2d')
+    c.imageSmoothingEnabled = false
+    c.drawImage(spr.cv, 0, 0, spr.w * k, spr.h * k)
+    return { cv, w: spr.w * k, h: spr.h * k, ax: spr.ax * k, ay: spr.ay * k }
+  }
+  const make = (dir) => Number.isInteger(k)
+    ? [0, 1, 2, 3].map((f) => up(sprite(17, 24, avatarPaint(dir, f), { outline: AVATAR_LOOK.outline })))
+    : withScale(k, () => [0, 1, 2, 3].map((f) => sprite(17, 24, avatarPaint(dir, f), { outline: AVATAR_LOOK.outline })))
   const left = make('left')
   return { down: make('down'), up: make('up'), left, right: left.map(mirror) }
 }
@@ -827,6 +836,9 @@ export function npcSprites() {
   for (const id of ['man', 'woman', 'walker']) out[id] = person(NPC_PAL[id], 1)
   const left = [0, 1, 2].map((f) => sprite(15, 11, dogPaint(f), { outline: OUTLINE.decor }))
   out.dog = { left, right: left.map(mirror) }
+  // 위아래로 뛰는 강아지: down = 앞모습(이쪽으로), up = 뒷모습(멀어짐). 0 서기 · 1/2 달리기
+  out.dog.down = [0, 1, 2].map((f) => sprite(11, 12, dogFrontPaint(f), { outline: OUTLINE.decor }))
+  out.dog.up = [0, 1, 2].map((f) => sprite(11, 12, dogBackPaint(f), { outline: OUTLINE.decor }))
   const catL = [0, 1, 2, 3].map((f) => sprite(13, 10, catWalkPaint(f), { outline: OUTLINE.decor }))
   out.cat = { left: catL, right: catL.map(mirror) }
   const magL = [0, 1, 2].map((f) => sprite(10, 8, magpiePaint(f), { outline: 0.3 }))
@@ -836,6 +848,36 @@ export function npcSprites() {
   return out
 }
 // 강아지 (왼쪽 보기): f 0 서기(꼬리 위) · 1/2 달리기(다리·꼬리 번갈아)
+// 강아지 앞모습 (이쪽으로 달려옴): 귀 펄럭 · 혀 · 앞다리 번갈아
+function dogFrontPaint(f) {
+  const fur = '#D9A66B', furD = '#B4834F', furL = '#EDC995'
+  return (P) => {
+    const flap = f === 1 ? 1 : 0
+    P.rect(1, 1 + flap, 2, 3, furD); P.rect(8, 2 - flap, 2, 3, furD) // 귀 (달릴 때 펄럭)
+    P.rect(3, 1, 5, 4, fur); P.rect(3, 1, 5, 1, furL) // 머리
+    P.px(4, 2, C.ink); P.px(6, 2, C.ink) // 눈
+    P.rect(4, 3, 3, 2, furL); P.px(5, 3, C.ink) // 주둥이 · 코
+    if (f) P.px(5, 5, '#E58FA0') // 헥헥 혀
+    P.rect(3, 6, 5, 1, C.roof) // 빨간 목줄
+    P.rect(3, 7, 5, 3, fur); P.rect(4, 7, 3, 2, furL); P.rect(7, 7, 1, 3, furD) // 가슴
+    const a = f === 1 ? 1 : 0, b = f === 2 ? 1 : 0
+    P.rect(3, 10, 1, 2 - b, fur); P.rect(7, 10, 1, 2 - a, furD) // 앞다리
+    P.px(2, 9 + a, furD); P.px(8, 9 + b, furD) // 뒷다리 끝 살짝
+  }
+}
+// 강아지 뒷모습 (멀어져 달림): 꼬리 좌우 · 뒷다리 번갈아
+function dogBackPaint(f) {
+  const fur = '#D9A66B', furD = '#B4834F', furL = '#EDC995'
+  return (P) => {
+    P.rect(2, 0, 2, 2, furD); P.rect(7, 0, 2, 2, furD) // 귀
+    P.rect(3, 0, 5, 3, fur); P.rect(3, 0, 5, 1, furL) // 뒤통수
+    P.rect(3, 3, 5, 1, C.roof) // 목줄
+    P.rect(2, 4, 7, 5, fur); P.rect(7, 4, 2, 5, furD); P.rect(3, 4, 2, 3, furL) // 등
+    if (f === 2) P.rect(1, 4, 1, 3, furD); else P.rect(9, 4 - (f ? 1 : 0), 1, 3, furD) // 꼬리 흔들기
+    const a = f === 1 ? 1 : 0, b = f === 2 ? 1 : 0
+    P.rect(3, 9, 1, 3 - a, fur); P.rect(7, 9, 1, 3 - b, furD) // 뒷다리
+  }
+}
 function dogPaint(f) {
   const fur = '#D9A66B', furD = '#B4834F', furL = '#EDC995'
   return (P) => {
@@ -1203,4 +1245,73 @@ export function angelImprintSprite() {
     // 자국 둘레로 밀려난 눈 (밝게)
     P.ellipse(cx - 15, 20, 2.5, 1.5, L); P.ellipse(cx + 15, 19, 2, 1.4, L); P.ellipse(cx - 9, 28.5, 2.2, 1.2, L); P.ellipse(cx + 10, 29, 2.6, 1.2, L)
   }, { outline: false })
+}
+
+// 가게 앞 작은 카페 자리 (villageLayout PROPS 'bistro') — 작은 원탁 + 의자 하나, 탁자 위에 케이크 한 조각과 찻잔
+//  라프레플루트(조각 케이크 가게)의 잘린 틈 앞처럼 가게 바로 앞에 붙여 두는 용도. 외곽선은 소품 진하기
+export function bistroSetSprite() {
+  return sprite(24, 18, (P) => {
+    // 의자 (왼쪽, 탁자를 보고): 등받이 + 앉는 판 + 다리, 등받이 위에 눈
+    P.rect(2, 3, 1, 9, C.woodDark); P.rect(1, 2, 3, 1, C.snow)
+    P.rect(2, 9, 6, 2, C.wood); P.rect(2, 9, 6, 1, C.woodLight)
+    P.rect(2, 11, 1, 6, C.woodDark); P.rect(7, 11, 1, 6, C.woodDark)
+    // 탁자: 둥근 상판 + 기둥 + 받침
+    P.rect(15, 8, 2, 8, C.woodDark); P.rect(15, 8, 1, 8, C.wood)
+    P.rect(12, 16, 8, 1, C.woodDark)
+    P.ellipse(16, 7, 7, 2.2, C.woodDark)
+    P.ellipse(16, 6.5, 6.5, 1.8, C.wood)
+    P.ellipse(14.5, 6, 3.5, 1, C.woodLight)
+    // 케이크 한 조각 (접시 위) + 찻잔
+    P.rect(11, 5, 5, 1, C.paper)
+    P.rect(12, 3, 3, 2, '#F2D9DE'); P.rect(12, 4, 3, 1, '#E58FA0'); P.px(13, 2, C.roof)
+    P.rect(18, 3, 2, 2, C.paper); P.px(20, 4, C.paper); P.px(18, 2, C.snowMid)
+  }, { outline: OUTLINE.decor })
+}
+
+// ── 크리스마스 전구 줄 (villageLayout LIGHTS) ──
+//  긴 나무 기둥(꼭대기에 눈) 사이로 전선이 처지며 걸리고, 전구가 매달려 0.7초마다 색이 한 칸씩 돌아감(반짝)
+//  3/4 시점: 땅 위 높이 h 인 점은 화면에서 (발치 y - h)
+export const LIGHT = { H: 22, sag: 6, bow: 3, every: 7 } // 기둥 높이·처짐(도트), 세로 줄이 휘는 정도, 전구 간격
+const BULBS = ['#E0503C', '#F4B860', '#4FA36B', '#6FA8DC'] // 빨강·등불·초록·파랑
+const bulb = (P, bx, top, col) => { P.rect(bx, top, 2, 3, col); P.px(bx, top, shade(col, 1.45)); P.px(bx + 1, top + 2, shade(col, 0.8)) }
+export function lightPoleSprite() {
+  return sprite(5, LIGHT.H + 3, (P) => {
+    const H = LIGHT.H + 3
+    P.rect(1, 3, 2, H - 3, C.wood); P.rect(2, 3, 1, H - 3, C.woodDark) // 기둥 (빛은 왼쪽)
+    P.rect(0, 5, 4, 1, C.woodDark) // 전선 거는 가로대
+    P.rect(0, 1, 4, 2, C.snow); P.rect(1, 0, 2, 1, C.snowHi) // 꼭대기 눈
+    P.rect(0, H - 2, 4, 2, C.snow) // 발치 눈
+  }, { outline: OUTLINE.decor })
+}
+// 가로 줄 (동서): 길이 len 도트, 양 끝 기둥 꼭대기에서 가운데로 sag 만큼 처짐. 기준점 = 왼쪽 기둥 발치
+export function lightStrandH(len, frame) {
+  const { H, sag, every } = LIGHT
+  const SH = H + 6
+  return sprite(len + 1, SH, (P) => {
+    for (let x = 0; x <= len; x++) {
+      const t = x / len, y = (SH - 1) - (H - 2) + Math.round(sag * 4 * t * (1 - t)) // 땅(SH-1)에서 기둥 높이만큼 위, 가운데로 처짐
+      P.px(x, y, C.iron)
+      if (x % every === 3 && x > 2 && x < len - 2) {
+        const k = (x - 3) / every
+        P.px(x, y + 1, C.ironLight); bulb(P, x - (k % 2), y + 2, BULBS[(k + frame) % BULBS.length])
+      }
+    }
+  }, { outline: false, ax: 0, ay: SH - 2 })
+}
+// 세로 줄 (남북) 한 칸 조각: 전체 길이 len(땅 위 도트, 북→남) 중 [a, b). dir = 휘는 쪽(+1 오른쪽/-1 왼쪽)
+export function lightStrandSlice(len, a, b, frame, dir = 1) {
+  const { H, sag, bow, every } = LIGHT
+  const W = 9 + bow * 2, c0 = 4 + bow, SH = (b - a) + H + 7
+  return sprite(W, SH, (P) => {
+    const row = (py, h) => py - h - (b - (SH - 1)) - 1
+    for (let py = a; py < b; py++) {
+      const t = py / len, h = Math.round(H - 3 - sag * 4 * t * (1 - t)) // 기둥 가로대 높이(H-3)에서 시작
+      const cx = c0 + dir * Math.round(bow * Math.sin(Math.PI * t))
+      P.px(cx, row(py, h), C.iron)
+      if (py % every === 0 && py > 1 && py < len - 2) {
+        const k = py / every, side = k % 2 ? -1 : 1, r0 = row(py, h)
+        P.px(cx + side, r0 + 1, C.ironLight); bulb(P, side > 0 ? cx + 1 : cx - 2, r0 + 2, BULBS[(k + frame) % BULBS.length])
+      }
+    }
+  }, { outline: false, ay: SH - 2 })
 }

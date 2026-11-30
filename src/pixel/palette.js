@@ -27,7 +27,7 @@ export const PAL = {
 //  명암은 낱개 점이 아니라 덩어리로만. 그림자는 검정 대신 청회·청보라
 export const GROUND_PAL = {
   snowTop: '#FAFCFF', // 가장 밝은 눈 (눈더미 윗면)
-  snow: '#E8EFF6', // 기본 눈밭
+  snow: '#F0F5FA', // 기본 눈밭 — 차가운 색감을 유지하며 한 톤 밝게
   snowShade: '#D2DEEC', // 눈 명암 (눈더미 앞면·그림자)
   snowDeep: '#AFBFD5', // 깊은 그림자 (건물·나무 밑)
   contact: '#8597B1', // 접지 그림자 (벽이 땅에 닿는 1도트)
@@ -38,4 +38,8 @@ export const GROUND_PAL = {
   stoneGap: '#B3A99D', // 진한 줄눈 (일부만)
   stoneEdge: '#9A969B', // 눈둑 바로 아래 길 가장자리 음영
   ice: '#D3E2EA', iceHi: '#EAF2F6', iceRim: '#B4C7D6',
+  // 눈 위 흔적 (NPC 동선 발자국 · 놀이터의 밟혀 녹은 눈) — 차가운 눈보다 살짝 회색으로 젖은 느낌
+  track: '#C9D5E4', // 발자국 (맑은 눈밭 위)
+  slush: '#E9EFF5', // 밟혀 다져진 눈 (웅덩이 테두리)
+  slushWet: '#E0E7EF', // 녹아 젖은 웅덩이 안쪽
 }

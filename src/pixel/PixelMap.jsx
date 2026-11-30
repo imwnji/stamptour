@@ -12,12 +12,15 @@ import { C } from './colors.js'
 import { buildWorld, T, GW, GH, X, Y, POSTCARD_AT, CONTENT } from './world.js'
 import { loadShopIcons } from './shopIcons.js'
 import { SNOW, VIEW, WALK } from './design.js'
+import { AVATAR_LOOK } from './sprites.js'
 
-// 내 아바타 발밑 고리 (타원 테두리 도트만, 발치 기준 상대 좌표)
+// 내 아바타 발밑 고리 (타원 테두리 도트만, 발치 기준 상대 좌표 — 아바타와 같은 도트 크기 AV_K)
+const AV_K = AVATAR_LOOK.scale
+const AV_DOT = Number.isInteger(AV_K) ? AV_K : 1 // 고리·그림자 도트 크기 (정수 배율이면 아바타 도트와 같게)
 const AV_RING = (() => {
-  const RX = 10.5, RY = 3.6, inside = (x, y) => (x / RX) ** 2 + (y / RY) ** 2 <= 1
+  const RX = (9.5 * AV_K) / AV_DOT, RY = (3.2 * AV_K) / AV_DOT, inside = (x, y) => (x / RX) ** 2 + (y / RY) ** 2 <= 1
   const out = []
-  for (let y = -4; y <= 4; y++) for (let x = -11; x <= 11; x++) if (inside(x, y) && (!inside(x + 1, y) || !inside(x - 1, y) || !inside(x, y + 1) || !inside(x, y - 1))) out.push([x, y - 1])
+  for (let y = -Math.ceil(RY); y <= Math.ceil(RY); y++) for (let x = -Math.ceil(RX); x <= Math.ceil(RX); x++) if (inside(x, y) && (!inside(x + 1, y) || !inside(x - 1, y) || !inside(x, y + 1) || !inside(x, y - 1))) out.push([x, y - 1])
   return out
 })()
 
@@ -25,6 +28,34 @@ const AV_RING = (() => {
 const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const LONG_MS = 450 // 이만큼 움직이지 않고 누르고 있으면 '꾹 누르기'
+
+// 가게 선택 테두리: 가게 그림의 실제 실루엣을 따라 바깥으로 굵은 흰 도트 테두리
+//  호버·한 번 탭(말풍선)·누르는 중·걸어가는 중인 가게에 그림. 확대 단계와 상관없이 화면에서 약 OUTLINE_PX 굵기가 되도록
+//  지도 도트 두께를 정하고, (가게, 두께)마다 처음 필요할 때 한 번 만들어 둠
+const OUTLINE_PX = 5 // 화면(CSS px) 기준 테두리 굵기
+const RING_IN = '#FFFFFF', RING_OUT = '#FFFFFF' // 안쪽·바깥 모두 흰색 (따로 바꿀 수 있게 둘로 둠)
+function outlineSprite(spr, R) {
+  const inner = Math.max(1, Math.round(R * 0.4))
+  const RING = [[inner, RING_IN], [R, RING_OUT]] // [이 거리(도트)까지, 색]
+  const w = spr.w, h = spr.h, W = w + R * 2, H = h + R * 2
+  const src = document.createElement('canvas'); src.width = w; src.height = h
+  const sg = src.getContext('2d')
+  sg.imageSmoothingEnabled = !!spr.mips // 큰 원본 그림은 화면에서처럼 부드럽게 줄여서 모양을 잼
+  sg.drawImage(spr.mips ? spr.mips[spr.mips.length - 1] : spr.cv, 0, 0, w, h)
+  const a = sg.getImageData(0, 0, w, h).data
+  const inside = (x, y) => x >= 0 && y >= 0 && x < w && y < h && a[(y * w + x) * 4 + 3] > 110
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H
+  const g = cv.getContext('2d')
+  for (let y = -R; y < h + R; y++)
+    for (let x = -R; x < w + R; x++) {
+      if (inside(x, y)) continue
+      let d = Infinity
+      for (let dy = -R; dy <= R && d > 1; dy++) for (let dx = -R; dx <= R; dx++) { const q = Math.max(Math.abs(dx), Math.abs(dy)); if (q < d && inside(x + dx, y + dy)) d = q }
+      const ring = RING.find(([r]) => d <= r)
+      if (ring) { g.fillStyle = ring[1]; g.fillRect(x + R, y + R, 1, 1) }
+    }
+  return { cv, w: W, h: H, ax: spr.ax + R, ay: spr.ay + R }
+}
 const LEAD = 0.16 // 아바타를 화면 가운데보다 조금 아래에 → 코스가 이어지는 북쪽(위)이 더 보이게
 
 export default function PixelMap({ onReady }) {
@@ -106,6 +137,7 @@ export default function PixelMap({ onReady }) {
       if (pts.size === 1) {
         drag = { x: e.clientX, y: e.clientY, moved: false, timer: 0, long: false }
         const hit = canAct() && hitShop(...toWorld(e.clientX, e.clientY))
+        press = hit ? hit.store.id : null // 누르는 동안 테두리
         if (hit) {
           const d = drag
           d.timer = setTimeout(() => {
@@ -127,6 +159,13 @@ export default function PixelMap({ onReady }) {
       }
     }
     const onMove = (e) => {
+      // 마우스 호버: 누르지 않은 채 가게 위에 올리면 말풍선 + 테두리, 커서는 손가락
+      if (e.pointerType === 'mouse' && !pts.size) {
+        const h = canAct() ? hitShop(...toWorld(e.clientX, e.clientY)) : null
+        hov = h ? h.store.id : null
+        cv.style.cursor = hov ? 'pointer' : ''
+        return
+      }
       if (!pts.has(e.pointerId)) return
       const prev = pts.get(e.pointerId)
       pts.set(e.pointerId, [e.clientX, e.clientY])
@@ -139,7 +178,7 @@ export default function PixelMap({ onReady }) {
         return
       }
       if (!drag) return
-      if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) { drag.moved = true; cancelLong() }
+      if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) { drag.moved = true; cancelLong(); press = null }
       if (drag.moved && useApp.getState().phase === 'map') {
         const s = scale()
         cam.x -= ((e.clientX - prev[0]) * dpr) / s
@@ -151,6 +190,7 @@ export default function PixelMap({ onReady }) {
       pts.delete(e.pointerId)
       if (pts.size < 2) pinch = null
       cancelLong()
+      press = null
       // 꾹 누르기로 이미 정보를 띄웠으면, 손을 뗄 때 탭(걸어가기)으로 처리하지 않음
       if (drag && !drag.moved && !drag.long && pts.size === 0) tap(...toWorld(e.clientX, e.clientY))
       if (pts.size === 0) drag = null
@@ -164,6 +204,11 @@ export default function PixelMap({ onReady }) {
     cv.addEventListener('pointerup', onUp)
     cv.addEventListener('pointercancel', onUp)
     cv.addEventListener('wheel', onWheel, { passive: false })
+    // 캔버스를 벗어나면 호버 해제 (단, 말풍선으로 옮겨 가는 건 유지 → 말풍선을 눌러 들어갈 수 있게)
+    const onLeave = (e) => { if (e.pointerType === 'mouse' && e.relatedTarget !== bubble.current) { hov = null; cv.style.cursor = '' } }
+    const onBubbleLeave = (e) => { if (e.relatedTarget !== cv) hov = null }
+    cv.addEventListener('pointerleave', onLeave)
+    bubble.current?.addEventListener('pointerleave', onBubbleLeave)
     // 꾹 누를 때 뜨는 브라우저 메뉴(이미지 저장·우클릭 메뉴) 막기
     const onCtx = (e) => e.preventDefault()
     cv.addEventListener('contextmenu', onCtx)
@@ -171,7 +216,7 @@ export default function PixelMap({ onReady }) {
     // 지금 가게를 누를 수 있는 상태인지 (걷는 중·카드/저널/종이 지도가 열려 있으면 안 됨)
     const canAct = () => {
       const st = useApp.getState()
-      return !!world && st.phase === 'map' && !st.walkTarget && !st.activeStore && !st.journal && !st.paperMap
+      return !!world && st.phase === 'map' && !st.walkTarget && !st.activeStore && !st.journal && !st.paperMap && !st.moodOpen
     }
     // 이 월드 좌표에 있는 가게 (겹치면 앞쪽 = y 가 큰 가게)
     const hitShop = (wx, wy) => {
@@ -186,6 +231,9 @@ export default function PixelMap({ onReady }) {
     // 탭 두 번: 처음 누르면 가게 위에 이름·종류 말풍선만, 같은 가게(또는 말풍선)를 한 번 더 누르면 들어가기
     //  (들어가기 = 그 가게로 걸어가서 매장 카드·도장. 이미 그 앞이면 바로 카드)
     let sel = null // 말풍선이 떠 있는 가게 id
+    let hov = null // 마우스가 올라가 있는 가게 id (호버)
+    let press = null // 손가락·마우스로 누르고 있는 가게 id
+    const outlines = {} // '가게 id:두께' → 테두리 그림
     const enter = (id) => {
       if (!canAct()) return
       sel = null
@@ -202,7 +250,7 @@ export default function PixelMap({ onReady }) {
       hops[id] = performance.now()
       useApp.getState().markHintSeen()
     }
-    const onBubble = (e) => { e.stopPropagation(); if (sel) enter(sel) }
+    const onBubble = (e) => { e.stopPropagation(); if (sel || hov) enter(sel || hov) }
     bubble.current?.addEventListener('click', onBubble)
 
     // ── 그리기 ──
@@ -288,13 +336,14 @@ export default function PixelMap({ onReady }) {
       const drawAvatar = () => {
         // 내 아바타 발밑 표시: 인주색 도트 고리 (RPG 플레이어 표시처럼, 마을 사람들과 구별)
         ctx.fillStyle = C.roof
-        for (const [rx, ry] of AV_RING) ctx.fillRect((ax + rx - ox) * s, (ay + ry - oy) * s, s, s)
+        for (const [rx, ry] of AV_RING) ctx.fillRect((ax + rx * AV_DOT - ox) * s, (ay + ry * AV_DOT - oy) * s, AV_DOT * s, AV_DOT * s)
         ctx.fillStyle = C.snowDeep
         ctx.globalAlpha = 0.3
-        ctx.fillRect((ax - 6 - ox) * s, (ay - 1 - oy) * s, 13 * s, 2 * s)
-        ctx.fillRect((ax - 5 - ox) * s, (ay - 2 - oy) * s, 11 * s, 1 * s)
+        const r5 = Math.round(5 * AV_K), r4 = Math.round(4 * AV_K), d1 = Math.round(AV_K) // 그림자도 정수 도트로
+        ctx.fillRect((ax - r5 - ox) * s, (ay - d1 - oy) * s, (2 * r5 + 1) * s, 2 * d1 * s)
+        ctx.fillRect((ax - r4 - ox) * s, (ay - 2 * d1 - oy) * s, (2 * r4 + 1) * s, d1 * s)
         ctx.globalAlpha = 1
-        drawSpr(avSpr, ax, ay, moving && avFrame ? 1 : 0)
+        drawSpr(avSpr, ax, ay, moving && avFrame ? Math.round(AV_K) : 0) // 걸을 때 통통 튀는 높이도 도트 크기만큼
         drewAv = true
       }
       const showDetail = zoom >= VIEW.detailFrom // 축소하면 작은 장식은 숨기고 가게 중심으로
@@ -309,13 +358,20 @@ export default function PixelMap({ onReady }) {
           if (!a || (REDUCED && a.spr.w < 6)) continue
           const nx = o.x + (a.dx || 0)
           if (a.spr.h > 11 && !a.noShadow) { // 사람·강아지·고양이 발밑 그림자 (그네 줄처럼 noShadow 면 생략)
+            // shadowDy: 땅 위치는 고정인 채 lift 로 위아래 오가는 NPC(끌려가는 주인·강아지) — 그림자도 실제 발밑을 따라감
             ctx.fillStyle = C.groundShade // 새 지면 눈 명암과 같은 청회색
-            ctx.fillRect((nx - 4 - ox) * s, (o.y - 1 - oy) * s, 9 * s, 2 * s)
+            ctx.fillRect((nx - 4 - ox) * s, (o.y + (a.shadowDy || 0) - 1 - oy) * s, 9 * s, 2 * s)
           }
           if (a.dogOf && !REDUCED) { // 목줄: 주인 손 → 강아지 목 (1도트 선)
             const d = a.dogOf.dir, hx = nx - d * 1.5 * T + d * 4, hy = o.y - 9, gx = nx + d * 3, gy = o.y - 6
             ctx.fillStyle = C.roofDark
             const n = Math.ceil(Math.abs(gx - hx))
+            for (let k = 0; k <= n; k++) { const u = k / n; ctx.fillRect(Math.round(hx + (gx - hx) * u - ox) * s, Math.round(hy + (gy - hy) * u + Math.sin(u * Math.PI) * 2 - oy) * s, s, s) }
+          }
+          if (a.rope && !REDUCED) { // 끈(목줄 등): [x1, y1, x2, y2] 지도 좌표(px), 가운데가 2도트 처지는 1도트 선
+            const [hx, hy, gx, gy] = a.rope
+            ctx.fillStyle = C.roofDark
+            const n = Math.max(1, Math.ceil(Math.max(Math.abs(gx - hx), Math.abs(gy - hy))))
             for (let k = 0; k <= n; k++) { const u = k / n; ctx.fillRect(Math.round(hx + (gx - hx) * u - ox) * s, Math.round(hy + (gy - hy) * u + Math.sin(u * Math.PI) * 2 - oy) * s, s, s) }
           }
           drawSpr(a.spr, nx, o.y, a.lift || 0)
@@ -327,6 +383,13 @@ export default function PixelMap({ onReady }) {
         if (o.kind === 'shop') {
           const h = hops[o.store.id]
           if (h && now - h < 220) lift = Math.round(Math.sin(((now - h) / 220) * Math.PI) * 4)
+        }
+        if (o.kind === 'shop') {
+          const id = o.store.id, ws = useApp.getState().walkTarget
+          if (id === sel || id === hov || id === press || id === ws) {
+            const R = Math.max(2, Math.round((OUTLINE_PX * dpr) / s)), key = id + ':' + R
+            drawSpr((outlines[key] ||= outlineSprite(o.spr, R)), o.x, o.y, lift)
+          }
         }
         drawSpr(o.spr, o.x, o.y, lift)
         if (o.kind === 'shop' && stamps[o.store.id]) {
@@ -350,7 +413,8 @@ export default function PixelMap({ onReady }) {
       // 가게 말풍선: 한 번 누른 가게(또는 걸어가는 중인 가게) 위에 상호명 + 종류 키워드만
       const ws = useApp.getState().walkTarget
       if (sel && !canAct() && !ws) sel = null // 카드·저널·지도가 열리면 닫기
-      const bt = ws || sel
+      if (hov && !canAct()) hov = null
+      const bt = ws || sel || hov // 걷는 중 > 한 번 탭 > 마우스 호버
       const bel = bubble.current
       if (bel) {
         const o = bt && world.buildings.find((b) => b.store.id === bt)
@@ -423,6 +487,8 @@ export default function PixelMap({ onReady }) {
       window.removeEventListener('resize', resize)
       cv.removeEventListener('pointerdown', onDown)
       cv.removeEventListener('pointermove', onMove)
+      cv.removeEventListener('pointerleave', onLeave)
+      bubble.current?.removeEventListener('pointerleave', onBubbleLeave)
       cv.removeEventListener('pointerup', onUp)
       cv.removeEventListener('pointercancel', onUp)
       cv.removeEventListener('wheel', onWheel)

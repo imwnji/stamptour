@@ -5,6 +5,7 @@
 //     일부 돌만 윗면 밝게·아랫줄 어둡게, 가장자리 돌은 눈에 일부 덮임
 //  3) 눈밭: 기본 면은 맑게 비우고, 명암은 길가 눈둑·큰 눈더미·물체 밑에만 덩어리로
 //  4) 접지: 건물·나무·소품은 그림의 실제 밑면 실루엣에서 오른쪽 아래로 계단형 그림자 + 벽 밑 1도트 접지선
+//  5) 흔적: NPC 가 왕복하는 동선 따라 발자국, 아이들 놀이터는 밟혀 녹은 두 색 웅덩이 (world.js 가 넘겨주는 tracks·slush)
 //  모든 무작위는 MAP_SEED 고정 — 카메라 이동·확대와 무관하게 늘 같은 모양 (매 프레임 다시 그리지 않음)
 import { MAP_W, MAP_H, STREETS, PLAZAS } from '../data/map.js'
 import { STORES } from '../data/stores.js'
@@ -212,6 +213,59 @@ function paintDrift(set, px, py, w, h, seed) {
   }
 }
 
+// ── 5) 흔적 ──
+// 놀이터 웅덩이: 여러 타원을 합친 영역을 2도트 덩어리로, 경계는 크고 느린 굴곡만 (흩뿌린 점 없음)
+//  색은 두 가지뿐 — 바깥 테두리는 밟혀 다져진 눈(slush), 안쪽은 녹아 젖은 웅덩이(slushWet)
+function paintSlush(set, zones) {
+  if (!zones.length) return null
+  const field = (x, y) => {
+    let v = -1
+    for (const [cx, cy, rx, ry] of zones) v = Math.max(v, 1 - ((x - cx) / rx) ** 2 - ((y - cy) / ry) ** 2)
+    return v
+  }
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
+  for (const [cx, cy, rx, ry] of zones) { x0 = Math.min(x0, cx - rx * 1.2); x1 = Math.max(x1, cx + rx * 1.2); y0 = Math.min(y0, cy - ry * 1.2); y1 = Math.max(y1, cy + ry * 1.2) }
+  x0 = Math.max(0, Math.floor(x0) & ~1); y0 = Math.max(0, Math.floor(y0) & ~1)
+  const inside = new Set() // 웅덩이 덩어리 (발자국 색 고를 때)
+  for (let by = y0; by < Math.min(GH, y1); by += 2)
+    for (let bx = x0; bx < Math.min(GW, x1); bx += 2) {
+      const v = field(bx + 1, by + 1) + (vn(bx, by, 16, 21) - 0.5) * 0.35
+      if (v < 0) continue
+      const col = v > 0.32 ? G.slushWet : G.slush
+      for (let k = 0; k < 4; k++) set(bx + (k & 1), by + (k >> 1), col)
+      inside.add(by * GW + bx)
+    }
+  return inside
+}
+
+// 동선 발자국: 꺾은선(pts) 따라 좌우 번갈아 (사람 2도트 · 아이 2도트 촘촘히 · 동물 1도트 두 개씩)
+//  발 방향은 걷는 방향, 좌우는 그에 수직. 군데군데 빠진 자국이 있어 찍은 도장처럼 반복돼 보이지 않게
+//  놀이터 웅덩이 위에선 웅덩이 안쪽 색 (웅덩이로 들어가며 자국이 스며들어 사라짐)
+function paintTrails(set, tracks, slushAt) {
+  for (const { pts, foot, lanes } of tracks)
+    lanes.forEach((lane, li) => {
+      const step = foot === 'shoe' ? 5 : foot === 'kid' ? 4 : 3
+      let k = 0, carry = li * 2
+      for (let s = 0; s < pts.length - 1; s++) {
+        const [ax, ay] = pts[s], [bx, by] = pts[s + 1]
+        const len = Math.hypot(bx - ax, by - ay)
+        if (!len) continue
+        const ux = (bx - ax) / len, uy = (by - ay) / len, nx = -uy, ny = ux
+        let d = carry
+        for (; d <= len; d += step, k++) {
+          const side = foot === 'paw' ? (k & 1 ? 0 : 1) : k & 1 ? -1 : 1
+          const fx = Math.round(ax + ux * d + nx * (lane + side)), fy = Math.round(ay + uy * d + ny * (lane + side))
+          if (hash(fx * 3 + li, fy + 101) < 0.14) continue
+          const col = slushAt && slushAt.has((fy & ~1) * GW + (fx & ~1)) ? G.slushWet : G.track
+          set(fx, fy, col)
+          if (foot === 'paw') set(fx + Math.round(ux), fy + Math.round(uy) + (k & 1 ? 1 : -1) * Math.round(Math.abs(ux)), col)
+          else set(fx + Math.round(ux), fy + Math.round(uy), col)
+        }
+        carry = d - len
+      }
+    })
+}
+
 // ── 4) 접지: 그림의 실제 밑면 실루엣 ──
 function bottomSpans(spr) {
   const w = spr.w, h = spr.h
@@ -226,7 +280,7 @@ function bottomSpans(spr) {
   return { cols, lastRow }
 }
 
-export function drawGround({ objs, lamps }) {
+export function drawGround({ objs, lamps, tracks = [], slush = [] }) {
   const cv = canvas(GW, GH)
   const g = cv.getContext('2d')
   const road = roadMask()
@@ -321,6 +375,9 @@ export function drawGround({ objs, lamps }) {
 
   // 넓은 눈밭의 큰 눈더미
   for (const [px, py, w, h, seed] of driftSpots(road, dRoad, objs)) paintDrift(set, px, py, w, h, seed)
+
+  // 흔적: 놀이터 녹은 눈 얼룩 → 동선 발자국 (그림자보다 먼저 — 놀이기구 그림자가 위에 덮임)
+  paintTrails(set, tracks, paintSlush(set, slush))
 
   // 접지 그림자 + 물체 밑 쌓인 눈 — 빛은 왼쪽 위 → 그림자는 오른쪽 아래로 계단형(행마다 SHADOW.dx 도트씩 밀림)
   const shift = Math.max(1, SHADOW.dx - 1)
