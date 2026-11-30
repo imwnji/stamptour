@@ -718,7 +718,14 @@ export function driftSprite(w, seed) {
 }
 
 // ── 아바타: 주홍 니트 모자 + 남색 더플코트 + 겨자색 목도리 여행자 (아래·위·왼쪽·오른쪽, 걷기 3프레임 + 손 흔들기) ──
-const AVATAR = { hat: '#D6553F', hatD: '#A9402F', hatL: '#EC8A72', hair: '#6B4433', hairD: '#4E3127', skin: '#FFDCC4', skinD: '#F0B89F', coat: '#43507A', coatD: '#2F3858', leg: '#5A5150', blush: '#F3A3A3' }
+// 내 아바타 (가게 탐방하는 플레이어) — 마을 사람들과 같은 그림체지만 한눈에 튀게:
+//  빨간 니트 모자 + 남색 코트는 그대로, 빨강·흰 줄무늬 목도리 + 겨자색 도장책 배낭 + 진한 외곽선 + 1.2배 (AVATAR_LOOK)
+const AVATAR = {
+  hat: '#D6553F', hatD: '#A9402F', hatL: '#EC8A72', hair: '#6B4433', hairD: '#4E3127', skin: '#FFDCC4', skinD: '#F0B89F', coat: '#43507A', coatD: '#2F3858', leg: '#5A5150', blush: '#F3A3A3',
+  scarf: '#D6553F', scarfD: '#A9402F', stripe: '#F7F2E8', // 줄무늬 목도리
+  pack: '#E9A93A', packD: '#B97F22', packL: '#F6CB72', // 도장책 배낭
+}
+export const AVATAR_LOOK = { scale: 1.2, outline: 0.85 }
 
 function avatarPaint(dir, frame, AV = AVATAR) {
   return (P) => {
@@ -749,10 +756,17 @@ function avatarPaint(dir, frame, AV = AVATAR) {
     // 목도리
     const sc = AV.scarf || C.glow, scD = AV.scarfD || C.glowDark
     P.rect(4, 13, 9, 2, sc); P.rect(4, 14, 9, 1, scD)
-    if (dir !== 'up') P.rect(dir === 'down' ? 10 : 9, 15, 2, 2, sc)
+    if (AV.stripe) for (let x = 5; x < 13; x += 3) P.rect(x, 13, 1, 2, AV.stripe) // 줄무늬
+    if (dir !== 'up') { P.rect(dir === 'down' ? 10 : 9, 15, 2, 2, sc); if (AV.stripe) P.rect(dir === 'down' ? 10 : 9, 16, 2, 1, AV.stripe) }
     // 코트
     P.rect(4, 15, 9, 6, AV.coat); P.rect(11, 15, 2, 6, AV.coatD); P.rect(4, 20, 9, 1, AV.coatD)
     if (dir === 'down') { P.px(8, 17, C.snowHi); P.px(8, 19, C.snowHi) }
+    // 도장책 배낭: 뒷모습은 등 전체, 옆모습은 등 쪽으로 볼록, 앞모습은 어깨끈만
+    if (AV.pack) {
+      if (dir === 'up') { P.rect(5, 15, 7, 6, AV.pack); P.rect(5, 15, 7, 1, AV.packL); P.rect(10, 16, 2, 5, AV.packD); P.rect(6, 18, 5, 1, AV.packD); P.px(8, 19, C.roof) }
+      else if (dir === 'left') { P.rect(12, 15, 3, 6, AV.pack); P.rect(12, 15, 3, 1, AV.packL); P.rect(14, 16, 1, 5, AV.packD); P.rect(10, 15, 1, 4, AV.packD) }
+      else if (dir === 'down') { P.rect(5, 15, 1, 4, AV.packD); P.rect(11, 15, 1, 4, AV.packD) }
+    }
     // 팔
     if (frame === 4) {
       // 앉아서 두 팔 번쩍 (미끄럼틀·시소)
@@ -786,7 +800,7 @@ function avatarPaint(dir, frame, AV = AVATAR) {
 }
 
 export function avatarSprites() {
-  const make = (dir) => [0, 1, 2, 3].map((f) => sprite(17, 24, avatarPaint(dir, f)))
+  const make = (dir) => withScale(AVATAR_LOOK.scale, () => [0, 1, 2, 3].map((f) => sprite(17, 24, avatarPaint(dir, f), { outline: AVATAR_LOOK.outline })))
   const left = make('left')
   return { down: make('down'), up: make('up'), left, right: left.map(mirror) }
 }

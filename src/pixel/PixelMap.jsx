@@ -13,6 +13,14 @@ import { buildWorld, T, GW, GH, X, Y, POSTCARD_AT, CONTENT } from './world.js'
 import { loadShopIcons } from './shopIcons.js'
 import { SNOW, VIEW, WALK } from './design.js'
 
+// 내 아바타 발밑 고리 (타원 테두리 도트만, 발치 기준 상대 좌표)
+const AV_RING = (() => {
+  const RX = 10.5, RY = 3.6, inside = (x, y) => (x / RX) ** 2 + (y / RY) ** 2 <= 1
+  const out = []
+  for (let y = -4; y <= 4; y++) for (let x = -11; x <= 11; x++) if (inside(x, y) && (!inside(x + 1, y) || !inside(x - 1, y) || !inside(x, y + 1) || !inside(x, y - 1))) out.push([x, y - 1])
+  return out
+})()
+
 // 움직임 줄이기 설정이면 내리는 눈 끔
 const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -278,10 +286,13 @@ export default function PixelMap({ onReady }) {
         ctx.drawImage(spr.cv, dx, dy, spr.w * s, spr.h * s)
       }
       const drawAvatar = () => {
+        // 내 아바타 발밑 표시: 인주색 도트 고리 (RPG 플레이어 표시처럼, 마을 사람들과 구별)
+        ctx.fillStyle = C.roof
+        for (const [rx, ry] of AV_RING) ctx.fillRect((ax + rx - ox) * s, (ay + ry - oy) * s, s, s)
         ctx.fillStyle = C.snowDeep
         ctx.globalAlpha = 0.3
-        ctx.fillRect((ax - 5 - ox) * s, (ay - 1 - oy) * s, 11 * s, 2 * s)
-        ctx.fillRect((ax - 4 - ox) * s, (ay - 2 - oy) * s, 9 * s, 1 * s)
+        ctx.fillRect((ax - 6 - ox) * s, (ay - 1 - oy) * s, 13 * s, 2 * s)
+        ctx.fillRect((ax - 5 - ox) * s, (ay - 2 - oy) * s, 11 * s, 1 * s)
         ctx.globalAlpha = 1
         drawSpr(avSpr, ax, ay, moving && avFrame ? 1 : 0)
         drewAv = true
