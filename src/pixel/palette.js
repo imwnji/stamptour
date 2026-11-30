@@ -22,3 +22,20 @@ export const PAL = {
   pathDark: '#C6CCD3',
   pathSoft: '#E6E9EC', // 종이 지도 옅은 길
 }
+
+// ── 지면 (바닥 캔버스 전용, ground.js) — 눈밭은 차분한 블루·청보라, 길은 절제된 웜 뉴트럴 돌
+//  명암은 낱개 점이 아니라 덩어리로만. 그림자는 검정 대신 청회·청보라
+export const GROUND_PAL = {
+  snowTop: '#FAFCFF', // 가장 밝은 눈 (눈더미 윗면)
+  snow: '#E8EFF6', // 기본 눈밭
+  snowShade: '#D2DEEC', // 눈 명암 (눈더미 앞면·그림자)
+  snowDeep: '#AFBFD5', // 깊은 그림자 (건물·나무 밑)
+  contact: '#8597B1', // 접지 그림자 (벽이 땅에 닿는 1도트)
+  stoneLight: '#EEE5D8', // 밝은 돌
+  stone: '#DED3C4', // 기본 돌바닥
+  stoneMid: '#D5C9B9', // 조금 어두운 돌
+  stoneShade: '#C7BBAC', // 돌 명암 · 대부분의 줄눈
+  stoneGap: '#B3A99D', // 진한 줄눈 (일부만)
+  stoneEdge: '#9A969B', // 눈둑 바로 아래 길 가장자리 음영
+  ice: '#D3E2EA', iceHi: '#EAF2F6', iceRim: '#B4C7D6',
+}

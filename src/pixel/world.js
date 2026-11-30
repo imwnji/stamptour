@@ -5,11 +5,12 @@
 //        나무는 경계·뒤편에 작은 군집으로, 소품은 목적 있는 몇 자리에만.
 import { MAP_W, MAP_H, STREETS, PLAZAS, distToStreets, rectDist } from '../data/map.js'
 import { STORES } from '../data/stores.js'
-import { TREES, PROPS, PONDS, NPCS, HOUSES } from '../data/villageLayout.js'
+import { TREES, PROPS, NPCS, HOUSES } from '../data/villageLayout.js'
 import { C } from './colors.js'
-import { canvas, painter, rng, hash, mirror } from './draw.js'
-import { MAP_SEED, PIXEL_UNIT, SHOP, ROAD, TREE, VIEW, SHADOW, HOUSE } from './design.js'
+import { rng, mirror } from './draw.js'
+import { MAP_SEED, PIXEL_UNIT, SHOP, TREE, VIEW, HOUSE } from './design.js'
 import * as S from './sprites.js'
+import { drawGround } from './ground.js'
 
 export const T = PIXEL_UNIT
 export const GW = MAP_W * T, GH = MAP_H * T
@@ -28,10 +29,6 @@ export const CONTENT = (() => {
   return { x0: Math.max(0, X(x0 - m)), x1: Math.min(GW, X(x1 + m)), y0: Math.max(0, Y(z0 - m)), y1: Math.min(GH, Y(z1 + m)) }
 })()
 
-const u32 = (hex) => {
-  const n = parseInt(hex.slice(1), 16)
-  return (255 << 24) | ((n & 255) << 16) | (((n >> 8) & 255) << 8) | ((n >> 16) & 255)
-}
 
 // 나무 군집 구도 (칸 오프셋, 앞=+z) — 삼각형·비대칭, 일렬 없음. n 그루만큼 앞에서부터 사용
 const CLUSTER = [
@@ -340,110 +337,7 @@ function placeObjects() {
   return { objs, buildings, lamps, shopRects }
 }
 
-// ── 바닥 ──
-//  눈밭: 무늬 없는 맑은 바탕
-//  길·광장·디딤판: 같은 판석 (낮은 대비, 타일 격자에 맞춘 큰 판석), 위쪽 가장자리에 눈둑 그늘 1도트
-//  길 가장자리: 드문드문 눈이 1~2도트 들어옴
-//  얼음 연못: 단순한 픽셀 얼음 면
-function drawGround({ objs, lamps }) {
-  const cv = canvas(GW, GH)
-  const g = cv.getContext('2d')
-  const N = GW * GH
-  // 0 눈밭, 1 판석, 3 얼음
-  const kind = new Uint8Array(N)
-  const fill = (x0, z0, x1, z1, v) => {
-    const px0 = Math.max(0, X(x0)), px1 = Math.min(GW, X(x1)), py0 = Math.max(0, Y(z0)), py1 = Math.min(GH, Y(z1))
-    for (let y = py0; y < py1; y++) kind.fill(v, y * GW + px0, y * GW + px1)
-  }
-  STREETS.forEach((s) => {
-    for (let i = 0; i < s.pts.length - 1; i++) {
-      const a = s.pts[i], b = s.pts[i + 1]
-      fill(Math.min(a[0], b[0]) - s.half, Math.min(a[1], b[1]) - s.half, Math.max(a[0], b[0]) + s.half, Math.max(a[1], b[1]) + s.half, 1)
-    }
-  })
-  PLAZAS.forEach((p) => fill(...p.rect, 1))
-  // 가게 문 앞 디딤판 (문 → 골목)
-  STORES.forEach((s) => { if (s.lane) fill(s.door[0] - SHOP.apron / 2, s.lane[0] - 0.15, s.door[0] + SHOP.apron / 2, s.lane[1] + 0.1, 1) })
-  // 얼음 연못 (2도트 단위 타원)
-  for (const [x, z, rx, rz] of PONDS) {
-    const cx = X(x), cy = Y(z), RX = rx * T, RY = rz * T
-    for (let y = Math.floor(cy - RY); y <= cy + RY; y++)
-      for (let xx = Math.floor(cx - RX); xx <= cx + RX; xx++) {
-        const qx = xx - (xx & 1), qy = y - (y & 1)
-        if (((qx + 1 - cx) / RX) ** 2 + ((qy + 1 - cy) / RY) ** 2 > 1) continue
-        if (xx >= 0 && y >= 0 && xx < GW && y < GH) kind[y * GW + xx] = 3
-      }
-  }
-  // 길 가장자리 눈: 판석 가장자리 2도트 띠 중 드문드문(덩어리 단위) 눈으로
-  const K = (x, y) => (x < 0 || y < 0 || x >= GW || y >= GH ? 0 : kind[y * GW + x])
-  const edgeSnow = new Uint8Array(N)
-  for (let y = 0; y < GH; y += 2)
-    for (let x = 0; x < GW; x += 2) {
-      if (K(x, y) !== 1) continue
-      const nearEdge = K(x - 2, y) !== 1 || K(x + 2, y) !== 1 || K(x, y - 2) !== 1 || K(x, y + 2) !== 1
-      if (!nearEdge) continue
-      if (hash(((x / ROAD.edgeChunk) | 0) + 7, ((y / ROAD.edgeChunk) | 0) + 3) < ROAD.edgeSnow)
-        for (let k = 0; k < 4; k++) edgeSnow[(y + (k >> 1)) * GW + x + (k & 1)] = 1
-    }
-
-  const img = g.createImageData(GW, GH)
-  const out = new Uint32Array(img.data.buffer)
-  const P = {
-    snow: u32(C.snow), bank: u32(C.snowHi), shadow: u32(C.snowShade),
-    slab: [u32(C.path), u32(C.stone), u32(C.stoneLight)], joint: u32(C.stoneDark), rim: u32(C.pathDark),
-    ice: u32('#D3E2EA'), iceHi: u32('#EAF2F6'), iceRim: u32('#B9CCD8'),
-  }
-  const [BW, BH] = ROAD.slab
-  for (let y = 0; y < GH; y++)
-    for (let x = 0; x < GW; x++) {
-      const i = y * GW + x
-      const k = kind[i]
-      let col = P.snow
-      if (k === 1 && !edgeSnow[i]) {
-        if (K(x, y - 1) !== 1 || K(x, y - 2) !== 1) col = P.shadow // 위쪽 눈둑이 드리운 옅은 그늘 (2도트)
-        else if (K(x - 1, y) !== 1 || K(x + 1, y) !== 1 || K(x, y + 1) !== 1) col = P.rim
-        else {
-          // 판석: 타일 격자에 맞춘 큰 판석, 행마다 반 장 엇갈림, 낮은 대비
-          const row = Math.floor(y / BH), off = (row & 1) * (BW >> 1)
-          const bx = (x + off) % BW, by = y % BH
-          col = bx === 0 || by === 0 ? P.joint : P.slab[(hash(((x + off) / BW) | 0, row) * 2.6) | 0]
-        }
-      } else if (k === 3) {
-        col = K(x, y - 2) !== 3 ? P.iceHi : K(x, y + 2) !== 3 || K(x + 2, y) !== 3 || K(x - 2, y) !== 3 ? P.iceRim : P.ice
-      } else if (K(x, y + 1) === 1 && !edgeSnow[i + GW]) col = P.bank // 길 바로 위 눈둑 하이라이트
-      out[i] = col
-    }
-  g.putImageData(img, 0, 0)
-
-  const p = painter(g)
-  // 얼음 위 하이라이트 줄 몇 개
-  for (const [x, z, rx] of PONDS) {
-    const cx = X(x), cy = Y(z)
-    const q = (v) => v - (v & 1)
-    p.rect(q(cx - rx * T * 0.45), q(cy - 4), 10, 2, '#FFFFFF'); p.rect(q(cx - rx * T * 0.15), q(cy + 2), 6, 2, '#FFFFFF')
-  }
-  // 가로등 아래 은은한 불빛 (작고 옅게)
-  g.fillStyle = C.light
-  for (const [x, z] of lamps) {
-    const cx = X(x), cy = Y(z) + 1, rx = 10, ry = 3
-    for (let yy = -ry; yy <= ry; yy++)
-      for (let xx = -rx; xx <= rx; xx++) {
-        const d = Math.hypot(xx / rx, yy / ry)
-        if (d > 1) continue
-        g.globalAlpha = d < 0.6 ? 0.3 : ((xx + yy) & 1) === 0 ? 0.18 : 0
-        if (g.globalAlpha) g.fillRect(cx + xx, cy + yy, 1, 1)
-      }
-  }
-  g.globalAlpha = 1
-  // 그림자: 모두 같은 방향(오른쪽 아래)·같은 옅은 블루그레이
-  for (const o of objs) {
-    const w = o.spr.w, dx = SHADOW.dx, dy = SHADOW.dy
-    if (o.kind === 'shop' || o.kind === 'house') p.rrect(Math.round(o.x - o.spr.ax + w * 0.08 + dx), o.y - 3 + dy, Math.round(w * 0.88), 5, 2, C.snowShade)
-    else if (o.kind === 'tree') p.ellipse(o.x + dx, o.y - 1 + dy, w * 0.34, 2.4, C.snowShade)
-    else if (o.kind !== 'drift' && o.kind !== 'npc' && o.kind !== 'angel') p.ellipse(o.x + dx * 0.7, o.y - 0.5 + dy, w * 0.36, 1.6, C.snowShade)
-  }
-  return cv
-}
+// ── 바닥 ── ground.js (길 실루엣·돌바닥·눈밭 명암·접지 그림자). 움직이는 아바타·NPC 는 바닥에 합치지 않음
 
 export function buildWorld() {
   const placed = placeObjects()

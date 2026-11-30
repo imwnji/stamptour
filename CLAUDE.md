@@ -15,7 +15,7 @@ React 18 + Vite 5, Canvas2D(도트 렌더), zustand, IndexedDB.
 
 ## 디자인 컨셉: "도트로 그린 겨울 서촌 일기장"
 - 색: 한지(종이) `#F7F2E8` · 먹 `#272A40` · 인주 주홍 `#D14B35` · 등불 `#F4B860` · 솔 `#3B6655` · 겨울하늘 `#AFC3DA` · 남색 표지 `#43507A`. 지도는 `src/pixel/palette.js`, UI 는 `styles.css` 의 `:root` 변수.
-- 지도 바닥 = 무늬 없는 맑은 눈밭 + 낮은 대비의 판석 길. UI 종이(`.page-paper`)는 일기장 도트 그리드.
+- 지도 바닥 = 차분한 블루 눈밭(`#E8EFF6`, 명암은 길가 눈둑·눈더미·물체 밑에만 덩어리로) + 웜 뉴트럴 돌바닥 길(`#DED3C4`, 줄눈 군데군데·여백). 색은 `palette.js` `GROUND_PAL`. UI 종이(`.page-paper`)는 일기장 도트 그리드.
 - UI 부품 = 문구류: 마스킹테이프(`.tape .tape-red/blue/amber/pine`, `--tape`로 색), 메모 쪽지(안내), 인덱스 카드(매장), 여권식 STAMP HERE 칸, 폴라로이드, 줄 노트, 스프링 저널·남색 천 표지+주홍 고무줄.
 - 도트 테두리 = `src/pixel-frames.css` (자동 생성, `node scripts/build-pixel-frames.mjs`). 회전·확대되는 요소엔 border-image 이음선이 보이므로 box-shadow 외곽선 사용.
 
@@ -27,10 +27,11 @@ React 18 + Vite 5, Canvas2D(도트 렌더), zustand, IndexedDB.
 - `src/data/streets.js` — (예전) OpenStreetMap 실제 도로, `scripts/build-streets.mjs` 자동 생성. 지금 게임 지도에선 안 씀 — 실제 지도 기능용으로 보존, 직접 수정 금지.
 - `src/pixel/` — 도트 마을 (Canvas2D, 정수 배율, 1칸=16px, 나무·아바타는 지도 1px = 도트 하나).
   - `design.js` — 크기·폭·간격·진하기 등 "얼마나" 설정 한곳 (판석 크기, 나무 크기·여백, 걷기 속도 `WALK`(먼 가게도 3.2초 안), 카메라 `VIEW`). "어디에"는 villageLayout.js.
-  - `palette.js`(눈밭 #F5F7F8 차가운 흰색·길 #D8DBDF 쿨그레이 판석·솔 #638477) · `colors.js` · `draw.js`
+  - `palette.js`(물체용 `PAL` + 지면용 `GROUND_PAL`: 눈 #E8EFF6·돌 #DED3C4·그림자 청회색) · `colors.js` · `draw.js`
+  - `ground.js` — 바닥 한 장 (고정 씨앗): 2도트 덩어리로 불규칙한 길 실루엣(눈이 파고듦·막다른 끝은 눈밭으로 스며듦·가게마다 다른 진입로), 줄 3가지×돌 3가지 돌바닥, 구간별 눈둑, 큰 눈더미(캐릭터 활동 구역 피함), 그림 밑면 실루엣 따라 오른쪽 아래 계단형 접지 그림자. 얼마나는 design.js `GROUND`
   - `shopIcons.js` — (그림별 실제 출입문 위치 `DOOR_X`) 가게 아이콘 = "파는 물건 모양의 집". 그림 파일 `src/assets/shops/<이름>.png|webp` 는 **손대지 않고 그대로** 씀: 큰 원본은 투명 테두리만 잘라 원본 11.25px = 지도 1px 로 부드럽게 축소(미리 줄인 단계 mips). 가게에 붙이려면 stores.js 에 `icon: '<이름>'`.
   - `sprites.js` — 나무·소품·아바타 코드 그림. 대충유원지는 아이콘이 없어 예비 그림(`model: 'glass'`, `SHOP_K`=1.5).
-  - `world.js` — 바닥(눈밭 + 같은 판석의 길·광장·문 앞 디딤판 + 얼음 연못) 과 물체(가게는 그림 속 문이 `door` 에 오게, 나무·소품은 villageLayout 좌표 그대로). 길·디딤판·가게 앞을 가리는 나무는 자동 제외, 겹침은 개발 콘솔 `[world]` 경고. `CONTENT` = 카메라 이동 범위
+  - `world.js` — 물체 배치(바닥은 ground.js)(가게는 그림 속 문이 `door` 에 오게, 나무·소품은 villageLayout 좌표 그대로). 길·디딤판·가게 앞을 가리는 나무는 자동 제외, 겹침은 개발 콘솔 `[world]` 경고. `CONTENT` = 카메라 이동 범위
   - NPC: 그림은 sprites.js `npcSprites`(아바타 그림체 재사용, 색만 다름·아이 0.78배·강아지), 움직임은 world.js 의 `o.anim(t)` → PixelMap 이 매 프레임 그림 (움직임 줄이기 설정이면 멈춤)
   - `PixelMap.jsx` — 카메라 추적·드래그·핀치/휠 확대, 탭 1번→상호명·종류 말풍선, 한 번 더(가게·말풍선)→걸어가서 카드·도장, 꾹→정보 카드만, 걷는 중 "순간이동" 버튼(Hud, store `warpWalk`)→즉시 가게 앞, 텔레포트, 엽서, 눈송이, 인트로
 - `src/ui/` — Hud(일기장 머리말, "마을 지도" 버튼), PaperMap(마을 지도: 가상 마을 축소판 + 번호 핀+목록→`goToStore`, "실제 위치와 다름" 안내), StoreSheet, StampScreen, Journal.

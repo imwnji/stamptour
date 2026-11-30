@@ -247,7 +247,7 @@ export default function PixelMap({ onReady }) {
       const ox = Math.round(cam.x - vw / 2), oy = Math.round(cam.y - vh / 2)
 
       ctx.imageSmoothingEnabled = false
-      ctx.fillStyle = C.snow
+      ctx.fillStyle = C.ground // 바닥 밖 빈 곳 = 지면 눈 색
       ctx.fillRect(0, 0, cv.width, cv.height)
       // 바닥 (보이는 부분만)
       const sx = Math.max(0, ox), sy = Math.max(0, oy)
@@ -298,7 +298,7 @@ export default function PixelMap({ onReady }) {
           if (!a || (REDUCED && a.spr.w < 6)) continue
           const nx = o.x + (a.dx || 0)
           if (a.spr.h > 11 && !a.noShadow) { // 사람·강아지·고양이 발밑 그림자 (그네 줄처럼 noShadow 면 생략)
-            ctx.fillStyle = C.snowShade
+            ctx.fillStyle = C.groundShade // 새 지면 눈 명암과 같은 청회색
             ctx.fillRect((nx - 4 - ox) * s, (o.y - 1 - oy) * s, 9 * s, 2 * s)
           }
           if (a.dogOf && !REDUCED) { // 목줄: 주인 손 → 강아지 목 (1도트 선)

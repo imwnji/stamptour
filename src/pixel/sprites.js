@@ -710,8 +710,8 @@ export function driftSprite(w, seed) {
     for (let k = 0; k < n; k++) {
       const cx = w * (0.25 + 0.5 * (k / Math.max(1, n - 1))) + (r() - 0.5) * 2
       const rx = w * (0.22 + r() * 0.12), ry = 2.2 + r() * 1.6
-      P.ellipse(cx, h - ry + 0.6, rx, ry, C.snowMid)
-      P.ellipse(cx - 0.6, h - ry + 0.1, rx - 0.6, ry - 0.5, C.snow)
+      P.ellipse(cx, h - ry + 0.6, rx, ry, C.groundShade) // 아랫단 = 지면 눈 명암
+      P.ellipse(cx - 0.6, h - ry + 0.1, rx - 0.6, ry - 0.5, C.groundTop) // 윗면 = 가장 밝은 눈
     }
     P.rect(Math.round(w * 0.3), Math.max(1, h - 5), Math.max(2, Math.round(w * 0.22)), 1, C.snowHi)
   }, { outline: OUTLINE.background * 0.6 })

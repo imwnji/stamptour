@@ -1,5 +1,5 @@
 // 도트 색 — 팔레트(palette.js)를 그대로 쓰고, 명암용으로 같은 색의 밝은/어두운 단계만 추가
-import { PAL } from './palette.js'
+import { PAL, GROUND_PAL } from './palette.js'
 
 export const C = {
   snow: PAL.snow, snowHi: '#FFFFFF', snowMid: PAL.snowShade, snowShade: PAL.shade, snowDeep: '#8E9FB0', snowTrod: '#ECEFF1',
@@ -11,6 +11,7 @@ export const C = {
   path: PAL.path, pathLight: '#ECEEF0', pathDark: PAL.pathDark, pathDeep: '#AEB5BE', pathSoft: PAL.pathSoft,
   iron: '#454B5E', ironLight: '#687086', ink: PAL.ink, paper: '#FBFAF6',
   stone: '#D3D7DC', stoneDark: '#CCD1D7', stoneLight: '#DDE0E3',
+  ground: GROUND_PAL.snow, groundShade: GROUND_PAL.snowShade, groundTop: GROUND_PAL.snowTop, // 지면 눈 (바닥 밖 빈 곳·발밑 그림자·눈더미)
   grid: '#E5E8EB', // 일기장 도트 그리드 (눈밭 위 1칸마다 점 하나, 아주 옅게)
 }
 
