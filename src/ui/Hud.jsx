@@ -36,6 +36,7 @@ export default function Hud() {
   const activeStore = useApp((s) => s.activeStore)
   const openJournal = useApp((s) => s.openJournal)
   const openPaperMap = useApp((s) => s.openPaperMap)
+  const warpWalk = useApp((s) => s.warpWalk)
   const count = Object.keys(stamps).length
   const seenStamps = useApp((s) => s.seenStamps)
   const unseen = Object.keys(stamps).filter((id) => !seenStamps.includes(id)).length // 새로 받았는데 아직 저널에서 안 본 도장
@@ -45,7 +46,7 @@ export default function Hud() {
     : count === STORES.length
       ? '도장 다 모았다! 저널을 펼쳐보자'
       : !hintSeen
-        ? '가게를 톡! 누르면 걸어가고, 꾹~ 누르면 정보만 봐요'
+        ? '가게를 톡! 누르면 이름이 뜨고, 한 번 더 누르면 들어가요'
         : null
   const show = phase === 'map'
 
@@ -78,9 +79,9 @@ export default function Hud() {
           {unseen > 0 && <em aria-label={`새 도장 ${unseen}개`}>{unseen}</em>}
         </button>
       </header>
-      {/* 종이 지도 버튼 (걷는 중엔 숨김) */}
+      {/* 마을 지도 버튼 (걷는 중엔 숨김) */}
       {show && !activeStore && !walkTarget && (
-        <button className="map-fab" onClick={openPaperMap} aria-label="종이 지도 열기">
+        <button className="map-fab" onClick={openPaperMap} aria-label="마을 지도 열기">
           <svg viewBox="0 0 16 16" width="32" height="32" shapeRendering="crispEdges" aria-hidden="true">
             <path d="M1 3h4v11H1zM6 2h4v11H6zM11 3h4v11h-4z" fill="#F7F2E8" />
             <path d="M5 3h1v11H5zM10 2h1v11h-1z" fill="#CDC3B3" />
@@ -88,7 +89,18 @@ export default function Hud() {
             <path d="M8 9h2v2H8z" fill="#D14B35" />
             <path d="M0 3h1v11H0zM15 3h1v11h-1zM1 14h4v1H1zM6 13h4v1H6zM11 14h4v1h-4zM1 2h4v1H1zM6 1h4v1H6zM11 2h4v1h-4z" fill="#272A40" />
           </svg>
-          <span>실제 지도</span>
+          <span>마을 지도</span>
+        </button>
+      )}
+      {/* 순간이동 버튼 (걷는 중에만, 마을 지도 버튼 자리) — 누르면 바로 가게 앞 */}
+      {show && walkTarget && (
+        <button className="map-fab warp-fab" onClick={warpWalk} aria-label={`${STORE_BY_ID[walkTarget].name} 앞으로 순간이동`}>
+          <svg viewBox="0 0 16 16" width="32" height="32" shapeRendering="crispEdges" aria-hidden="true">
+            <path d="M7 1h2v3H7zM7 12h2v3H7zM1 7h3v2H1zM12 7h3v2h-3zM6 4h4v8H6zM4 6h8v4H4z" fill="#F4B860" />
+            <path d="M7 6h2v4H7zM6 7h4v2H6z" fill="#FFF6DD" />
+            <path d="M3 3h1v1H3zM12 3h1v1h-1zM3 12h1v1H3zM12 12h1v1h-1z" fill="#D14B35" />
+          </svg>
+          <span>순간이동</span>
         </button>
       )}
       {/* 안내 쪽지: 처음 들어왔을 때(가게를 한 번 누르면 이번 접속 동안 사라짐) · 걷는 중 · 도장을 다 모았을 때만 */}

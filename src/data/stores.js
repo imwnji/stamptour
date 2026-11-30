@@ -2,9 +2,8 @@
 // 스탬프 대상 매장 — 구글맵 공유 목록 "서촌겨울스탬프투어" (17곳)
 //  - 배열 순서 = 매장 번호(No.01~17) = 걷는 코스 순서: 출발점에서 가까운 곳부터, 몰려 있는 곳은 이어서 걷도록
 //    (위경도 사이 골목 거리(동서+남북)로 전체 걷는 거리가 가장 짧은 순서를 계산)
-//  - lat/lng: 구글맵 좌표 → 가장 가까운 길(streets.js) 옆에 자동 배치
-//  - (선택) shift: 길을 따라 칸 단위로 살짝 옮김, flip: 길 반대편으로 — 배치가 어색할 때만 손보정
-//  - (선택) pixelSide: 길 동('E')/서('W') 어느 쪽에 세울지
+//  - lat/lng: 실제 위치 (구글맵 좌표) — 실제 지도·네이버지도·추후 GPS 방문 인증용. 게임 지도 좌표와는 무관
+//  - 게임 지도(가상 마을)에서의 자리는 data/villageLayout.js SHOPS 에서 직접 지정
 //  - cid: 구글맵 장소 id (참고용)
 //  - (선택) naver: 네이버지도 장소 링크 → 매장 시트의 "네이버지도에서 보기" (없으면 가게 이름으로 네이버지도 검색)
 //  - (선택) hours: 운영시간 — 한 줄씩 배열 ['화~일 12:00-20:00', '월 정기휴무'] (없으면 HOURS)
@@ -15,9 +14,9 @@
 //  - (선택) icon: 물건 모양 집 아이콘 이름 (pixel/shopIcons.js — assets/shops/*.png 또는 코드 그림). 있으면 model 대신 씀
 //  - model: 가게 고유 모양 (pixel/sprites.js: bag·hanok·sweater·cat·alpaca·glass), 없으면 공통 가게
 //  - stamp: 매장별 도장 문양 (shape + motif, lib/stampSvg.js)
-//  - 건물 좌표(building), 아바타가 서는 자리(front), 회전(rot)은 layout.js 에서 자동 계산
+//  - 게임 좌표 door(문)·front(아바타가 서는 자리)·attach(골목 진입점)·building(대략 가운데)는 layout.js 가 채움
 // ─────────────────────────────────────────────────────────────
-import { layoutStores } from './layout.js'
+import { buildVillage } from './layout.js'
 
 const HOURS = '[공란]'
 
@@ -63,7 +62,6 @@ export const STORES = [
   {
     id: 'vintage',
     icon: 'denim-jacket-house', // 옷걸이에 걸린 청재킷 집
-    pixelSide: 'W', // 길 서쪽
     model: 'sweater',
     naver: 'https://naver.me/xt4I3D8q',
     instagram: 'https://www.instagram.com/vintage_unvs',
@@ -84,7 +82,6 @@ export const STORES = [
   {
     id: 'allight',
     icon: 'cat-face-house', // 고양이 얼굴 지붕 가게
-    pixelSide: 'E', // 길 동쪽
     model: 'cat',
     naver: 'https://naver.me/FLyT8zDI',
     instagram: 'https://www.instagram.com/allwrite_shop',
@@ -339,9 +336,8 @@ export const STORES = [
 ]
 STORES.forEach((s) => (s.hours ||= HOURS))
 
-// 위경도 → 건물·입구·회전 + 길 그래프
-// 도트 마을: 가게 정면은 모두 남쪽, 길은 정리해서 한 길처럼, 가게는 1.5배 (pixel/sprites.js SHOP_K 와 같게)
-export const LAYOUT = layoutStores(STORES, { faceSouth: true, tidy: true, straight: true, realPos: true, shopScale: 1.5 })
+// 가상 마을 레이아웃(villageLayout.js) → 가게 문·진입점 + 길 그래프 (실제 위경도는 쓰지 않음)
+export const LAYOUT = buildVillage(STORES)
 
 export const STORE_BY_ID = Object.fromEntries(STORES.map((s) => [s.id, s]))
 

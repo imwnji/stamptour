@@ -1,11 +1,11 @@
 // 도트 스프라이트 — 전부 코드로 한 픽셀씩 그림 (외부 이미지 없음)
 //  1칸(월드 1) = 16px. 빛은 왼쪽 위에서. 외곽선은 draw.js autoOutline 이 자동으로.
-import { C, shade } from './colors.js'
+import { C, shade, mix } from './colors.js'
 import { sprite, mirror, withScale } from './draw.js'
 import { shopIcon } from './shopIcons.js'
-import { OUTLINE } from './design.js'
+import { OUTLINE, HOUSE } from './design.js'
 
-export const SHOP_K = 1.5 // 가게 크기 배율 (stores.js layoutStores 의 shopScale 과 같게)
+export const SHOP_K = 1.5 // 코드로 그린 예비 가게 그림 배율 (아이콘 가게와 비슷한 크기)
 
 const lt = (h, k = 1.16) => shade(h, k)
 const dk = (h, k = 0.84) => shade(h, k)
@@ -367,7 +367,8 @@ function alpacaShop() {
 
 // 6) 인왕산 대충유원지 — 큰 유리창 카페 + 소나무
 function glassCafe() {
-  return sprite(68, 64, (P) => {
+  // 폭 72: 둥근 눈 지붕(오른쪽 끝 x≈69.5)과 컵 간판(x 59~68)이 캔버스 밖으로 잘리지 않게 여유
+  return sprite(72, 64, (P) => {
     // 나무 몸체 + 유리
     P.rect(14, 25, 51, 37, C.wood)
     P.rect(14, 25, 2, 37, C.woodLight)
@@ -717,16 +718,22 @@ export function driftSprite(w, seed) {
 }
 
 // ── 아바타: 주홍 니트 모자 + 남색 더플코트 + 겨자색 목도리 여행자 (아래·위·왼쪽·오른쪽, 걷기 3프레임 + 손 흔들기) ──
-const AV = { hat: '#D6553F', hatD: '#A9402F', hatL: '#EC8A72', hair: '#6B4433', hairD: '#4E3127', skin: '#FFDCC4', skinD: '#F0B89F', coat: '#43507A', coatD: '#2F3858', leg: '#5A5150', blush: '#F3A3A3' }
+const AVATAR = { hat: '#D6553F', hatD: '#A9402F', hatL: '#EC8A72', hair: '#6B4433', hairD: '#4E3127', skin: '#FFDCC4', skinD: '#F0B89F', coat: '#43507A', coatD: '#2F3858', leg: '#5A5150', blush: '#F3A3A3' }
 
-function avatarPaint(dir, frame) {
+function avatarPaint(dir, frame, AV = AVATAR) {
   return (P) => {
     const step = frame === 1 ? 1 : frame === 2 ? -1 : 0
-    // 모자 + 방울
-    P.rect(7, 0, 3, 2, C.snowHi)
-    P.rect(5, 2, 7, 1, AV.hat); P.rect(4, 3, 9, 3, AV.hat); P.rect(4, 6, 9, 1, AV.hatD)
-    P.px(5, 3, AV.hatL); P.px(6, 3, AV.hatL)
-    for (let x = 4; x < 13; x += 2) P.px(x, 6, AV.hatL)
+    if (AV.hat) {
+      // 모자 + 방울
+      P.rect(7, 0, 3, 2, C.snowHi)
+      P.rect(5, 2, 7, 1, AV.hat); P.rect(4, 3, 9, 3, AV.hat); P.rect(4, 6, 9, 1, AV.hatD)
+      P.px(5, 3, AV.hatL); P.px(6, 3, AV.hatL)
+      for (let x = 4; x < 13; x += 2) P.px(x, 6, AV.hatL)
+    } else {
+      // 모자 없이 머리카락 (NPC)
+      P.rect(5, 3, 7, 1, AV.hair); P.rect(4, 4, 9, 3, AV.hair); P.px(6, 4, AV.hairD); P.px(10, 5, AV.hairD)
+    }
+    if (AV.long && dir !== 'down') P.rect(dir === 'up' ? 4 : 10, 12, dir === 'up' ? 9 : 4, 4, AV.hair) // 긴 머리
     if (dir === 'down') {
       P.rect(3, 7, 11, 1, AV.hair); P.rect(3, 8, 2, 5, AV.hair); P.rect(12, 8, 2, 5, AV.hair)
       P.rect(5, 8, 7, 4, AV.skin); P.rect(5, 8, 7, 1, AV.hair); P.px(8, 8, AV.skin)
@@ -740,13 +747,18 @@ function avatarPaint(dir, frame) {
       P.px(5, 10, C.ink); P.px(4, 11, AV.blush); P.px(3, 10, AV.skin); P.rect(12, 9, 2, 4, AV.hairD)
     }
     // 목도리
-    P.rect(4, 13, 9, 2, C.glow); P.rect(4, 14, 9, 1, C.glowDark)
-    if (dir !== 'up') P.rect(dir === 'down' ? 10 : 9, 15, 2, 2, C.glow)
+    const sc = AV.scarf || C.glow, scD = AV.scarfD || C.glowDark
+    P.rect(4, 13, 9, 2, sc); P.rect(4, 14, 9, 1, scD)
+    if (dir !== 'up') P.rect(dir === 'down' ? 10 : 9, 15, 2, 2, sc)
     // 코트
     P.rect(4, 15, 9, 6, AV.coat); P.rect(11, 15, 2, 6, AV.coatD); P.rect(4, 20, 9, 1, AV.coatD)
     if (dir === 'down') { P.px(8, 17, C.snowHi); P.px(8, 19, C.snowHi) }
     // 팔
-    if (frame === 3) {
+    if (frame === 4) {
+      // 앉아서 두 팔 번쩍 (미끄럼틀·시소)
+      P.rect(3, 10, 1, 5, AV.coat); P.px(3, 9, C.roofDark)
+      P.rect(13, 10, 1, 5, AV.coat); P.px(13, 9, C.roofDark)
+    } else if (frame === 3) {
       P.rect(3, 15, 1, 4, AV.coat); P.px(3, 19, C.roofDark)
       P.rect(13, 10, 1, 5, AV.coat); P.px(13, 9, C.roofDark) // 손 흔들기
     } else if (dir === 'down' || dir === 'up') {
@@ -756,7 +768,14 @@ function avatarPaint(dir, frame) {
       P.rect(7 + step, 16, 2, 4, AV.coatD); P.px(7 + step, 20, C.roofDark)
     }
     // 다리 · 장화
-    if (dir === 'down' || dir === 'up') {
+    if (frame === 4 && dir === 'down') {
+      // 앞을 보고 앉은 다리 (그네): 무릎이 앞으로 → 짧게 보이는 다리 + 장화
+      P.rect(5, 21, 2, 1, AV.leg); P.rect(10, 21, 2, 1, AV.leg)
+      P.rect(5, 22, 2, 1, C.woodDark); P.rect(10, 22, 2, 1, C.woodDark)
+    } else if (frame === 4) {
+      // 앉은 다리: 보는 쪽(왼쪽)으로 쭉 뻗음
+      P.rect(1, 19, 5, 2, AV.leg); P.rect(0, 18, 1, 3, C.woodDark)
+    } else if (dir === 'down' || dir === 'up') {
       P.rect(5, 21, 2, step > 0 ? 1 : 2, AV.leg); P.rect(5, step > 0 ? 22 : 23, 2, 1, C.woodDark)
       P.rect(10, 21, 2, step < 0 ? 1 : 2, AV.leg); P.rect(10, step < 0 ? 22 : 23, 2, 1, C.woodDark)
     } else {
@@ -770,4 +789,349 @@ export function avatarSprites() {
   const make = (dir) => [0, 1, 2, 3].map((f) => sprite(17, 24, avatarPaint(dir, f)))
   const left = make('left')
   return { down: make('down'), up: make('up'), left, right: left.map(mirror) }
+}
+
+// ── 마을 사람들 (NPC) — 아바타와 같은 그림체, 색만 다르게. 아이는 작게(0.78배) ──
+//  프레임: 0 서기 · 1/2 걷기 · 3 팔 들기(던지기·토닥이기·손 흔들기) · 4 앉아서 두 팔 번쩍(left/right 만). 방향: left / right / down / up
+const NPC_PAL = {
+  kidA: { hat: '#5F8F7A', hatD: '#456E5D', hatL: '#8DB5A3', hair: '#4E3127', hairD: '#3A241C', skin: '#FFDCC4', skinD: '#F0B89F', coat: '#D6553F', coatD: '#A9402F', leg: '#43507A', blush: '#F3A3A3', scarf: '#F7F2E8', scarfD: '#D9D2C4' },
+  kidB: { hat: '#F4B860', hatD: '#D3A158', hatL: '#F7DFAE', hair: '#6B4433', hairD: '#4E3127', skin: '#FFE3CF', skinD: '#F0B89F', coat: '#6F8FAA', coatD: '#4F6F8A', leg: '#5A5150', blush: '#F3A3A3', scarf: '#D6553F', scarfD: '#A9402F' },
+  kidC: { hat: '#AFC3DA', hatD: '#8FA6C0', hatL: '#DCE6F0', hair: '#3A2A22', hairD: '#2A1E18', skin: '#F6D2B8', skinD: '#E6AF92', coat: '#F4B860', coatD: '#D3A158', leg: '#43507A', blush: '#F3A3A3', scarf: '#3B6655', scarfD: '#2C4F42' },
+  kidD: { hat: '#D6553F', hatD: '#A9402F', hatL: '#EC8A72', hair: '#2F2420', hairD: '#1F1814', skin: '#FFDCC4', skinD: '#F0B89F', coat: '#3B6655', coatD: '#2C4F42', leg: '#5A5150', blush: '#F3A3A3', scarf: '#F4B860', scarfD: '#D3A158' },
+  man: { hat: null, hair: '#3A2A22', hairD: '#2A1E18', skin: '#F6D2B8', skinD: '#E6AF92', coat: '#5C6B57', coatD: '#46523F', leg: '#3B3F4E', blush: '#EDB2A0', scarf: '#D6553F', scarfD: '#A9402F' },
+  woman: { hat: '#F7F2E8', hatD: '#D9D2C4', hatL: '#FFFFFF', hair: '#6B4433', hairD: '#4E3127', long: true, skin: '#FFE3CF', skinD: '#F0B89F', coat: '#C98A7A', coatD: '#A76E60', leg: '#5A5150', blush: '#F3A3A3', scarf: '#F4B860', scarfD: '#D3A158' },
+  walker: { hat: '#43507A', hatD: '#2F3858', hatL: '#6F7CA6', hair: '#4E3127', hairD: '#3A241C', skin: '#F6D2B8', skinD: '#E6AF92', coat: '#8E6E58', coatD: '#6B5242', leg: '#3B3F4E', blush: '#EDB2A0', scarf: '#AFC3DA', scarfD: '#8FA6C0' },
+}
+export function npcSprites() {
+  const person = (pal, k) => withScale(k, () => {
+    const make = (dir, n = 4) => Array.from({ length: n }, (_, f) => sprite(17, 24, avatarPaint(dir, f, pal)))
+    const left = make('left', 5) // 4 = 앉아서 팔 번쩍 (미끄럼틀·시소)
+    return { left, right: left.map(mirror), down: make('down', 5), up: make('up') } // down[4] = 앞 보고 앉기 (그네)
+  })
+  const out = {}
+  for (const id of ['kidA', 'kidB', 'kidC', 'kidD']) out[id] = person(NPC_PAL[id], 0.78)
+  for (const id of ['man', 'woman', 'walker']) out[id] = person(NPC_PAL[id], 1)
+  const left = [0, 1, 2].map((f) => sprite(15, 11, dogPaint(f), { outline: OUTLINE.decor }))
+  out.dog = { left, right: left.map(mirror) }
+  const catL = [0, 1, 2, 3].map((f) => sprite(13, 10, catWalkPaint(f), { outline: OUTLINE.decor }))
+  out.cat = { left: catL, right: catL.map(mirror) }
+  const magL = [0, 1, 2].map((f) => sprite(10, 8, magpiePaint(f), { outline: 0.3 }))
+  out.magpie = { left: magL, right: magL.map(mirror) }
+  out.ball = sprite(3, 3, (P) => { P.rect(0, 0, 3, 3, C.snowHi); P.px(2, 2, C.snowMid) }, { outline: 0.3 })
+  out.heart = sprite(5, 4, (P) => { P.rect(0, 0, 2, 2, C.roof); P.rect(3, 0, 2, 2, C.roof); P.rect(0, 1, 5, 1, C.roof); P.rect(1, 2, 3, 1, C.roof); P.px(2, 3, C.roof); P.px(1, 0, C.roofLight) }, { outline: false })
+  return out
+}
+// 강아지 (왼쪽 보기): f 0 서기(꼬리 위) · 1/2 달리기(다리·꼬리 번갈아)
+function dogPaint(f) {
+  const fur = '#D9A66B', furD = '#B4834F', furL = '#EDC995'
+  return (P) => {
+    P.ellipse(8, 6, 5, 2.6, fur); P.rect(4, 6, 8, 2, fur); P.rect(5, 4, 6, 1, furL) // 몸
+    P.rect(1, 2, 5, 4, fur); P.rect(0, 4, 2, 2, furL); P.px(0, 4, C.ink) // 머리 · 코
+    P.px(2, 3, C.ink); P.rect(4, 1, 2, 3, furD) // 눈 · 귀
+    P.rect(3, 6, 4, 1, C.roof) // 빨간 목줄
+    const a = f === 1 ? 1 : 0, b = f === 2 ? 1 : 0
+    P.rect(4 - a, 8, 1, 3 - b, furD); P.rect(6 + a, 8, 1, 3 - a, fur) // 앞다리
+    P.rect(10 - b, 8, 1, 3 - a, furD); P.rect(12 + b, 8, 1, 3 - b, fur) // 뒷다리
+    if (f === 2) P.rect(13, 4, 2, 1, furD); else { P.px(13, 4, furD); P.px(14, 3, furD); P.px(14, 2, furD) } // 꼬리
+  }
+}
+
+// 고양이 (왼쪽 보기, 치즈 줄무늬): f 0 서기 · 1/2 걷기 · 3 앉아서 꼬리 흔들기
+function catWalkPaint(f) {
+  const fur = '#E9A55C', furD = '#C47F3E', furL = '#F6CF9A'
+  return (P) => {
+    if (f === 3) { // 앉기: 몸이 짧고 높게
+      P.rect(4, 3, 6, 5, fur); P.rect(5, 3, 4, 1, furL); P.rect(7, 4, 1, 3, furD) // 몸
+      P.rect(1, 1, 5, 4, fur); P.px(1, 0, fur); P.px(5, 0, fur); P.px(2, 2, C.ink); P.px(0, 3, furL) // 머리·귀·눈
+      P.rect(4, 8, 2, 2, furD); P.rect(8, 8, 2, 2, fur) // 발
+      P.rect(10, 6, 2, 1, furD); P.px(12, 5, furD) // 꼬리 (말아 올림)
+      return
+    }
+    P.rect(4, 4, 7, 3, fur); P.rect(5, 4, 5, 1, furL); P.px(7, 5, furD); P.px(9, 5, furD) // 몸 + 줄무늬
+    P.rect(1, 2, 4, 4, fur); P.px(1, 1, fur); P.px(4, 1, fur); P.px(2, 3, C.ink); P.px(0, 4, furL) // 머리·귀·눈
+    const a = f === 1 ? 1 : 0, b = f === 2 ? 1 : 0
+    P.rect(4 - a, 7, 1, 3 - b, furD); P.rect(5 + a, 7, 1, 3 - a, fur) // 앞다리
+    P.rect(9 - b, 7, 1, 3 - a, furD); P.rect(10 + b, 7, 1, 3 - b, fur) // 뒷다리
+    P.rect(11, 3, 1, 2, furD); P.px(12, 2 - (f === 2 ? 1 : 0), furD) // 꼬리 (위로)
+  }
+}
+
+// 까치 (왼쪽 보기): f 0 서기 · 1 쪼기(고개 숙임) · 2 꼬리 치켜들기
+function magpiePaint(f) {
+  const blk = '#272A40', wht = '#FBFAF6', blue = '#4F6F9A'
+  return (P) => {
+    const hy = f === 1 ? 2 : 0 // 고개 숙이면 머리가 내려감
+    P.rect(1, 1 + hy, 3, 3, blk); P.px(1, 2 + hy, '#5A5F78'); P.px(0, 2 + hy + (f === 1 ? 1 : 0), blk) // 머리 · 부리
+    P.rect(3, 3, 4, 3, blk); P.rect(4, 4, 3, 2, wht); P.rect(5, 3, 2, 1, blue) // 몸 · 흰 배 · 푸른 날개
+    if (f === 2) { P.rect(7, 2, 2, 1, blk); P.px(9, 1, blue); P.px(8, 1, blk) } else { P.rect(7, 4, 2, 1, blk); P.px(9, 4, blue) } // 긴 꼬리
+    P.px(4, 6, '#454B5E'); P.px(6, 6, '#454B5E'); P.px(4, 7, '#454B5E'); P.px(6, 7, '#454B5E') // 다리
+  }
+}
+
+// 야외 테이블 세트: 둥근 나무 탁자 + 의자, 위에 눈 살짝
+//  v 0: 양옆 의자 가지런히 · 1: 왼쪽 의자를 빼서 비스듬히(아래로 밀림), 오른쪽 의자 옆으로 돌아감 · 2: 의자 하나만 (손님이 가져간 듯)
+//  지도에선 좌우 뒤집기와 조금씩 어긋난 자리로 "삐뚤게 놓인" 느낌을 냄 (도트라 회전 대신)
+export function outdoorTableSprite(v = 0) {
+  return sprite(36, 22, (P) => {
+    // 의자: 등받이(back 쪽) + 앉는 판 + 다리. dy = 아래로 밀린 정도, side = 옆으로 돌아간 의자(등받이가 옆선으로)
+    const chair = (x, dy, back, side = false) => {
+      if (side) { P.rect(x, 4 + dy, 5, 1, C.woodDark); P.rect(x, 3 + dy, 5, 1, C.snow) } else P.rect(x + back, 4 + dy, 1, 9, C.woodDark)
+      P.rect(x, 10 + dy, 6, 2, C.wood); P.rect(x, 10 + dy, 6, 1, C.woodLight)
+      P.rect(x, 12 + dy, 1, 7, C.woodDark); P.rect(x + 5, 12 + dy, 1, 7, C.woodDark)
+      P.rect(x, 9 + dy, 6, 1, C.snow); if (!side) P.rect(x + back - 1, 3 + dy, 3, 1, C.snow)
+    }
+    if (v === 0) { chair(1, 0, 0); chair(27, 0, 5) }
+    else if (v === 1) { chair(0, 2, 0); chair(28, 1, 5, true) }
+    else chair(27, 1, 5)
+    // 탁자: 상판(타원) + 기둥 + 받침
+    P.rect(16, 9, 2, 9, C.woodDark); P.rect(16, 9, 1, 9, C.wood)
+    P.rect(12, 18, 10, 1, C.woodDark)
+    P.ellipse(17, 7.5, 10, 2.8, C.woodDark)
+    P.ellipse(17, 6.8, 9.5, 2.4, C.wood)
+    P.ellipse(15, 6.2, 6, 1.3, C.woodLight)
+    P.ellipse(20, 6.4, 3.5, 1, C.snow) // 상판에 쌓인 눈 조금
+    // 찻잔 (첫 탁자만)
+    if (v === 0) { P.rect(11, 4, 3, 2, C.paper); P.px(14, 4, C.paper); P.px(11, 3, C.snowMid) }
+  }, { outline: OUTLINE.decor })
+}
+
+// ── 서촌 주택 (배경 건물 · 탭 없음) — 가게보다 작고, 채도·대비 낮게 ──
+//  모든 색을 눈빛(C.snow) 쪽으로 HOUSE.haze 만큼 섞어 겨울 공기에 한 발 물러나게. 1px = 도트 하나 (배율 없음)
+const hz = (col) => mix(col, C.snow, HOUSE.haze)
+
+// 현대 한옥: 회청색 기와지붕(양끝이 살짝 들림) + 두툼한 눈 + 흰 회벽 · 나무 기둥 · 창살 + 돌 기단
+//  wall: true 면 오른쪽에 기와를 얹은 낮은 담장이 이어짐
+export function hanokHouseSprite({ wall = false, lit = false } = {}) {
+  const HW = 54, W = HW + (wall ? 14 : 0), H = 38
+  const T = hz('#767E88'), TL = hz('#8E959E'), TD = hz('#626973'), TDD = hz('#50565F')
+  const WALL = hz('#F2F1EB'), WALLD = hz('#E2E0D7'), POST = hz('#9C806A'), POSTD = hz('#7E6552'), PAPER = hz('#F5EEDF'), LAT = hz('#B09479')
+  const ST = hz('#C9CED4'), STD = hz('#B5BBC3'), STL = hz('#DADDE1'), GLOW = hz('#EDCF98'), GLOWL = hz('#F5E2BC')
+  const e = (x) => Math.min(1, Math.abs(x + 0.5 - HW / 2) / (HW / 2 - 1))
+  const eave = (x) => 19 - Math.round(4 * Math.pow(e(x), 3)) // 처마선: 양 끝이 휘어 올라감
+  const ridge = (x) => 8 - Math.round(2 * Math.pow(e(x), 3))
+  return sprite(W, H, (P) => {
+    // 담장 (집 오른쪽, 낮게): 회벽 + 기와 갓 + 눈
+    if (wall) {
+      const x0 = HW - 3, x1 = W
+      P.rect(x0, 27, x1 - x0, 9, WALL); P.rect(x0, 33, x1 - x0, 3, STD); P.rect(x1 - 2, 27, 2, 9, WALLD)
+      for (let x = x0 + 2; x < x1 - 2; x += 5) P.rect(x, 29, 2, 2, LAT) // 꽃담 무늬 조금
+      P.rect(x0 - 1, 24, x1 - x0 + 1, 3, TD); P.rect(x0 - 1, 26, x1 - x0 + 1, 1, TDD)
+      P.rect(x0 - 1, 22, x1 - x0 + 1, 2, C.snow); P.rect(x0, 22, x1 - x0 - 2, 1, C.snowHi)
+    }
+    // 돌 기단
+    P.rect(5, 33, HW - 10, 5, ST); P.rect(5, 33, HW - 10, 1, STL); P.rect(5, 37, HW - 10, 1, STD)
+    for (let x = 10; x < HW - 6; x += 9) P.rect(x, 34, 1, 3, STD)
+    P.rect(22, 36, 10, 2, STL) // 디딤돌
+    // 흰 회벽 + 나무 기둥 4개 (가는 기둥, 벽이 넓게 보이게)
+    P.rect(7, 20, HW - 14, 13, WALL)
+    P.rect(HW - 10, 20, 3, 13, WALLD) // 오른쪽 그늘
+    for (const x of [7, 18, 35, 46]) { P.rect(x, 20, 1, 13, POST); P.px(x, 32, POSTD) }
+    P.rect(7, 20, HW - 14, 1, POSTD); P.rect(7, 21, HW - 14, 1, POST) // 처마 밑 도리
+    P.rect(7, 31, HW - 14, 2, WALLD) // 벽 아랫단
+    // 양옆 창: 가는 나무 창틀 + 창호지 + 창살 (lit 이면 왼쪽 창에 불빛)
+    for (const [x, glow] of [[10, lit], [38, false]]) {
+      P.rect(x, 24, 6, 5, POST)
+      P.rect(x + 1, 25, 4, 3, glow ? GLOW : PAPER)
+      if (glow) P.rect(x + 1, 25, 2, 1, GLOWL)
+      P.px(x + 3, 25, LAT); P.px(x + 3, 27, LAT); P.rect(x + 1, 26, 4, 1, LAT)
+      P.rect(x - 1, 29, 8, 1, C.snow) // 창턱 눈
+    }
+    // 가운데 미닫이 유리문 두 짝: 나무 문틀 + 창살 (아래는 나무판)
+    P.rect(22, 23, 11, 10, POST)
+    P.rect(23, 24, 4, 6, PAPER); P.rect(28, 24, 4, 6, PAPER)
+    P.px(24, 24, LAT); P.px(24, 26, LAT); P.px(24, 28, LAT); P.px(30, 25, LAT); P.px(30, 27, LAT); P.px(30, 29, LAT)
+    P.rect(23, 27, 4, 1, LAT); P.rect(28, 27, 4, 1, LAT)
+    P.rect(23, 30, 9, 3, LAT); P.rect(27, 24, 1, 9, POSTD)
+    // 처마 밑 서까래 그늘
+    for (let x = 3; x < HW - 3; x++) { P.px(x, eave(x) + 1, POSTD); if (x > 6 && x < HW - 7) P.px(x, eave(x) + 2, POST) }
+    // 기와: 세로 골 (밝음·보통·골), 처마 쪽 막새 줄
+    for (let x = 1; x < HW - 1; x++) {
+      const g = x % 3
+      for (let y = ridge(x); y <= eave(x); y++) P.px(x, y, g === 0 ? TD : g === 1 ? TL : T)
+      P.px(x, eave(x), TDD)
+      if (g === 1) P.px(x, eave(x) - 1, TL)
+    }
+    // 용마루 + 말려 올라간 양 끝
+    for (let x = 2; x < HW - 2; x++) { P.px(x, ridge(x) - 1, TD); P.px(x, ridge(x) - 2, TDD) }
+    P.px(2, ridge(2) - 3, TD); P.px(HW - 3, ridge(HW - 3) - 3, TD) // 용마루 끝 살짝 들림
+    // 지붕 위 눈: 용마루와 지붕 윗부분만 (기와 골이 아래쪽 절반에 보이게), 아래 끝은 둥근 물결
+    for (let x = 4; x < HW - 4; x++) {
+      const k = 1 - Math.pow(e(x), 3)
+      const lump = Math.round(1.2 * Math.sin(x * 0.5 + 0.8) + 0.6 * Math.sin(x * 1.3))
+      const yt = ridge(x) - 3, yb = Math.round(ridge(x) + 1 + 3 * k + lump * k)
+      for (let y = yt; y <= yb; y++) P.px(x, y, y === yb ? C.snowMid : y === yt ? C.snowHi : C.snow)
+    }
+    // 처마 끝 기와 위 눈 조금 (드문드문)
+    for (let x = 5; x < HW - 5; x += 6) P.rect(x, eave(x) - 3, 2, 1, C.snow)
+    snowBase(P, 3, W - 6, H - 2)
+  }, { outline: HOUSE.outline })
+}
+
+// 벽돌집: 붉은·갈색 벽돌 2~3층, 평지붕(옥상 난간 + 눈), 작은 창, 층마다 콘크리트 띠
+//  floors: 층수 · tone: 'red' | 'brown' · terrace: 맨 위층을 줄이고 오른쪽을 옥상 테라스로 · tank: 옥상 물탱크 · lit: 불 켜진 창 하나
+const BRICK = {
+  red: { b: '#B07264', d: '#965C50', l: '#C2887A', m: '#C49487' },
+  brown: { b: '#9C7764', d: '#836251', l: '#B08D7A', m: '#B49482' },
+}
+export function brickHouseSprite({ floors = 3, tone = 'red', terrace = false, tank = false, lit = 0 } = {}) {
+  const B = Object.fromEntries(Object.entries(BRICK[tone]).map(([k, v]) => [k, hz(v)]))
+  const CON = hz('#D6D2CB'), COND = hz('#BDB8B1'), FRAME = hz('#ECEDED'), GL = hz('#94A8B9'), GLL = hz('#B7C7D4')
+  const GLOW = hz('#EDCF98'), GLOWL = hz('#F5E2BC'), DOOR = hz('#5E6272'), TANK = hz('#7F9E95'), TANKD = hz('#678379')
+  const FH = 13, BW = floors >= 3 ? 36 : 32, ROOF = tank ? 12 : 6
+  const W = BW + 4, H = ROOF + floors * FH + 2
+  const x0 = 2, x1 = x0 + BW
+  const fy = (f) => ROOF + f * FH // f = 0 맨 위층
+  const topR = terrace ? x0 + Math.round(BW * 0.6) : x1 // 맨 위층 오른쪽 끝
+  let winNo = 0
+  const win = (x, y, w, h) => {
+    const on = ++winNo === lit
+    P_.rect(x - 1, y - 1, w + 2, h + 2, FRAME)
+    P_.rect(x, y, w, h, on ? GLOW : GL)
+    P_.rect(x, y, w, 1, on ? GLOWL : GLL)
+    P_.rect(x + (w >> 1), y, 1, h, FRAME) // 미닫이 창틀
+    P_.rect(x - 1, y + h + 1, w + 2, 1, C.snow) // 창턱 눈
+  }
+  let P_
+  const parapet = (a, b, y) => { // 옥상 난간 + 눈
+    P_.rect(a - 1, y - 3, b - a + 2, 3, CON); P_.rect(a - 1, y - 1, b - a + 2, 1, COND)
+    P_.rect(a - 1, y - 5, b - a + 2, 2, C.snow); P_.rect(a, y - 5, Math.round((b - a) * 0.6), 1, C.snowHi)
+    for (let x = a + 2; x < b - 2; x += 7) P_.px(x, y - 6, C.snow)
+  }
+  return sprite(W, H, (P) => {
+    P_ = P
+    for (let f = 0; f < floors; f++) {
+      const y0 = fy(f), r1 = f === 0 ? topR : x1
+      // 벽돌: 2도트 벽돌 + 1도트 줄눈, 줄마다 반 장 엇갈림 (낮은 대비)
+      for (let y = y0; y < y0 + FH; y++) {
+        const r = y - y0
+        for (let x = x0; x < r1; x++) {
+          let col = r % 3 === 2 || (x + (Math.floor(r / 3) % 2) * 3) % 6 === 0 ? B.m : B.b
+          if (x === x0) col = B.l
+          else if (x >= r1 - 3) col = r % 3 === 2 ? B.b : B.d // 오른쪽 그늘
+          P.px(x, y, col)
+        }
+      }
+      if (f > 0) P.rect(x0, y0, x1 - x0, 1, CON) // 층 사이 콘크리트 띠
+      // 창
+      const ground = f === floors - 1
+      if (!ground) {
+        if (r1 - x0 >= 28) { win(x0 + 5, y0 + 3, 8, 6); win(r1 - 13, y0 + 3, 8, 6) }
+        else win(x0 + 5, y0 + 3, 9, 6)
+      } else {
+        // 1층: 유리문 + 작은 차양, 옆에 작은 창
+        const dx = x0 + Math.round(BW * 0.42)
+        P.rect(dx - 1, y0 + 2, 9, FH - 2, FRAME)
+        P.rect(dx, y0 + 3, 7, FH - 3, DOOR)
+        P.rect(dx + 1, y0 + 4, 2, FH - 6, GL); P.rect(dx + 4, y0 + 4, 2, FH - 6, GL)
+        P.rect(dx - 3, y0 + 1, 13, 1, CON); P.rect(dx - 3, y0, 13, 1, C.snow) // 차양 + 눈
+        win(x0 + 4, y0 + 4, 6, 5)
+        win(x1 - 11, y0 + 4, 6, 5)
+      }
+    }
+    // 옥상: 지붕 난간 + 테라스 (난간 기둥)
+    parapet(x0, topR, fy(0))
+    if (terrace) {
+      parapet(topR, x1, fy(1))
+      for (let x = topR + 2; x < x1; x += 4) P.rect(x, fy(1) - 9, 1, 4, FRAME)
+      P.rect(topR + 1, fy(1) - 9, x1 - topR - 1, 1, FRAME)
+      P.rect(topR, fy(0), 1, fy(1) - fy(0) - 5, B.d) // 위층 오른쪽 벽 그늘
+    }
+    // 옥상 물탱크 (서촌 다세대 옥상의 초록 물탱크)
+    if (tank) {
+      const tx = topR - 11
+      P.rect(tx, fy(0) - 12, 7, 8, TANK); P.rect(tx + 5, fy(0) - 12, 2, 8, TANKD); P.rect(tx, fy(0) - 12, 1, 8, hz('#9DB8AF'))
+      P.rect(tx + 1, fy(0) - 9, 5, 1, TANKD)
+      P.ellipse(tx + 3.5, fy(0) - 12.5, 4.2, 1.8, C.snow)
+    }
+    snowBase(P, x0 - 1, BW + 2, H - 2)
+  }, { outline: HOUSE.outline })
+}
+
+// ── 놀이터 (villageLayout NPCS 'slide' · 'seesaw') — 겨울 놀이터, 가게보다 작고 차분한 색 ──
+//  미끄럼틀: 왼쪽 사다리 → 난간 두른 발판 → 오른쪽으로 내려가는 겨자색 미끄럼판. 바닥선 = y 33
+export const SLIDE = {
+  w: 64, h: 40, ground: 39, // 그림 크기 · 바닥선 y (아이 키 약 21도트 → 발판이 머리 높이쯤)
+  ladderX: 10, // 사다리 가운데 (그림 x)
+  deck: 14, // 발판 윗면 y
+  chute: [23, 56, 36], // 미끄럼판 시작 x · 평평해지는 x · 끝 높이 y
+}
+export const slideY = (x) => {
+  const [x0, x1, y1] = SLIDE.chute
+  return x <= x0 ? SLIDE.deck : x >= x1 ? y1 : Math.round(SLIDE.deck + ((x - x0) * (y1 - SLIDE.deck)) / (x1 - x0))
+}
+export function slideSprite() {
+  const F = C.skyDark, FL = C.sky, { deck: D, ground: G } = SLIDE
+  return sprite(SLIDE.w, SLIDE.h, (P) => {
+    // 바닥 눈
+    P.ellipse(10, G, 9, 1.6, C.snow); P.ellipse(60, G - 0.5, 5, 1.8, C.snow)
+    // 사다리: 기둥 둘 + 가로대
+    P.rect(6, D, 1, G - D + 1, F); P.rect(13, D, 1, G - D + 1, F)
+    for (let y = D + 4; y < G; y += 4) P.rect(7, y, 6, 1, FL)
+    // 발판 아래 기둥
+    P.rect(21, D + 2, 2, G - D - 1, F); P.px(21, D + 2, FL)
+    // 발판 + 난간 (난간 위에 눈)
+    P.rect(5, D, 19, 2, F); P.rect(5, D, 19, 1, FL)
+    P.rect(5, D - 8, 1, 8, F); P.rect(23, D - 8, 1, 8, F); P.rect(5, D - 7, 19, 1, FL)
+    P.rect(4, D - 9, 21, 2, C.snow); P.rect(5, D - 9, 12, 1, C.snowHi)
+    // 미끄럼판: 겨자색 판 + 옆 테두리
+    for (let x = SLIDE.chute[0]; x < SLIDE.w - 2; x++) {
+      const y = slideY(x)
+      P.px(x, y - 1, C.glowDark) // 가까운 쪽 옆벽
+      P.px(x, y, C.glowLight)
+      P.rect(x, y + 1, 1, 2, C.glow)
+      P.px(x, y + 3, C.glowDark)
+    }
+    P.rect(57, G, 2, 1, F) // 끝 다리
+    // 미끄럼판 위 눈 조금 (가장자리만 — 아이들이 타서 가운데는 반들)
+    P.rect(25, slideY(25) - 2, 3, 1, C.snow); P.rect(50, slideY(50) - 2, 4, 1, C.snow)
+  }, { outline: OUTLINE.decor })
+}
+
+// 시소: 가운데 받침 + 판 (tilt -4..4 = 왼쪽 끝이 tilt 만큼 아래로). 바닥선 = y 15
+export const SEESAW = { w: 44, h: 16, ground: 15, pivot: 22, top: 7, half: 20 }
+export const seesawY = (x, tilt) => SEESAW.top + Math.round((tilt * (SEESAW.pivot - x)) / SEESAW.half)
+export function seesawSprite(tilt = 0) {
+  return sprite(SEESAW.w, SEESAW.h, (P) => {
+    P.ellipse(22, 15, 10, 1.4, C.snow)
+    // 받침 (사다리꼴)
+    for (let r = 0; r < 7; r++) P.rect(22 - 1 - Math.round(r * 0.6), 8 + r, 3 + Math.round(r * 1.2), 1, r === 0 ? C.skyLight : C.skyDark)
+    // 판 + 손잡이
+    for (let x = 2; x < 42; x++) {
+      const y = seesawY(x, tilt)
+      P.px(x, y, C.roofLight); P.px(x, y + 1, C.roof)
+    }
+    for (const x of [8, 35]) { const y = seesawY(x, tilt); P.rect(x, y - 3, 1, 3, C.iron); P.rect(x - 1, y - 3, 3, 1, C.ironLight) }
+  }, { outline: OUTLINE.decor })
+}
+
+// 그네 (villageLayout NPCS 'swing') — 정면에서 본 A자 그네틀 + 의자 둘. 바닥선 = y 43
+//  앞뒤로 흔들리는 모습은 "줄이 짧아 보이며 의자가 올라감(뒤로)" · "의자가 내려옴(앞으로)" 으로 표현
+export const SWING = {
+  w: 50, h: 44, ground: 43, beam: 4,
+  seats: [17, 33], // 의자 가운데 x (그림 x)
+  chain: 30, // 줄 길이 (도트) — 가만히 있을 때 의자 y = beam + chain
+  seatW: 13, // 의자 폭 (줄 간격)
+}
+export function swingFrameSprite() {
+  const F = C.skyDark, FL = C.sky
+  return sprite(SWING.w, SWING.h, (P) => {
+    P.ellipse(25, SWING.ground, 23, 1.4, C.snow)
+    // A자 다리 (양 끝)
+    for (const cx of [5, 44]) for (const k of [-1, 1]) for (let y = 4; y < SWING.h; y++) P.px(cx + Math.round((k * (y - 4)) / 10), y, k < 0 ? F : FL)
+    // 윗 가로대 + 눈
+    P.rect(2, 3, 46, 2, F); P.rect(2, 3, 46, 1, FL)
+    P.rect(3, 1, 44, 2, C.snow); P.rect(4, 1, 20, 1, C.snowHi); P.px(9, 3, C.snow); P.px(38, 3, C.snow)
+  }, { outline: OUTLINE.decor })
+}
+// 줄 + 의자 하나 (seatY = 의자 윗면 y). 그네틀과 같은 크기·바닥선이라 같은 자리에 겹쳐 그림
+const swingChainCache = new Map()
+export function swingChainSprite(seatY) {
+  if (swingChainCache.has(seatY)) return swingChainCache.get(seatY)
+  const W = SWING.seatW + 2
+  const spr = sprite(W, SWING.h, (P) => {
+    for (const x of [1, W - 2]) for (let y = SWING.beam + 1; y < seatY; y++) P.px(x, y, (y >> 1) % 2 ? C.ironLight : C.iron)
+    P.rect(0, seatY, W, 2, C.wood); P.rect(0, seatY, W, 1, C.woodLight)
+  }, { outline: false })
+  swingChainCache.set(seatY, spr)
+  return spr
 }

@@ -15,35 +15,47 @@ React 18 + Vite 5, Canvas2D(도트 렌더), zustand, IndexedDB.
 
 ## 디자인 컨셉: "도트로 그린 겨울 서촌 일기장"
 - 색: 한지(종이) `#F7F2E8` · 먹 `#272A40` · 인주 주홍 `#D14B35` · 등불 `#F4B860` · 솔 `#3B6655` · 겨울하늘 `#AFC3DA` · 남색 표지 `#43507A`. 지도는 `src/pixel/palette.js`, UI 는 `styles.css` 의 `:root` 변수.
-- 지도 바닥 = 일기장 도트 그리드(1칸마다 2x2 점), UI 종이(`.page-paper`)도 같은 점.
+- 지도 바닥 = 무늬 없는 맑은 눈밭 + 낮은 대비의 판석 길. UI 종이(`.page-paper`)는 일기장 도트 그리드.
 - UI 부품 = 문구류: 마스킹테이프(`.tape .tape-red/blue/amber/pine`, `--tape`로 색), 메모 쪽지(안내), 인덱스 카드(매장), 여권식 STAMP HERE 칸, 폴라로이드, 줄 노트, 스프링 저널·남색 천 표지+주홍 고무줄.
 - 도트 테두리 = `src/pixel-frames.css` (자동 생성, `node scripts/build-pixel-frames.mjs`). 회전·확대되는 요소엔 border-image 이음선이 보이므로 box-shadow 외곽선 사용.
 
 ## 구조 (어디를 고치나)
-- `src/data/stores.js` — 매장 17곳 = 구글맵 공유 목록 "서촌겨울스탬프투어" (lat/lng·주소·cid·`model` 고유 모양·`pixelSide`). 길은 자동 선택, 필요할 때만 `shift`/`flip` 손보정.
-- `src/data/streets.js` — **자동 생성** (`scripts/build-streets.mjs`, OpenStreetMap 도로). STREETS = 출발점→각 매장 실제 경로(걷는 길), BG_STREETS = 나머지 골목(그림만). `START_LL` = 출발점(8Q98HXG9+HJH). 매장·출발점 바꾸면 스크립트 상단 주석대로 다시 생성.
-- `src/data/layout.js` — 위경도→칸 균일 변환(1칸=5m), 길 정리(`tidyStreets`: 짧은 막다른 가지·나란히 붙은 막다른 길 제거), 골목 직선화(`straight`), 매장은 실제 위경도에 문이 오도록 배치(`realPos`: 그림·길과 안 겹치는 가장 가까운 자리, 정면은 모두 남쪽, `shopScale` 1.5), 길 그래프 생성.
-- `src/data/map.js` — layout 결과(NODES/EDGES/STREETS/BG_STREETS, MAP_W·MAP_H 자동) + 다익스트라 `findPath`, `distToStreets`. 출발 노드 `S`, 북쪽 끝 `PLAZA`.
-- `src/pixel/` — 도트 마을 (Canvas2D, 정수 배율, 1칸=16px).
-  - `design.js` — **지도 디자인 설정 한곳**: 나무 군집(목표 수·간격·숲/빈터)·소품 장면 수·길 폭/돌바닥 비율·실제 지도 골목 진하기·불빛·눈·그림자·외곽선 진하기, `MAP_SEED`. 원칙: 가게가 주인공, 여백은 디자인의 일부.
-  - `palette.js`(눈밭 #F5F4EF·길 #E4E0D7·그늘 #D3DEE3·솔 #668477 등) · `colors.js`(명암 단계) · `draw.js`(도트 도구, 자동 외곽선(진하기 지정 가능), `withScale` 다시 그리기 배율)
-  - `shopIcons.js` — (그림별 실제 출입문 위치 `DOOR_X`) 가게 아이콘 = "파는 물건 모양의 집". 그림 파일 `src/assets/shops/<이름>.png|webp` 는 **손대지 않고 그대로** 씀: 64px 이하 도트는 정수 2배, 큰 원본(webp 등)은 투명 테두리만 잘라 원본 11.25px = 지도 1px 로 부드럽게 축소(미리 줄인 단계 mips). 코드 그림 6종(moka-pot 등)은 예비. 가게에 붙이려면 stores.js 에 `icon: '<이름>'`.
-  - `sprites.js` — 나무·소품·동물·아바타 전부 코드로. 예전 가게 그림(고유 모양 6종 + 공통)은 아이콘이 없을 때만 쓰는 예비. `SHOP_K`=1.5 (stores.js `shopScale` 과 같게)
-  - `world.js` — 바닥: 무늬 없는 맑은 눈밭 + 같은 폭(ROAD.half)의 판석 돌길(눈은 가장자리 1~3도트만, 드문 눈 뭉치) + 가게 연결로(그림의 실제 문 위치 `doorX` → 길) + 얼음 연못. 실제 지도의 나머지 골목은 그림 지도에선 숨김. 물체: 나무 = 포아송 군집 중심 × 삼각형·비대칭 구도(CLUSTERS), 숲/빈터(빈터도 옅게), 발치 관목·눈더미 / 눈더미는 나무 밑·울타리·길 가장자리·가게 발치에만 / 테마 공간은 `design.js SPACES.anchors` 의 직접 고른 좌표(크리스마스 광장·휴식·정원·얼음 연못, variant 로 구성 다르게) / 길가 장면(카페·식당·소품샵·산책길). `CONTENT` = 카메라 이동 범위
-  - `PixelMap.jsx` — 카메라 추적·드래그·핀치/휠 확대, 탭→걷기, 텔레포트, 엽서, 눈송이, 인트로 · 첫 화면은 출발점+가까운 가게들이 보이게 맞춤, 축소하면 작은 장식(detail) 숨김, 누른 가게 위 말풍선(이름·종류·도장 여부)
-- `src/ui/` — Hud(일기장 머리말: 날짜 라벨·도장 카드·메모 쪽지, 지도 버튼 포함), PaperMap(종이 지도: 번호 핀+목록→`goToStore`), StoreSheet, StampScreen, Journal(저널·일기장·완성 페이지).
-- `src/lib/` — db(IndexedDB, Firebase 전환 시 이 파일만), stampSvg(도장 문양 SVG), photo(사진 압축), shareImage(1080×1920 공유 이미지).
-- `src/store.js` — zustand 전역 상태 (phase, stamps, walkTarget, activeStore, journal, paperMap …).
+- `src/data/stores.js` — 매장 17곳 정보(이름·주소·운영시간·네이버지도·인스타·도장 문양) + **실제 위경도**(실제 지도·추후 GPS 인증용). 게임 지도 좌표와는 무관.
+- `src/data/villageLayout.js` — **게임 지도 = 직접 설계한 가상 마을** (서촌 모티프 겨울 RPG 마을, 실제 지리 재현 아님). 지도 크기 `WORLD`, 길 `ROADS`(가로·세로 직선만, 큰길 1개 + 구역별 짧은 골목), 광장 `PLAZAS`, 출발점 `START`, 가게 문 위치 `SHOPS`(구역 4개), 서촌 주택 `HOUSES`(현대 한옥·붉은/갈색 벽돌집, 탭 없는 배경 건물 — 그림 sprites.js `hanokHouseSprite`/`brickHouseSprite`, 옅기 design.js `HOUSE`), 나무 군집 `TREES`, 소품 `PROPS`, 연못 `PONDS`, 마을 사람들 `NPCS`(눈싸움·눈사람 만드는 아이들, 산책 커플, 강아지 산책, 트리 앞 커플, 마사마드레 옆 고양이, 풍류 옆 야외 탁자 위 까치 — 단순 반복 애니메이션, 상호작용 없음). 배치를 바꾸려면 이 파일만 고침.
+- `src/data/layout.js` — villageLayout → 길 그래프(교차로·가게 진입점·출발점 자동 분할), 가게마다 `door`/`front`/`attach`/`lane`/`building`. 위경도 변환 없음.
+- `src/data/map.js` — NODES/EDGES/STREETS/PLAZAS + 다익스트라 `findPath`, `distToStreets`. 출발 노드 `S`.
+- `src/data/streets.js` — (예전) OpenStreetMap 실제 도로, `scripts/build-streets.mjs` 자동 생성. 지금 게임 지도에선 안 씀 — 실제 지도 기능용으로 보존, 직접 수정 금지.
+- `src/pixel/` — 도트 마을 (Canvas2D, 정수 배율, 1칸=16px, 나무·아바타는 지도 1px = 도트 하나).
+  - `design.js` — 크기·폭·간격·진하기 등 "얼마나" 설정 한곳 (판석 크기, 나무 크기·여백, 걷기 속도 `WALK`(먼 가게도 3.2초 안), 카메라 `VIEW`). "어디에"는 villageLayout.js.
+  - `palette.js`(눈밭 #F5F7F8 차가운 흰색·길 #D8DBDF 쿨그레이 판석·솔 #638477) · `colors.js` · `draw.js`
+  - `shopIcons.js` — (그림별 실제 출입문 위치 `DOOR_X`) 가게 아이콘 = "파는 물건 모양의 집". 그림 파일 `src/assets/shops/<이름>.png|webp` 는 **손대지 않고 그대로** 씀: 큰 원본은 투명 테두리만 잘라 원본 11.25px = 지도 1px 로 부드럽게 축소(미리 줄인 단계 mips). 가게에 붙이려면 stores.js 에 `icon: '<이름>'`.
+  - `sprites.js` — 나무·소품·아바타 코드 그림. 대충유원지는 아이콘이 없어 예비 그림(`model: 'glass'`, `SHOP_K`=1.5).
+  - `world.js` — 바닥(눈밭 + 같은 판석의 길·광장·문 앞 디딤판 + 얼음 연못) 과 물체(가게는 그림 속 문이 `door` 에 오게, 나무·소품은 villageLayout 좌표 그대로). 길·디딤판·가게 앞을 가리는 나무는 자동 제외, 겹침은 개발 콘솔 `[world]` 경고. `CONTENT` = 카메라 이동 범위
+  - NPC: 그림은 sprites.js `npcSprites`(아바타 그림체 재사용, 색만 다름·아이 0.78배·강아지), 움직임은 world.js 의 `o.anim(t)` → PixelMap 이 매 프레임 그림 (움직임 줄이기 설정이면 멈춤)
+  - `PixelMap.jsx` — 카메라 추적·드래그·핀치/휠 확대, 탭 1번→상호명·종류 말풍선, 한 번 더(가게·말풍선)→걸어가서 카드·도장, 꾹→정보 카드만, 걷는 중 "순간이동" 버튼(Hud, store `warpWalk`)→즉시 가게 앞, 텔레포트, 엽서, 눈송이, 인트로
+- `src/ui/` — Hud(일기장 머리말, "마을 지도" 버튼), PaperMap(마을 지도: 가상 마을 축소판 + 번호 핀+목록→`goToStore`, "실제 위치와 다름" 안내), StoreSheet, StampScreen, Journal.
+- 스탬프북(Journal.jsx) = 순백 종이 + 2열 도장 17개(마지막 펠트커피 가운데). 도장 그림은 `src/assets/stamps/{guide,color}/*.png`(128×96, 손대지 말 것: 다시 그리기·filter·opacity 금지), 매장 id ↔ manifest id 연결·배치 순서·잉크 영역은 `src/data/stampArt.js`. 새 도장은 스탬프북을 처음 펼칠 때 한 번만 '찍힘'(store `pressIds` = seenStamps 에 없던 도장).
+- `src/lib/` — db(IndexedDB, Firebase 전환 시 이 파일만), stampSvg, photo, shareImage.
+- `src/store.js` — zustand 전역 상태 (phase, stamps, walkTarget, activeStore, peek, journal, paperMap …). `tapStore`/`arrived`/`peekStore`/`walkFromPeek` 의미 유지.
+
+## 지도 디자인 규칙 (가상 마을)
+- 현실 지리 정확성보다 시각적 완성도·일관성·탐험의 즐거움. 실제 길안내는 매장 카드의 네이버지도.
+- 시선 순서: 가게 → 아바타 → 길·광장 → 나무·소품 → 바닥. 배경이 가게보다 진하거나 복잡하면 안 됨.
+- 길은 가로·세로 직선, 큰길 하나가 남북 관통(카페 광장 북쪽에서 한 번 계단형으로 꺾임) + 구역마다 짧은 골목. 의미 없는 막다른 길·교차로 금지.
+- 가게는 골목 북쪽에 서서 문이 0.7칸 디딤판으로 골목에 바로 닿음. 가게 주변 장식 최소.
+- 여백은 디자인의 일부 — 빈 곳을 오브제로 메우지 않음. 나무는 외곽 숲·건물 뒤편·광장 뒤쪽에만 2~5그루 군집(같은 간격 반복 금지).
+- 랜드마크 3곳만: 마을 입구(울타리·가랜드 가로등·이정표), 크리스마스 트리 광장, 북쪽 끝 연못 쉼터.
+- 새 배치를 바꾼 뒤엔 `?debug` 로 열어 콘솔 `[world]` 경고 확인 + 모바일(375/390/430) 스크린샷으로 검수.
 
 ## 좌표 규칙
-월드: x 서(-)/동(+), z 북(-)/남(+), 1칸=5m=16px, 지도 크기는 layout 이 자동 계산. 가게 정면 = 남쪽(화면 아래).
+월드(가상 마을): x 서(-)/동(+), z 북(-)/남(+), 1칸=16px, 지도 가운데=(0,0), 크기는 villageLayout `WORLD`(46×104칸). 가게 정면 = 남쪽(화면 아래). 실제 위경도와 연결되는 변환 없음.
 
 ## 작업 시 주의
-- 바닥은 큰 캔버스 한 장(약 1200×2800px)에 미리 그리고, 물체는 보이는 것만 y 순서로 그림. 도트가 번지지 않게 정수 좌표·정수 배율 유지.
+- 바닥은 큰 캔버스 한 장(736×1664px)에 미리 그리고, 물체는 보이는 것만 y 순서로 그림. 도트가 번지지 않게 정수 좌표·정수 배율 유지.
 - 저장은 IndexedDB 실패 시 메모리로 대체됨 (try/catch 유지).
 - 지도 데이터 © OpenStreetMap contributors (ODbL) — 화면 왼쪽 아래 표기(`.osm-credit`) 유지.
 - iframe(미리보기) 안에서는 다운로드·Web Share 숨김 (`IN_FRAME`, Journal.jsx).
 - 카메라 `capture`는 HTTPS에서만 안정 → 실기기 테스트는 Vercel 배포 주소로.
 
 ## 다음 할 일
-- 위치 기반 방문 인증(가게 반경 안에서만 도장), 실시간 날씨, Firebase 동기화.
+- 위치 기반 방문 인증(가게 반경 안에서만 도장 — stores.js 실제 위경도 사용), 실시간 날씨, Firebase 동기화.

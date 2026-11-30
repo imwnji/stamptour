@@ -1,0 +1,189 @@
+[
+  {
+    "id": "onemorebag",
+    "number": 1,
+    "name": "원모어백",
+    "guide": "guide/01-onemorebag.png",
+    "color": "color/01-onemorebag.png",
+    "ink": "#0086B5",
+    "guideInk": "#D3D3D3",
+    "width": 128,
+    "height": 96
+  },
+  {
+    "id": "dotle",
+    "number": 2,
+    "name": "도틀",
+    "guide": "guide/02-dotle.png",
+    "color": "color/02-dotle.png",
+    "ink": "#CC3029",
+    "guideInk": "#D3D3D3",
+    "width": 128,
+    "height": 96
+  },
+  {
+    "id": "vintage-universe",
+    "number": 3,
+    "name": "빈티지유니버스",
+    "guide": "guide/03-vintage-universe.png",
+    "color": "color/03-vintage-universe.png",
+    "ink": "#304982",
+    "guideInk": "#D3D3D3",
+    "width": 128,
+    "height": 96
+  },
+  {
+    "id": "allwrite",
+    "number": 4,
+    "name": "올라이트 서촌",
+    "guide": "guide/04-allwrite.png",
+    "color": "color/04-allwrite.png",
+    "ink": "#E33178",
+    "guideInk": "#D3D3D3",
+    "width": 128,
+    "height": 96
+  },
+  {
+    "id": "favor",
+    "number": 5,
+    "name": "서촌 파보르",
+    "guide": "guide/05-favor.png",
+    "color": "color/05-favor.png",
+    "ink": "#E66D22",
+    "guideInk": "#D3D3D3",
+    "width": 128,
+    "height": 96
+  },
+  {
+    "id": "inwangsan-daechung",
+    "number": 6,
+    "name": "인왕산 대충유원지",
+    "guide": "guide/06-inwangsan-daechung.png",
+    "color": "color/06-inwangsan-daechung.png",
+    "ink": "#17674E",
+    "guideInk": "#D3D3D3",
+    "width": 128,
+    "height": 96
+  },
+  {
+    "id": "pungryu",
+    "number": 7,
+    "name": "풍류",
+    "guide": "guide/07-pungryu.png",
+    "color": "color/07-pungryu.png",
+    "ink": "#693783",
+    "guideInk": "#D3D3D3",
+    "width": 128,
+    "height": 96
+  },
+  {
+    "id": "khakimoon-nuha",
+    "number": 8,
+    "name": "카키문 누하",
+    "guide": "guide/08-khakimoon-nuha.png",
+    "color": "color/08-khakimoon-nuha.png",
+    "ink": "#737737",
+    "guideInk": "#D3D3D3",
+    "width": 128,
+    "height": 96
+  },
+  {
+    "id": "scope-seochon",
+    "number": 9,
+    "name": "스코프 서촌 1호점",
+    "guide": "guide/09-scope-seochon.png",
+    "color": "color/09-scope-seochon.png",
+    "ink": "#1956A0",
+    "guideInk": "#D3D3D3",
+    "width": 128,
+    "height": 96
+  },
+  {
+    "id": "ecore",
+    "number": 10,
+    "name": "에코레 카페앤 그로서리",
+    "guide": "guide/10-ecore.png",
+    "color": "color/10-ecore.png",
+    "ink": "#3C793B",
+    "guideInk": "#D3D3D3",
+    "width": 128,
+    "height": 96
+  },
+  {
+    "id": "lapreflute",
+    "number": 11,
+    "name": "라프레플루트 서촌",
+    "guide": "guide/11-lapreflute.png",
+    "color": "color/11-lapreflute.png",
+    "ink": "#E82E72",
+    "guideInk": "#D3D3D3",
+    "width": 128,
+    "height": 96
+  },
+  {
+    "id": "yeonggwang-chicken",
+    "number": 12,
+    "name": "영광통닭",
+    "guide": "guide/12-yeonggwang-chicken.png",
+    "color": "color/12-yeonggwang-chicken.png",
+    "ink": "#D73521",
+    "guideInk": "#D3D3D3",
+    "width": 128,
+    "height": 96
+  },
+  {
+    "id": "andeok",
+    "number": 13,
+    "name": "안덕",
+    "guide": "guide/13-andeok.png",
+    "color": "color/13-andeok.png",
+    "ink": "#06616B",
+    "guideInk": "#D3D3D3",
+    "width": 128,
+    "height": 96
+  },
+  {
+    "id": "smultronstalle",
+    "number": 14,
+    "name": "스물트론스텔레",
+    "guide": "guide/14-smultronstalle.png",
+    "color": "color/14-smultronstalle.png",
+    "ink": "#9362A6",
+    "guideInk": "#D3D3D3",
+    "width": 128,
+    "height": 96
+  },
+  {
+    "id": "papier-prost",
+    "number": 15,
+    "name": "파피어프로스트",
+    "guide": "guide/15-papier-prost.png",
+    "color": "color/15-papier-prost.png",
+    "ink": "#23518F",
+    "guideInk": "#D3D3D3",
+    "width": 128,
+    "height": 96
+  },
+  {
+    "id": "masa-madre",
+    "number": 16,
+    "name": "마사마드레",
+    "guide": "guide/16-masa-madre.png",
+    "color": "color/16-masa-madre.png",
+    "ink": "#B67835",
+    "guideInk": "#D3D3D3",
+    "width": 128,
+    "height": 96
+  },
+  {
+    "id": "felt-coffee",
+    "number": 17,
+    "name": "펠트커피 서촌점",
+    "guide": "guide/17-felt-coffee.png",
+    "color": "color/17-felt-coffee.png",
+    "ink": "#233D70",
+    "guideInk": "#D3D3D3",
+    "width": 128,
+    "height": 96
+  }
+]

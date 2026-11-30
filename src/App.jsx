@@ -30,7 +30,10 @@ export default function App() {
           const photo = await placeholderPhoto(s)
           await useApp.getState().addStamp(s.id, photo, DEMO_NOTES[i] || '')
         }
-        useApp.setState({ freshStamp: null })
+        // 데모 도장은 이미 본 것으로 (스탬프북 '찍히는' 연출은 실제로 새로 받은 도장만)
+        const seenStamps = Object.keys(useApp.getState().stamps)
+        try { localStorage.setItem('seenStamps', JSON.stringify(seenStamps)) } catch {}
+        useApp.setState({ freshStamp: null, seenStamps })
       }
     })()
   }, [])

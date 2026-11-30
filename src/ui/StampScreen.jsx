@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useApp } from '../store.js'
 import { STORES, STORE_BY_ID } from '../data/stores.js'
-import { stampUrl } from '../lib/stampSvg.js'
+import { STAMP_ART } from '../data/stampArt.js'
 import { fileToDataUrl, diaryDate } from '../lib/photo.js'
 
 // 방문 인증 = 일기장 새 페이지 (날짜 머리말 → 도장 칸 → 폴라로이드 → 줄 노트)
@@ -11,6 +11,7 @@ export default function StampScreen() {
   const closeStamp = useApp((s) => s.closeStamp)
   const addStamp = useApp((s) => s.addStamp)
   const store = STORE_BY_ID[id]
+  const art = STAMP_ART[id]
   const [photo, setPhoto] = useState(null)
   const [note, setNote] = useState('')
   const [step, setStep] = useState('form') // form → stamping → done
@@ -53,19 +54,18 @@ export default function StampScreen() {
 
       <div className={'stamp-pad' + (step === 'stamping' ? ' shake' : '')}>
         <span className="slot-label">STAMP</span>
-        <div className="pad-ring" style={{ borderColor: store.color + '66' }} />
-        {step === 'form' && <img className="ghost" src={stampUrl(store)} alt="" />}
-        {step !== 'form' && (
-          <>
-            <div className="ink" style={{ background: `radial-gradient(circle, ${store.color}55 0%, ${store.color}00 65%)` }} />
-            <img className="mark" src={stampUrl(store)} alt={`${store.name} 도장`} />
-          </>
-        )}
+        {/* 회색 가이드 위 같은 자리에 컬러 도장이 찍힘 (스탬프북과 같은 PNG) */}
+        <span className="pad-ink">
+          <img className="stamp-image" src={art.guide} alt="" width={art.width} height={art.height} draggable="false" />
+          {step !== 'form' && (
+            <img className="stamp-image mark" src={art.color} alt={`${store.name} 도장`} width={art.width} height={art.height} draggable="false" />
+          )}
+        </span>
         {step === 'stamping' && (
           <div className="handle">
             <div className="knob" />
             <div className="neck" />
-            <div className="base" style={{ background: store.color }} />
+            <div className="base" style={{ background: art.inkColor }} />
           </div>
         )}
       </div>

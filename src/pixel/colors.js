@@ -2,15 +2,15 @@
 import { PAL } from './palette.js'
 
 export const C = {
-  snow: PAL.snow, snowHi: '#FFFFFF', snowMid: PAL.snowShade, snowShade: PAL.shade, snowDeep: '#8E9FB0', snowTrod: '#ECEEEA',
+  snow: PAL.snow, snowHi: '#FFFFFF', snowMid: PAL.snowShade, snowShade: PAL.shade, snowDeep: '#8E9FB0', snowTrod: '#ECEFF1',
   sky: PAL.sky, skyLight: '#C9D9E6', skyDark: '#6F8FAA',
   pine: PAL.pine, pineLight: '#7F9C91', pineDark: PAL.pineDark, pineDeep: '#334F45',
   roof: PAL.roof, roofLight: '#D27A66', roofDark: PAL.roofDark, roofDeep: '#6E2C21',
   glow: PAL.glow, glowLight: '#F7DFAE', glowDark: '#D3A158', light: PAL.light,
   wood: PAL.wood, woodLight: '#AE927C', woodDark: PAL.woodDark, woodDeep: '#4A3A30',
-  path: PAL.path, pathLight: '#EEEBE4', pathDark: PAL.pathDark, pathDeep: '#B7B0A3', pathSoft: PAL.pathSoft,
+  path: PAL.path, pathLight: '#ECEEF0', pathDark: PAL.pathDark, pathDeep: '#AEB5BE', pathSoft: PAL.pathSoft,
   iron: '#454B5E', ironLight: '#687086', ink: PAL.ink, paper: '#FBFAF6',
-  stone: '#D4D0C6', stoneDark: '#CBC6BB', stoneLight: '#DEDAD2',
+  stone: '#D3D7DC', stoneDark: '#CCD1D7', stoneLight: '#DDE0E3',
   grid: '#E5E8EB', // 일기장 도트 그리드 (눈밭 위 1칸마다 점 하나, 아주 옅게)
 }
 

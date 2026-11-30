@@ -1,4 +1,5 @@
-import { stampUrl, loadImage } from './stampSvg.js'
+import { loadImage } from './stampSvg.js'
+import { STAMP_ART } from '../data/stampArt.js'
 
 // 촬영/업로드한 사진을 가볍게 줄여 dataURL 로 (IndexedDB 저장용)
 export async function fileToDataUrl(file, max = 1100) {
@@ -33,9 +34,9 @@ export async function placeholderPhoto(store) {
     c.arc(Math.random() * 600, Math.random() * 600, 2 + Math.random() * 5, 0, 7)
     c.fill()
   }
-  const img = await loadImage(stampUrl(store))
-  c.globalAlpha = 0.85
-  c.drawImage(img, 150, 140, 300, 300)
+  const img = await loadImage(STAMP_ART[store.id].color)
+  c.imageSmoothingEnabled = false
+  c.drawImage(img, 108, 156, 384, 288) // 128×96 의 3배
   return cv.toDataURL('image/jpeg', 0.8)
 }
 

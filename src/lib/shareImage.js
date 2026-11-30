@@ -1,6 +1,7 @@
 // 완성한 윈터 저널을 SNS 공유용 이미지 한 장(1080x1920)으로 그립니다.
 import { STORES } from '../data/stores.js'
-import { stampUrl, loadImage } from './stampSvg.js'
+import { loadImage } from './stampSvg.js'
+import { STAMP_ART } from '../data/stampArt.js'
 import { fmtDate } from './photo.js'
 
 const W = 1080
@@ -103,7 +104,8 @@ export async function renderJournalImage(stamps) {
   const done = STORES.filter((s) => stamps[s.id]).length
   c.fillText(`겨울의 서촌을 기록하다  ·  ${done} / ${STORES.length}`, W / 2, 285)
 
-  const stampImgs = await Promise.all(STORES.map((s) => loadImage(stampUrl(s))))
+  // 도장: 받은 곳은 컬러, 못 받은 곳은 회색 가이드 (스탬프북과 같은 PNG)
+  const stampImgs = await Promise.all(STORES.map((s) => loadImage(stamps[s.id] ? STAMP_ART[s.id].color : STAMP_ART[s.id].guide)))
   const photos = await Promise.all(STORES.map((s) => (stamps[s.id]?.photo ? loadImage(stamps[s.id].photo).catch(() => null) : null)))
 
   // 칸 하나 = 495 x 380 (원래 2열 기준) 을 매장 수에 맞춰 축소해서 격자 배치
@@ -146,12 +148,10 @@ export async function renderJournalImage(stamps) {
     c.fillRect(-48, -146, 96, 32)
     c.restore()
 
-    // 도장
+    // 도장 (128×96 원본 → 192×144, 스무딩 끔: 도트 그대로. 회전·투명도 없음)
     c.save()
-    c.translate(x + 340, y + 95)
-    c.rotate(-tilt * 2.5)
-    c.globalAlpha = rec ? 0.92 : 0.15
-    c.drawImage(stampImgs[i], -88, -88, 176, 176)
+    c.imageSmoothingEnabled = false
+    c.drawImage(stampImgs[i], x + 340 - 96, y + 95 - 72, 192, 144)
     c.restore()
 
     // 이름 / 기록

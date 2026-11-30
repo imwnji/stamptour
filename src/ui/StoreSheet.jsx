@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useApp } from '../store.js'
 import { STORES, STORE_BY_ID, TYPE_LABEL, mapsUrl, storeLinks } from '../data/stores.js'
-import { stampUrl, SILHOUETTE } from '../lib/stampSvg.js'
+import { STAMP_ART } from '../data/stampArt.js'
 import { fmtDate } from '../lib/photo.js'
 
 // 매장 정보 = 일기장에 끼워 둔 인덱스 카드 (가게 색 마스킹테이프 + 여권식 도장 칸)
@@ -59,19 +59,19 @@ export default function StoreSheet() {
           {rec ? (
             <button className={'slot stamped' + (fresh ? ' fresh' : '')} onClick={openPage}>
               <span className="slot-label">VISITED</span>
-              <img src={stampUrl(store)} alt={`${store.name} 도장`} />
+              <img className="stamp-image" src={STAMP_ART[store.id].color} alt={`${store.name} 도장`} draggable="false" />
               <span className="hand date">{fmtDate(rec.date)} 다녀옴</span>
             </button>
           ) : peek ? (
             <button className="slot empty" onClick={walkFromPeek}>
               <span className="slot-label">STAMP HERE</span>
-              <span className="sil" style={{ color: store.color }} dangerouslySetInnerHTML={{ __html: SILHOUETTE[store.type] }} />
+              <img className="stamp-image" src={STAMP_ART[store.id].guide} alt="" draggable="false" />
               <span className="cta">가서 도장 찍기 →</span>
             </button>
           ) : (
             <button className="slot empty" onClick={openStamp}>
               <span className="slot-label">STAMP HERE</span>
-              <span className="sil" style={{ color: store.color }} dangerouslySetInnerHTML={{ __html: SILHOUETTE[store.type] }} />
+              <img className="stamp-image" src={STAMP_ART[store.id].guide} alt="" draggable="false" />
               <span className="cta">눌러서 도장 찍기</span>
             </button>
           )}

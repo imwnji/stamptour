@@ -3,7 +3,7 @@
 //  포인트(홀리데이 레드 · 등불)는 꼭 필요한 곳에만. 가게 그림은 원본 색 그대로라 배경은 한 발 물러남.
 //  지도·소품(colors.js)과 UI(styles.css 의 --변수)가 이 색을 기준으로 씁니다.
 export const PAL = {
-  snow: '#F6F7F3', // 기본 눈밭 — 맑고 살짝 차갑게
+  snow: '#F5F7F8', // 기본 눈밭 — 맑고 차가운 흰색
   sky: '#8FAFC8', // 윈터 블루 — 얼음 · 포인트
   pine: '#638477', // 나무 (저채도)
   roof: '#BD4D42', // 홀리데이 포인트 — 리본 · 선물
@@ -12,13 +12,13 @@ export const PAL = {
   wood: '#8E6E58', // 나무 · 대문 (붉은 기 줄임)
   shade: '#DCE6EC', // 눈 그림자 (옅은 블루그레이)
   snowShade: '#E8EEF1', // 눈 음영 (눈더미 아랫단)
-  path: '#D9D5CC', // 돌길 (웜그레이 판석)
+  path: '#D8DBDF', // 돌길 (저채도 쿨그레이 판석 — 누런 베이지 금지)
   ink: '#30354A', // 잉크 네이비 — 글씨 · 외곽선
 
   // 위 색에서 조금 진하게/옅게 뽑은 보조색
   pineDark: '#45665A', // 나무 어두운색
   woodDark: '#6B5242',
   roofDark: '#963C2D',
-  pathDark: '#CFC9BD',
-  pathSoft: '#E9E7E0', // 배경 골목 (실제 지도) — 연필로 옅게
+  pathDark: '#C6CCD3',
+  pathSoft: '#E6E9EC', // 종이 지도 옅은 길
 }

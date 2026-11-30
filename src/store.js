@@ -12,6 +12,7 @@ export const useApp = create((set, get) => ({
   avatarNode: START_NODE,
   walkTarget: null, // storeId (걷는 중)
   teleport: null, // { storeId, t }  저널 빈 칸 → 지도 이동
+  warp: 0, // 걷는 중 '순간이동' 버튼을 누른 시각 → PixelMap 이 즉시 도착 처리
 
   // UI
   activeStore: null, // 정보 시트가 열린 매장
@@ -104,14 +105,18 @@ export const useApp = create((set, get) => ({
     const s = get()
     const done = Object.keys(s.stamps).length === STORES.length
     const seenStamps = Object.keys(s.stamps) // 저널을 펼치면 새 도장을 확인한 것
+    // 아직 스탬프북에서 못 본 도장 = 이번에 펼칠 때 한 번만 '쾅' 찍히는 연출 (다시 열면 반복 안 함)
+    const pressIds = seenStamps.filter((id) => !s.seenStamps.includes(id))
     try { localStorage.setItem('seenStamps', JSON.stringify(seenStamps)) } catch {}
-    set({ journal: 'open', journalPage: null, complete: false, _autoComplete: done, seenStamps })
+    set({ journal: 'open', journalPage: null, complete: false, _autoComplete: done, seenStamps, pressIds })
   },
   closeJournal: () => set({ journal: null, journalPage: null, complete: false, freshStamp: null }),
   setJournalPage: (journalPage) => set({ journalPage }),
   setComplete: (complete) => set({ complete }),
 
   openPaperMap: () => set({ paperMap: true }),
+  // 걷는 중 순간이동: 남은 길을 건너뛰고 바로 가게 앞 (도착 처리 arrived 는 PixelMap 이 그대로 부름)
+  warpWalk: () => { if (get().walkTarget) set({ warp: Date.now() }) },
   closePaperMap: () => set({ paperMap: false }),
 
   goToStore(storeId) {

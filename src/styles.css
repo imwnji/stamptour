@@ -192,8 +192,8 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 }
 .shop-bubble b { font-size: 12px; font-weight: 700; color: var(--ink); line-height: 1.2; }
 .shop-bubble i { font-style: normal; font-size: 12px; color: var(--ink-3); line-height: 1.2; }
-.shop-bubble em { font-style: normal; font-size: 12px; line-height: 1.2; color: var(--ink-3); }
-.shop-bubble em.done { color: var(--red); }
+.shop-bubble.tappable { pointer-events: auto; cursor: pointer; }
+.shop-bubble.tappable:active { filter: drop-shadow(var(--shadow-soft)) brightness(0.96); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .toast {
@@ -273,12 +273,11 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .slot-label {
   position: absolute; top: 6px; left: 8px; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; color: #B9AE9C;
 }
-.slot.empty .sil { width: 70px; height: 70px; opacity: .3; }
+.slot img.stamp-image { width: 128px; height: 96px; }
 .slot .cta { font-size: 12px; font-weight: 700; color: #fff; background: var(--red); padding: 2px 8px; box-shadow: 2px 2px 0 var(--ink); animation: pulse 1.6s steps(2) infinite; }
 @keyframes pulse { 50% { transform: translateY(-2px); } }
 .slot.stamped { outline-color: transparent; background: none; }
 .slot.stamped .slot-label { color: var(--red); }
-.slot.stamped img { width: 130px; height: 130px; transform: rotate(-6deg); mix-blend-mode: multiply; }
 .slot .date { font-size: 14px; color: var(--ink); margin-top: -6px; }
 .slot.fresh { animation: glow 1.4s steps(4) 2; }
 @keyframes glow { 50% { box-shadow: 0 0 0 6px rgba(244, 184, 96, .7); } }
@@ -298,16 +297,15 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 
 .stamp-pad { position: relative; height: 212px; display: grid; place-items: center; overflow: visible; margin-bottom: 26px; }
 .stamp-pad .slot-label { top: 2px; left: 4px; }
-.pad-ring { position: absolute; width: 168px; height: 168px; border-radius: 50%; border: 2px dashed; }
-.stamp-pad .ghost { width: 150px; opacity: .12; filter: grayscale(.3); }
-.stamp-pad .mark { position: absolute; width: 160px; animation: markIn .5s ease forwards; opacity: 0; mix-blend-mode: multiply; }
-.stamp-pad .ink { position: absolute; width: 230px; height: 230px; border-radius: 50%; opacity: 0; animation: ink .7s ease .22s forwards; }
+.pad-ink { position: relative; display: block; width: min(256px, 100%); aspect-ratio: 4 / 3; } /* 128×96 의 2배 */
+.pad-ink .stamp-image { position: absolute; inset: 0; height: 100%; }
+/* 손잡이가 내려오는 순간(≈220ms) 컬러 도장이 살짝 큰 데서 내려앉음 — 스탬프북 stampPress 와 같은 느낌 */
+.pad-ink .mark { animation: markIn .52s cubic-bezier(.55, 0, .8, .2) both; transform-origin: 50% 55%; }
 @keyframes markIn {
-  0%, 44% { opacity: 0; transform: rotate(-6deg) scale(1.08); filter: blur(2px); }
-  50% { opacity: 1; filter: blur(.6px); }
-  100% { opacity: 1; transform: rotate(-6deg) scale(1); filter: blur(0); }
+  0%, 42% { opacity: 0; transform: scale(1.14); }
+  55% { opacity: 1; }
+  100% { opacity: 1; transform: scale(1); }
 }
-@keyframes ink { 0% { opacity: 0; transform: scale(.5); } 40% { opacity: 1; } 100% { opacity: 0; transform: scale(1.35); } }
 /* 도장 손잡이 (도트 나무 손잡이) */
 .handle { position: absolute; top: 50%; left: 50%; width: 120px; margin: -175px 0 0 -60px; display: flex; flex-direction: column; align-items: center;
   animation: press .5s cubic-bezier(.5,0,.4,1) forwards; z-index: 3; filter: drop-shadow(4px 8px 0 rgba(39, 42, 64, .2)); }
@@ -340,40 +338,70 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .done-box .big { font-size: 28px; color: var(--red); margin: 0; }
 .done-box .primary { margin-top: 18px; }
 
-/* ── 윈터 저널 ── */
+/* ── 스탬프북 (윈터 저널) : 스프링 공책 — 머리말 아래 지도 위에 뜬 한 권, 왼쪽 스프링 고리 + 한지색 도트 종이 위 2열 도장 ── */
 .journal { position: absolute; inset: 0; z-index: 25; background: rgba(39, 42, 64, .58); animation: dimIn .3s ease; }
-.jx { top: calc(12px + var(--safe-t)); right: 12px; z-index: 40; }
-.book { position: absolute; inset: calc(60px + var(--safe-t)) 14px calc(16px + var(--safe-b)); max-width: 440px; margin: 0 auto; perspective: 1600px; }
+/* 닫기: 머리말의 저널 버튼 자리 그대로 */
+.jx { top: calc(8px + var(--safe-t)); right: 8px; width: var(--hud-h); height: var(--hud-h); font-size: 14px; z-index: 40; }
+.book { position: absolute; inset: calc(16px + var(--hud-h) + var(--safe-t)) 14px calc(16px + var(--safe-b)); max-width: 440px; margin: 0 auto; perspective: 1600px; }
 .pages {
-  position: absolute; inset: 0; overflow-y: auto; padding: 20px 14px 24px 34px;
-  box-shadow: 0 0 0 2px var(--ink), 6px 6px 0 rgba(20, 22, 40, .35), inset 14px 0 12px -10px rgba(110, 85, 60, .3);
+  position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  box-shadow: 0 0 0 2px var(--ink), 6px 6px 0 rgba(20, 22, 40, .35), inset 14px 0 12px -10px rgba(110, 85, 60, .22);
 }
 /* 스프링 고리 */
 .rings { position: absolute; z-index: 2; left: -6px; top: 10px; bottom: 10px; width: 24px; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
 .rings i { display: block; width: 24px; height: 8px; background: #8D93A8; box-shadow: inset 0 2px 0 #C3C8D6, inset 0 -2px 0 #5F677E, 0 0 0 2px var(--ink); }
 .rings i::after { content: ''; display: block; width: 6px; height: 6px; margin: 1px 0 0 16px; background: var(--ink); }
-.page-head { text-align: center; margin-bottom: 18px; }
-.page-head .sub { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 1px; color: var(--red); }
-.page-head h2 { margin: 6px 0 0; font-size: 28px; color: var(--ink); line-height: 1.1; }
-.page-head .count { display: inline-block; margin: 6px 0 0; padding: 0 6px; font-size: 12px; color: var(--ink-2); box-shadow: inset 0 0 0 2px var(--ink-2); }
-.page-head .count b { color: var(--red); }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 12px; }
-.cell { position: relative; padding: 8px 4px 2px; display: flex; flex-direction: column; align-items: center; }
-.cell:not(.on) { border-image-source: none; border-style: dashed; border-width: 2px; border-color: #C3B9A8; margin: 4px; padding: 10px 6px 6px; background: rgba(255, 255, 255, .35); filter: none; }
-.cell-no { position: absolute; top: 0; left: 2px; font-size: 12px; font-weight: 700; color: var(--ink-3); }
-.cell:not(.on) .cell-no { top: 2px; left: 4px; color: #B9AE9C; }
-.cell img { width: 96px; height: 96px; mix-blend-mode: multiply; }
-.cell .sil { width: 54px; height: 54px; margin: 18px 0 16px; color: #B9AE9C; opacity: .5; }
-.cell .date { font-size: 14px; margin-top: 0; color: var(--ink); line-height: 1.3; }
-.cell .dim-t { font-size: 12px; color: #B9AE9C; }
-.cell-name { font-size: 12px; color: var(--ink-2); margin-top: 3px; text-align: center; line-height: 1.3; }
-.cell.fresh { animation: sparkle 1s steps(3) .5s 3; }
-.cell.fresh::after { content: '✦'; position: absolute; top: 4px; right: 8px; color: var(--amber); font-size: 18px; animation: twinkle .7s steps(2) infinite alternate; }
-@keyframes sparkle { 50% { box-shadow: 0 0 0 5px rgba(244, 184, 96, .8); } }
-@keyframes twinkle { to { transform: scale(1.5) rotate(30deg); opacity: .4; } }
-.journal-foot { margin-top: 22px; text-align: center; }
-.journal-foot p { margin: 0; font-size: 14px; line-height: 1.5; }
-.reset { margin-top: 18px; font-size: 12px; color: #B0A493; text-decoration: underline; }
+.sb-paper {
+  --sb-ink: #3A3A3A;
+  /* 종이: 한지색 + 일기장 도트 그리드, 그 위 옅은 겨울 도트 — 도장 칸에는 겹치지 않게 좌우 여백 띠 · 제목 위 눈사람 · 맨 아래 눈 언덕만
+     src/stampbook-snow.css (scripts/build-stampbook-snow.mjs). 1도트 = 2px 정수 배율, 종이와 함께 스크롤 (local) */
+  background:
+    var(--sb-snow-top) 30px 6px / 180px 40px no-repeat local,
+    var(--sb-snow-ground) right 8px bottom 4px / 120px 52px no-repeat local,
+    var(--sb-snow-left) 18px 96px / 16px 600px repeat-y local,
+    var(--sb-snow-right) right 1px top 380px / 16px 600px repeat-y local,
+    var(--grid) 0 0 / 16px 16px repeat local,
+    var(--paper);
+  color: var(--sb-ink);
+  padding: 50px 18px 64px 36px; /* 위: 눈사람 장면(40px) 자리 · 왼쪽: 스프링 고리 · 아래: 눈 언덕(52px) 자리 */
+}
+.sb-head { --sb-fs: 18px; display: flex; align-items: flex-end; gap: 8px; margin: 0 0 6px; }
+/* 갈무리11 은 12px 격자 글꼴: 18px = 1.5배 → 2배 화면에서 기기 3px, 3배 화면은 16px(=기기 4px) 로 도트가 고르게 */
+@media (min-resolution: 2.5dppx) { .sb-head { --sb-fs: 16px; } }
+@media (max-width: 374px) { .sb-head { --sb-fs: 12px; } } /* 공책 종이가 좁은 360폭 기기 */
+.sb-title { margin: 0; flex: none; font-size: var(--sb-fs); font-weight: 700; line-height: 1.2; letter-spacing: 1px; color: var(--sb-ink); white-space: nowrap; }
+.sb-rule { flex: 1; min-width: 16px; height: 2px; margin-bottom: calc(var(--sb-fs) * .4); background: var(--sb-ink); }
+.sb-count { margin: 0; flex: none; font-size: var(--sb-fs); font-weight: 700; line-height: 1; letter-spacing: 1px; color: var(--sb-ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* 도장 자리는 Journal.jsx useStampLayout 이 계산 (2열 지그재그, 종이 반보다 큰 도장) */
+.sb-grid { position: relative; margin-top: 14px; overflow-x: clip; overflow-y: visible; } /* 크게 찍는 도장의 투명 여백이 옆으로 나가도 가로 스크롤 안 생기게 */
+/* 도장 사이 넓은 틈의 눈사람 + 눈덩이 넷 (자리는 useStampLayout, 그림은 stampbook-snow.css). flip = 오른쪽 줄 → 눈사람이 오른쪽 */
+.sb-snowrow { position: absolute; width: 104px; height: 32px; background: var(--sb-snowrow) 0 0 / 100% 100% no-repeat; pointer-events: none; }
+.sb-snowrow.flip { transform: scaleX(-1); }
+.sb-stamp {
+  position: absolute; display: block; width: var(--stamp-w); padding: 0;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-touch-callout: none;
+}
+.sb-stamp:focus-visible { outline: 2px solid var(--sb-ink); outline-offset: 2px; }
+.sb-ink { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; }
+.stamp-image {
+  display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain;
+  image-rendering: crisp-edges; image-rendering: pixelated;
+  user-select: none; -webkit-user-select: none; pointer-events: none;
+}
+.sb-ink .stamp-image { position: absolute; inset: 0; height: 100%; }
+/* 찍힘: 살짝 들린 도장이 짧게 내려앉아 그대로 멈춤 (회전·바운스 없음) */
+.stamp-color.press { animation: stampPress 300ms cubic-bezier(.55, 0, .8, .2) both; transform-origin: 50% 55%; }
+@keyframes stampPress {
+  0% { transform: scale(1.14); opacity: 0; }
+  35% { opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.sb-foot { margin-top: 36px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.sb-foot p { margin: 0; font-size: 14px; line-height: 1.5; color: #8E8E8E; }
+.sb-link { font-size: 12px; font-weight: 700; color: var(--sb-ink); text-decoration: underline; text-underline-offset: 3px; padding: 6px 4px; }
+.reset { margin-top: 6px; font-size: 12px; color: #ABABAB; text-decoration: underline; }
 
 /* 표지: 남색 천 + 스티치 + 주홍 고무줄 + 종이 라벨 */
 .cover {
@@ -414,7 +442,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .diary-body { position: relative; padding-top: 8px; }
 .polaroid.big { width: 82%; margin: 0 auto; }
 .photo-wrap { position: relative; }
-.diary-stamp { position: absolute; right: -10px; bottom: -46px; width: 108px; transform: rotate(10deg); z-index: 2; mix-blend-mode: multiply; }
+.diary-stamp { position: absolute; right: -6px; bottom: -50px; width: 128px; z-index: 2; }
 .diary-note { font-size: 28px; color: var(--ink); line-height: 34px; margin: 52px 90px 10px 0; min-height: 68px; }
 .edit-btn { margin-top: 6px; }
 .edit { margin-top: 34px; }
@@ -437,8 +465,9 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .lights i:nth-child(4n+3) { background: #7FA9D6; color: #7FA9D6; }
 .lights i:nth-child(4n+4) { background: #6FA58A; color: #6FA58A; }
 @keyframes blink { from { opacity: .55; } to { opacity: 1; box-shadow: 0 0 0 2px var(--ink), 0 0 14px 4px currentColor; } }
-.mini-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 0 auto 22px; padding: 12px; background: rgba(255,255,255,.5); outline: 2px dashed #C3B9A8; }
-.mini-grid img { width: 100%; mix-blend-mode: multiply; animation: popIn .4s cubic-bezier(.2,1.4,.4,1) backwards; }
+.mini-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 0 auto 22px; padding: 12px; background: #FFFFFF; }
+.mini-grid img { animation: popIn .4s cubic-bezier(.2,1.4,.4,1) backwards; }
+.mini-grid img:last-child { grid-column: 1 / -1; width: 25%; margin: 0 auto; }
 .share-modal { position: fixed; inset: 0; z-index: 70; background: rgba(20, 22, 40, .7); display: grid; place-items: center; padding: 20px; animation: dimIn .2s; }
 .share-box { padding: 8px; width: min(380px, 100%); max-height: 100%; overflow: auto; }
 .share-box img { width: 100%; display: block; box-shadow: 0 0 0 2px var(--ink); }
@@ -451,6 +480,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .pm-head { text-align: center; margin-bottom: 10px; }
 .pm-head h2 { margin: 0; font-size: 24px; font-weight: 700; color: var(--ink); line-height: 1.1; }
 .pm-head p { margin: 4px 0 0; font-size: 14px; color: var(--ink-3); }
+.pm-head .pm-note { font-size: 12px; margin-top: 2px; opacity: 0.85; }
 .pm-body { display: flex; gap: 10px; align-items: flex-start; }
 .pm-map { position: relative; flex: none; background: var(--grid), rgba(255,255,255,.4); box-shadow: 0 0 0 2px #D9CDB8; }
 .pm-map canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
@@ -477,5 +507,6 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .pm-list .ok { margin-left: auto; color: var(--red); font-weight: 700; }
 
 @media (prefers-reduced-motion: reduce) {
-  .hint, .loading-book, .slot .cta, .lights i { animation: none; }
+  .hint, .loading-book, .slot .cta, .lights i, .stamp-color.press, .mini-grid img, .pad-ink .mark { animation: none; }
+  .cover { transition: none; }
 }
