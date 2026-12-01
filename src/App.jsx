@@ -10,7 +10,26 @@ import PixelMap from './pixel/PixelMap.jsx'
 import PaperMap from './ui/PaperMap.jsx'
 import MoodPicker from './ui/MoodPicker.jsx'
 
-const DEMO_NOTES = ['손 시린 날엔 역시 라떼', '엽서 세 장 득템!', '국물이 진짜 따뜻했다', '창밖 인왕산이 하얘', '필름 한 롤 맡기고 옴', '유자차 김이 모락모락', '슈크림 붕어빵 최고']
+// 데모 기록 (?demo=N) — 매장 id 별로, 그 가게 업종에 맞는 한 줄
+const DEMO_NOTES = {
+  onemore: '강아지 그림 에코백 하나 득템!',
+  dotle: '케이크 너무 이쁘고 맛있어!',
+  vintage: '보물찾기하듯 겨울 코트 구경',
+  allight: '서촌 그릴 펜이랑 물감 샀다',
+  favor: '연말 선물 고르기 딱 좋은 곳',
+  daechung: '창밖 인왕산이 하얘',
+  papier: '겨울 편지 쓸 종이 골랐다',
+  masamadre: '갓 구운 빵 냄새에 발이 멈춤',
+  khakimoon: '원두 볶는 향이 가득',
+  pungryu: '병풍 앞에서 느긋하게 커피 한 잔',
+  scope: '따끈한 스콘으로 몸 녹이기',
+  ecore: '브런치 한 접시로 든든하게',
+  lapre: '딸기 케이크 한 조각 최고',
+  yeonggwang: '바삭한 통닭 냄새에 못 참음',
+  andeok: '추운 날 따뜻한 한식 한 끼',
+  byeoksu: '턴테이블 소리 들으며 구경',
+  felt: '마지막 커피로 투어 완주!',
+}
 
 export default function App() {
   const [ready, setReady] = useState(false)
@@ -28,9 +47,9 @@ export default function App() {
       // 데모: ?demo=7 → 7칸을 미리 채움 (발표·테스트용)
       const n = parseInt(new URLSearchParams(location.search).get('demo') || '0', 10)
       if (n > 0 && Object.keys(useApp.getState().stamps).length === 0) {
-        for (const [i, s] of STORES.slice(0, Math.min(n, STORES.length)).entries()) {
+        for (const s of STORES.slice(0, Math.min(n, STORES.length))) {
           const photo = await placeholderPhoto(s)
-          await useApp.getState().addStamp(s.id, photo, DEMO_NOTES[i] || '')
+          await useApp.getState().addStamp(s.id, photo, DEMO_NOTES[s.id] || '')
         }
         // 데모 도장은 이미 본 것으로 (스탬프북 '찍히는' 연출은 실제로 새로 받은 도장만)
         const seenStamps = Object.keys(useApp.getState().stamps)

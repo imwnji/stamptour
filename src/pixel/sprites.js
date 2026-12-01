@@ -1,7 +1,7 @@
 // 도트 스프라이트 — 전부 코드로 한 픽셀씩 그림 (외부 이미지 없음)
 //  1칸(월드 1) = 16px. 빛은 왼쪽 위에서. 외곽선은 draw.js autoOutline 이 자동으로.
 import { C, shade, mix } from './colors.js'
-import { sprite, mirror, withScale, canvas } from './draw.js'
+import { sprite, mirror, withScale, canvas, mirrorRows } from './draw.js'
 import { shopIcon } from './shopIcons.js'
 import { OUTLINE, HOUSE } from './design.js'
 
@@ -734,7 +734,7 @@ function avatarPaint(dir, frame, AV = AVATAR) {
       // 모자 + 방울
       P.rect(7, 0, 3, 2, C.snowHi)
       P.rect(5, 2, 7, 1, AV.hat); P.rect(4, 3, 9, 3, AV.hat); P.rect(4, 6, 9, 1, AV.hatD)
-      P.px(5, 3, AV.hatL); P.px(6, 3, AV.hatL)
+      if (dir !== 'down') { P.px(5, 3, AV.hatL); P.px(6, 3, AV.hatL) } // 앞모습은 대칭 복사 뒤에 칠함
       for (let x = 4; x < 13; x += 2) P.px(x, 6, AV.hatL)
     } else {
       // 모자 없이 머리카락 (NPC)
@@ -745,6 +745,8 @@ function avatarPaint(dir, frame, AV = AVATAR) {
       P.rect(3, 7, 11, 1, AV.hair); P.rect(3, 8, 2, 5, AV.hair); P.rect(12, 8, 2, 5, AV.hair)
       P.rect(5, 8, 7, 4, AV.skin); P.rect(5, 8, 7, 1, AV.hair); P.px(8, 8, AV.skin)
       P.px(6, 10, C.ink); P.px(10, 10, C.ink); P.px(5, 11, AV.blush); P.px(11, 11, AV.blush); P.px(8, 11, AV.skinD)
+      mirrorRows(P, 0, 13, 8) // 앞모습 머리(모자·얼굴)는 가운데 8칸 기준 좌우 대칭 (배율 반올림 비뚤어짐 방지)
+      if (AV.hat) { P.px(5, 3, AV.hatL); P.px(6, 3, AV.hatL) } // 모자 빛은 왼쪽 위만
     } else if (dir === 'up') {
       P.rect(3, 7, 11, 6, AV.hair); P.rect(5, 8, 1, 4, AV.hairD); P.rect(10, 9, 1, 3, AV.hairD)
       P.rect(7, 11, 3, 2, AV.hairD) // 묶은 머리

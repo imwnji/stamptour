@@ -24,6 +24,16 @@ const AV_RING = (() => {
   for (let y = -Math.ceil(RY); y <= Math.ceil(RY); y++) for (let x = -Math.ceil(RX); x <= Math.ceil(RX); x++) if (inside(x, y) && (!inside(x + 1, y) || !inside(x - 1, y) || !inside(x, y + 1) || !inside(x, y - 1))) out.push([x, y - 1])
   return out
 })()
+// 내 아바타 머리 위 표시: 인주색 역삼각형 (먹 테두리, 윗줄은 밝게) — 마을 사람들과 구별. 가운데 열(4) = 아바타 가운데
+const AV_MARK = [
+  '#########',
+  '#LLLLLLL#',
+  ' #rrrrr# ',
+  '  #rrr#  ',
+  '   #r#   ',
+  '    #    ',
+]
+const AV_MARK_GAP = 3 // 모자 방울 위 빈 도트
 
 // 움직임 줄이기 설정이면 내리는 눈 끔
 const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -67,14 +77,16 @@ export default function PixelMap({ onReady }) {
     const ctx = cv.getContext('2d')
     let alive = true, raf = 0, world = null, doorDebug = null
     let dpr = 1, base = 3, zoom = 0
-    // 최대 축소 = '한눈에 보기': 길·가게 전체(CONTENT)가 머리말·안내 쪽지를 빼고 화면에 다 들어오는 배율
-    //  정수로 맞출 수 있으면 정수(도트 그대로), 1배로도 넘치면(작은 화면) 그 단계만 소수 배율
-    let overview = 1, zMin = -1, uiTop = 0, uiBot = 0, safeTop = 0, safeBot = 0
-    // 한눈에 보기 범위: 카메라 이동 범위(CONTENT)에서 위·아래 끌기용 눈밭 여백을 덜어 냄 (맨 위 가게 지붕 ~ 아래 경복궁역·사직단까지)
+    let safeTop = 0, safeBot = 0
+    // 확대 범위: 최소 2배(도트가 읽히는 크기) ~ 기본 +4단계, 항상 정수 배율
+    // ?debug 에서만: 2배 아래 한 단계 더 = '한눈에 보기' (배치 고칠 때 마을 전체 확인용 — 길·가게 전체가 머리말·안내 쪽지를 빼고 다 들어오는 배율, 카메라 고정)
+    const DEBUG_OV = location.search.includes('debug')
+    let overview = 1, uiTop = 0, uiBot = 0
     const OV = { x0: CONTENT.x0, x1: CONTENT.x1, y0: CONTENT.y0 + (VIEW.bounds + VIEW.boundsTop - 1) * T, y1: CONTENT.y1 - 6 * T }
-    const isOverview = () => zMin < 0 && zoom <= zMin
-    const scale = () => (isOverview() ? overview : Math.min(14, base + zoom))
-    const clampZoom = (z) => Math.max(zMin, Math.min(4, z))
+    const zMin = () => 2 - base - (DEBUG_OV ? 1 : 0)
+    const isOverview = () => DEBUG_OV && zoom <= zMin()
+    const scale = () => (isOverview() ? overview : Math.max(1, Math.min(14, base + zoom)))
+    const clampZoom = (z) => Math.max(zMin(), Math.min(4, z))
 
     const resize = () => {
       const r = cv.parentElement.getBoundingClientRect()
@@ -82,12 +94,11 @@ export default function PixelMap({ onReady }) {
       cv.width = Math.round(r.width * dpr)
       cv.height = Math.round(r.height * dpr)
       base = Math.max(2, Math.round(cv.width / (T * VIEW.tiles))) // 기본 배율 (정수 — 도트가 번지지 않게)
-      uiTop = 100 * dpr; uiBot = 170 * dpr // 머리말 / 아래 버튼·안내 쪽지 자리
       // 카메라 안전 영역 (STEP 06.5): 고정 머리말·아래 버튼에 가려지는 화면 높이 — 이만큼 지도를 더 끌어올릴 수 있고, 고른 가게는 이 안으로 맞춤
       safeTop = 76 * dpr; safeBot = 104 * dpr
+      uiTop = 100 * dpr; uiBot = 170 * dpr // 한눈에 보기: 머리말 / 아래 버튼·안내 쪽지 자리
       const f = Math.min(cv.width / (OV.x1 - OV.x0), (cv.height - uiTop - uiBot) / (OV.y1 - OV.y0))
-      overview = f >= 1 ? Math.floor(f) : f
-      zMin = Math.min(0, f >= 1 ? overview - base : -base) // 소수 배율이면 1배 바로 아래 한 단계
+      overview = f >= 1 ? Math.floor(f) : f // 정수로 맞출 수 있으면 정수(도트 그대로), 작은 화면이면 소수 배율
       zoom = clampZoom(zoom)
     }
     resize()
@@ -324,7 +335,7 @@ export default function PixelMap({ onReady }) {
       // 길·가게가 있는 범위 밖으로는 멀리 못 가게 (빈 숲으로 길을 잃지 않게)
       const bw = CONTENT.x1 - CONTENT.x0, bh = CONTENT.y1 - CONTENT.y0
       cam.x = vw >= bw ? (CONTENT.x0 + CONTENT.x1) / 2 : Math.max(CONTENT.x0 + vw / 2, Math.min(CONTENT.x1 - vw / 2, cam.x))
-      if (isOverview()) { cam.x = (OV.x0 + OV.x1) / 2; cam.y = (OV.y0 + OV.y1) / 2 + (uiBot - uiTop) / 2 / s } // 한눈에 보기: 고정
+      if (isOverview()) { cam.x = (OV.x0 + OV.x1) / 2; cam.y = (OV.y0 + OV.y1) / 2 + (uiBot - uiTop) / 2 / s } // 한눈에 보기(?debug): 고정
       else {
         // 아래 버튼 높이만큼 더 끌어올릴 수 있게 (맨 아래 경복궁역·사직단·큰길이 버튼 뒤에 갇히지 않게) — 길·가게 좌표는 그대로
         const yMax = CONTENT.y1 - vh / 2 + safeBot / s
@@ -443,6 +454,21 @@ export default function PixelMap({ onReady }) {
         }
       }
       if (!drewAv) drawAvatar()
+      // 아바타 머리 위 역삼각형 (나무·건물에 가리지 않게 물체 다음에, 천천히 위아래로 1도트)
+      {
+        const bob = REDUCED ? 0 : Math.round((Math.sin(t * 3.2) + 1) / 2)
+        const lift = moving && avFrame ? Math.round(AV_K) : 0
+        const mx = ax - 4, my = ay - avSpr.ay - lift - AV_MARK_GAP - AV_MARK.length - bob
+        const col = { '#': C.ink, L: C.roofLight, r: C.roof }
+        AV_MARK.forEach((row, yy) => {
+          for (let xx = 0; xx < row.length; xx++) {
+            const c = col[row[xx]]
+            if (!c) continue
+            ctx.fillStyle = c
+            ctx.fillRect((mx + xx - ox) * s, (my + yy - oy) * s, s, s)
+          }
+        })
+      }
 
       // 가게 말풍선: 한 번 누른 가게(또는 걸어가는 중인 가게) 위에 상호명 + 종류 키워드만
       const ws = useApp.getState().walkTarget

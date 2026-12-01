@@ -87,12 +87,13 @@ export function autoOutline(cv, strength = 0.5) {
 
 // 배율 k 로 "다시 그리는" 붓: 좌표를 k 배 한 뒤 원래 해상도에서 칠함 (그린 뒤 늘리는 게 아니라 번짐·들쭉날쭉한 픽셀 없음)
 export function scaledPainter(c, k) {
-  if (k === 1) return painter(c)
+  if (k === 1) return { ...painter(c), k: 1 }
   const B = painter(c)
   const R = (v) => Math.round(v * k)
   const box = (x, y, w, h) => [R(x), R(y), R(x + w) - R(x), R(y + h) - R(y)]
   return {
     c,
+    k,
     rect: (x, y, w, h, col) => B.rect(...box(x, y, w, h), col),
     px: (x, y, col) => B.rect(...box(x | 0, y | 0, 1, 1), col),
     ellipse: (cx, cy, rx, ry, col) => B.ellipse(cx * k, cy * k, rx * k, ry * k, col),
@@ -101,6 +102,26 @@ export function scaledPainter(c, k) {
     tri: (cx, top, h, w, col) => B.tri(cx * k, R(top), R(top + h) - R(top), w * k, col),
     dither: (x, y, w, h, col, phase) => B.dither(...box(x, y, w, h), col, phase),
   }
+}
+
+// 좌우 대칭 맞추기: 원래 좌표 y0~y1 줄을, 가운데 칸 cx 를 축으로 왼쪽 절반을 오른쪽에 거울 복사
+//  (4/3배처럼 정수가 아닌 배율은 반올림 탓에 같은 1칸이 왼쪽 1도트·오른쪽 2도트가 되어 얼굴이 비뚤어짐)
+export function mirrorRows(P, y0, y1, cx) {
+  const k = P.k || 1, R = (v) => Math.round(v * k)
+  const a = R(cx), b = R(cx + 1) // 가운데 칸이 차지하는 도트 [a, b)
+  const top = R(y0), h = R(y1) - top
+  const t = P.c.getTransform() // sprite() 의 translate(1,1)
+  const ox = Math.round(t.e), oy = Math.round(t.f)
+  const W = a // 축 왼쪽 도트 수
+  if (W <= 0 || h <= 0) return
+  const img = P.c.getImageData(ox, oy + top, W, h)
+  const out = P.c.getImageData(ox + b, oy + top, W, h)
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < W; x++) {
+      const s = (y * W + x) * 4, d = (y * W + (W - 1 - x)) * 4
+      for (let i = 0; i < 4; i++) out.data[d + i] = img.data[s + i]
+    }
+  P.c.putImageData(out, ox + b, oy + top)
 }
 
 // 스프라이트 만들기: paint(P) 로 그린 뒤 외곽선. 기준점 = 아래 가운데 (바닥에 닿는 곳)

@@ -7,7 +7,7 @@ UI 문구·주석은 한국어. 세로 모바일(390×844) 우선.
 - `npm run dev` — 개발 서버 (`--host`, 같은 와이파이 폰에서 접속)
 - `npm run build` — 배포용 `dist/` (Vercel / GitHub Pages, `base: './'`)
 - `npm run build:artifact` — 폰트까지 CSS에 인라인한 `dist-artifact/` (claude.ai 미리보기용, 평소엔 불필요)
-- 테스트 URL: `?demo=7` (7칸 미리 채움), `?demo=17`, `?debug` (`window.__pixel` = cam/av/world/useApp/setZoom), `?debug=doors` (진입로·도착점 표시, 개발 서버만)
+- 테스트 URL: `?demo=7` (7칸 미리 채움), `?demo=17`, `?debug` (`window.__pixel` = cam/av/world/useApp/setZoom, 최대 축소 한 단계 더 = 마을 한눈에 보기 — 일반 주소는 최소 2배), `?debug=doors` (진입로·도착점 표시, 개발 서버만)
 
 ## 스택
 React 18 + Vite 5, Canvas2D(도트 렌더), zustand, IndexedDB.
