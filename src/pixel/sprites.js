@@ -1315,3 +1315,71 @@ export function lightStrandSlice(len, a, b, frame, dir = 1) {
     }
   }, { outline: false, ay: SH - 2 })
 }
+
+// ── 마을 밖 실제 장소 표시 (방향만 대략 맞춤: 남동쪽 경복궁역 · 남서쪽 사직단) ──
+const LINE3 = '#EF7C1C' // 서울 지하철 3호선 주황
+// 지하철 출입구: 눈 얹힌 유리 캐노피 + 그 아래 남색 '경복궁역' 현판 + 내려가는 계단 + 오른쪽 기둥에 3호선 표지 하나
+//  현판 글씨는 7×8 도트 손글씨 (밝은 회색)
+const GLYPH = {
+  경: ['###..#.', '..#.##.', '..#..#.', '....##.', '.....#.', '..###..', '.#...#.', '..###..'],
+  복: ['.#...#.', '.#####.', '.#...#.', '.#####.', '...#...', '#######', '.#####.', '.....#.'],
+  궁: ['.#####.', '.....#.', '.......', '#######', '...#...', '..###..', '.#...#.', '..###..'],
+  역: ['.##...#', '#..#.##', '#..#..#', '.##..##', '......#', '.#####.', '.....#.', '.....#.'],
+  사: ['.##..#.', '.##..#.', '#..#.#.', '#..#.##', '#..#.#.', '.....#.', '.....#.', '.....#.'],
+  직: ['####.#.', '.##..#.', '#..#.#.', '#..#.#.', '.......', '.#####.', '.....#.', '.....#.'],
+  단: ['####.#.', '#....##', '####.#.', '.....#.', '.......', '.#.....', '.#.....', '.#####.'],
+}
+// 남색 현판 글씨 (7×8 도트, 한 칸 띄움)
+const PLAQUE = '#2F3A5E', PLAQUE_TOP = '#43507A', PLAQUE_BOT = '#232B47', PLAQUE_INK = '#D9DDE3'
+const plaqueText = (P, text, x, y) => [...text].forEach((ch, k) => GLYPH[ch].forEach((row, yy) => [...row].forEach((c, xx) => c === '#' && P.px(x + k * 8 + xx, y + yy, PLAQUE_INK))))
+export function subwaySprite() {
+  return sprite(54, 44, (P) => {
+    P.ellipse(25, 42, 26, 2, C.snow)
+    // 3호선 표지 기둥 (오른쪽, 입구에서 몇 도트 떨어진 하나만)
+    P.rect(48, 13, 2, 29, C.iron); P.rect(48, 13, 1, 29, C.ironLight)
+    P.ellipse(49, 8, 4.6, 4.6, LINE3); P.ellipse(48.2, 7, 2.8, 2.6, shade(LINE3, 1.15))
+    for (const [x, y] of [[48, 6], [49, 6], [50, 6], [50, 7], [49, 8], [50, 8], [50, 9], [48, 10], [49, 10], [50, 10]]) P.px(x, y, C.snowHi)
+    P.rect(46, 3, 6, 1, C.snow); P.rect(47, 2, 4, 1, C.snowHi)
+    // 좌우 돌벽
+    P.rect(0, 9, 4, 32, C.stoneDark); P.rect(0, 9, 1, 32, C.stoneLight)
+    P.rect(36, 9, 4, 32, C.stoneDark); P.rect(36, 9, 1, 32, C.stoneLight)
+    // 계단 (안으로 갈수록 어둡게)
+    const steps = ['#B9BEC6', '#A3A9B3', '#8C93A0', '#757C8B', '#5E6575', '#4A5062', '#3F4556']
+    steps.forEach((col, i) => { P.rect(4, 38 - i * 2.6, 32, 2.6, col); P.rect(4, 38 - i * 2.6, 32, 1, shade(col, 1.1)) })
+    P.rect(4, 21, 32, 2.6, '#353A4A')
+    P.rect(7, 24, 1, 15, C.ironLight); P.rect(32, 24, 1, 15, C.ironLight) // 난간
+    // 캐노피: 철 틀 + 유리 + 눈
+    P.rect(0, 4, 40, 5, C.iron); P.rect(0, 4, 40, 1, C.ironLight)
+    P.rect(1, 5, 38, 3, C.skyLight); P.rect(2, 5, 12, 1, C.snowHi)
+    P.rect(0, 2, 40, 2, C.snow); P.rect(3, 1, 14, 1, C.snowHi); P.rect(22, 1, 12, 1, C.snow)
+    // 남색 현판 + 글씨
+    P.rect(2, 9, 36, 12, PLAQUE); P.rect(2, 9, 36, 1, PLAQUE_TOP); P.rect(2, 20, 36, 1, PLAQUE_BOT)
+    plaqueText(P, '경복궁역', 5, 11)
+    P.rect(1, 40, 38, 1, C.snow)
+  }, { outline: OUTLINE.decor })
+}
+
+// 사직단 앞 홍살문: 붉은 기둥 둘 + 가로대 둘 + 위로 솟은 붉은 살 + 가운데 태극, 가로대 아래 남색 '사직단' 현판
+export function hongsalmunSprite() {
+  return sprite(40, 46, (P) => {
+    P.ellipse(20, 44, 19, 2, C.snow)
+    // 돌 받침
+    P.rect(2, 41, 7, 3, C.stoneDark); P.rect(31, 41, 7, 3, C.stoneDark); P.rect(2, 41, 7, 1, C.stoneLight); P.rect(31, 41, 7, 1, C.stoneLight)
+    // 기둥
+    for (const x of [4, 33]) { P.rect(x, 5, 3, 37, C.roof); P.rect(x, 5, 1, 37, C.roofLight); P.rect(x + 2, 5, 1, 37, C.roofDark) }
+    // 붉은 살 (위가 뾰족)
+    for (let x = 8; x <= 31; x += 3) { P.rect(x, 2, 1, 13, C.roof); P.px(x, 1, C.roofDark) }
+    // 가로대 두 줄
+    P.rect(1, 12, 38, 3, C.roof); P.rect(1, 12, 38, 1, C.roofLight); P.rect(1, 14, 38, 1, C.roofDark)
+    P.rect(1, 5, 38, 2, C.roof); P.rect(1, 5, 38, 1, C.roofLight)
+    // 태극 (가운데 위)
+    P.ellipse(20, 2.5, 3.2, 3.2, C.roof); P.rect(17, 3, 6, 2, '#3D5A9E'); P.rect(18, 1, 2, 1, '#3D5A9E')
+    // 현판: 아래 가로대에 짧은 고리 둘로 매달림
+    P.rect(11, 15, 1, 2, C.iron); P.rect(28, 15, 1, 2, C.iron)
+    P.rect(7, 17, 26, 12, PLAQUE); P.rect(7, 17, 26, 1, PLAQUE_TOP); P.rect(7, 28, 26, 1, PLAQUE_BOT)
+    plaqueText(P, '사직단', 9, 19)
+    // 눈
+    P.rect(1, 4, 38, 1, C.snow); P.rect(1, 11, 38, 1, C.snow); P.rect(3, 4, 5, 1, C.snowHi)
+    P.rect(4, 4, 3, 1, C.snowHi); P.rect(33, 4, 3, 1, C.snowHi); P.rect(8, 16, 24, 1, C.snow)
+  }, { outline: OUTLINE.decor })
+}

@@ -66,7 +66,14 @@ export default function PixelMap({ onReady }) {
     const ctx = cv.getContext('2d')
     let alive = true, raf = 0, world = null
     let dpr = 1, base = 3, zoom = 0
-    const scale = () => Math.max(1, Math.min(14, base + zoom))
+    // 최대 축소 = '한눈에 보기': 길·가게 전체(CONTENT)가 머리말·안내 쪽지를 빼고 화면에 다 들어오는 배율
+    //  정수로 맞출 수 있으면 정수(도트 그대로), 1배로도 넘치면(작은 화면) 그 단계만 소수 배율
+    let overview = 1, zMin = -1, uiTop = 0, uiBot = 0
+    // 한눈에 보기 범위: 카메라 이동 범위(CONTENT)에서 위·아래 끌기용 눈밭 여백을 덜어 냄 (맨 위 가게 지붕 ~ 아래 경복궁역·사직단까지)
+    const OV = { x0: CONTENT.x0, x1: CONTENT.x1, y0: CONTENT.y0 + (VIEW.bounds + VIEW.boundsTop - 1) * T, y1: CONTENT.y1 - 6 * T }
+    const isOverview = () => zMin < 0 && zoom <= zMin
+    const scale = () => (isOverview() ? overview : Math.min(14, base + zoom))
+    const clampZoom = (z) => Math.max(zMin, Math.min(4, z))
 
     const resize = () => {
       const r = cv.parentElement.getBoundingClientRect()
@@ -74,6 +81,11 @@ export default function PixelMap({ onReady }) {
       cv.width = Math.round(r.width * dpr)
       cv.height = Math.round(r.height * dpr)
       base = Math.max(2, Math.round(cv.width / (T * VIEW.tiles))) // 기본 배율 (정수 — 도트가 번지지 않게)
+      uiTop = 100 * dpr; uiBot = 170 * dpr // 머리말 / 아래 버튼·안내 쪽지 자리
+      const f = Math.min(cv.width / (OV.x1 - OV.x0), (cv.height - uiTop - uiBot) / (OV.y1 - OV.y0))
+      overview = f >= 1 ? Math.floor(f) : f
+      zMin = Math.min(0, f >= 1 ? overview - base : -base) // 소수 배율이면 1배 바로 아래 한 단계
+      zoom = clampZoom(zoom)
     }
     resize()
     window.addEventListener('resize', resize)
@@ -174,7 +186,7 @@ export default function PixelMap({ onReady }) {
         const d = Math.hypot(a[0] - b[0], a[1] - b[1])
         if (d / pinch.d > 1.3) { zoom++; pinch.d = d }
         else if (d / pinch.d < 0.77) { zoom--; pinch.d = d }
-        zoom = Math.max(2 - base, Math.min(4, zoom))
+        zoom = clampZoom(zoom)
         return
       }
       if (!drag) return
@@ -197,7 +209,7 @@ export default function PixelMap({ onReady }) {
     }
     const onWheel = (e) => {
       e.preventDefault()
-      zoom = Math.max(2 - base, Math.min(4, zoom + (e.deltaY < 0 ? 1 : -1)))
+      zoom = clampZoom(zoom + (e.deltaY < 0 ? 1 : -1))
     }
     cv.addEventListener('pointerdown', onDown)
     cv.addEventListener('pointermove', onMove)
@@ -299,7 +311,8 @@ export default function PixelMap({ onReady }) {
       // 길·가게가 있는 범위 밖으로는 멀리 못 가게 (빈 숲으로 길을 잃지 않게)
       const bw = CONTENT.x1 - CONTENT.x0, bh = CONTENT.y1 - CONTENT.y0
       cam.x = vw >= bw ? (CONTENT.x0 + CONTENT.x1) / 2 : Math.max(CONTENT.x0 + vw / 2, Math.min(CONTENT.x1 - vw / 2, cam.x))
-      cam.y = vh >= bh ? (CONTENT.y0 + CONTENT.y1) / 2 : Math.max(CONTENT.y0 + vh / 2, Math.min(CONTENT.y1 - vh / 2, cam.y))
+      if (isOverview()) { cam.x = (OV.x0 + OV.x1) / 2; cam.y = (OV.y0 + OV.y1) / 2 + (uiBot - uiTop) / 2 / s } // 한눈에 보기: 고정
+      else cam.y = vh >= bh ? (CONTENT.y0 + CONTENT.y1) / 2 : Math.max(CONTENT.y0 + vh / 2, Math.min(CONTENT.y1 - vh / 2, cam.y))
       const ox = Math.round(cam.x - vw / 2), oy = Math.round(cam.y - vh / 2)
 
       ctx.imageSmoothingEnabled = false
@@ -308,7 +321,9 @@ export default function PixelMap({ onReady }) {
       // 바닥 (보이는 부분만)
       const sx = Math.max(0, ox), sy = Math.max(0, oy)
       const sw = Math.min(GW, Math.ceil(ox + vw) + 1) - sx, sh = Math.min(GH, Math.ceil(oy + vh) + 1) - sy
+      ctx.imageSmoothingEnabled = s < 1 // 1배보다 작은 한눈에 보기에서만 바닥을 부드럽게 (줄눈이 깨져 보이지 않게)
       if (sw > 0 && sh > 0) ctx.drawImage(world.ground, sx, sy, sw, sh, (sx - ox) * s, (sy - oy) * s, sw * s, sh * s)
+      ctx.imageSmoothingEnabled = false
 
       // 물체 + 아바타 (y 순서)
       const t = now / 1000

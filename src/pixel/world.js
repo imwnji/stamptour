@@ -25,6 +25,7 @@ export const CONTENT = (() => {
   STREETS.forEach((s) => s.pts.forEach(grow))
   PLAZAS.forEach((p) => { grow([p.rect[0], p.rect[1]]); grow([p.rect[2], p.rect[3]]) })
   STORES.forEach((s) => s.door && grow([s.door[0], s.door[1] - 5]))
+  PROPS.forEach(([k, x, z]) => (k === 'subway' || k === 'hongsalmun') && grow([x, z + 4])) // 아래 모서리 경복궁역·사직단이 버튼에 가리지 않게 끌어 볼 수 있게
   const m = VIEW.bounds
   return { x0: Math.max(0, X(x0 - m)), x1: Math.min(GW, X(x1 + m)), y0: Math.max(0, Y(z0 - m - VIEW.boundsTop)), y1: Math.min(GH, Y(z1 + m)) }
 })()
@@ -142,7 +143,7 @@ function placeObjects() {
     lamp: () => S.festiveLampSprite(false), lampBanner: () => S.festiveLampSprite(true), bench: () => S.benchSprite(),
     snowman: () => S.snowmanSprite(0), snowman2: () => S.snowmanSprite(1), sign: () => S.signpostSprite(), fence: () => S.fenceSprite(),
     xmas: () => S.plazaTreeSprite(), gift: () => S.giftSprite(C.roof, C.snowHi),
-    gift2: () => S.giftSprite(C.sky, C.roof), table: () => S.outdoorTableSprite(0), table2: () => S.outdoorTableSprite(1), table3: () => mirror(S.outdoorTableSprite(2)), bistro: () => S.bistroSetSprite(), ribbonPine: () => S.ribbonPineSprite(), rock: () => S.buriedRockSprite(0),
+    gift2: () => S.giftSprite(C.sky, C.roof), table: () => S.outdoorTableSprite(0), table2: () => S.outdoorTableSprite(1), table3: () => mirror(S.outdoorTableSprite(2)), bistro: () => S.bistroSetSprite(), subway: () => S.subwaySprite(), hongsalmun: () => S.hongsalmunSprite(), ribbonPine: () => S.ribbonPineSprite(), rock: () => S.buriedRockSprite(0),
   }
   const cache = {}
   const lamps = []
