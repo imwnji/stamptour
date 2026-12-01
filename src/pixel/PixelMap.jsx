@@ -33,7 +33,7 @@ const LONG_MS = 450 // 이만큼 움직이지 않고 누르고 있으면 '꾹 �
 // 가게 선택 테두리: 가게 그림의 실제 실루엣을 따라 바깥으로 굵은 흰 도트 테두리
 //  호버·한 번 탭(말풍선)·누르는 중·걸어가는 중인 가게에 그림. 확대 단계와 상관없이 화면에서 약 OUTLINE_PX 굵기가 되도록
 //  지도 도트 두께를 정하고, (가게, 두께)마다 처음 필요할 때 한 번 만들어 둠
-const OUTLINE_PX = 5 // 화면(CSS px) 기준 테두리 굵기
+const OUTLINE_PX = 2 // 화면(CSS px) 기준 테두리 굵기 — 지도 도트 1~2칸 (STEP 06.5: 5 → 2, 두꺼운 흰 테두리가 스티커처럼 보이지 않게)
 const RING_IN = '#FFFFFF', RING_OUT = '#FFFFFF' // 안쪽·바깥 모두 흰색 (따로 바꿀 수 있게 둘로 둠)
 function outlineSprite(spr, R) {
   const inner = Math.max(1, Math.round(R * 0.4))
@@ -69,7 +69,7 @@ export default function PixelMap({ onReady }) {
     let dpr = 1, base = 3, zoom = 0
     // 최대 축소 = '한눈에 보기': 길·가게 전체(CONTENT)가 머리말·안내 쪽지를 빼고 화면에 다 들어오는 배율
     //  정수로 맞출 수 있으면 정수(도트 그대로), 1배로도 넘치면(작은 화면) 그 단계만 소수 배율
-    let overview = 1, zMin = -1, uiTop = 0, uiBot = 0
+    let overview = 1, zMin = -1, uiTop = 0, uiBot = 0, safeTop = 0, safeBot = 0
     // 한눈에 보기 범위: 카메라 이동 범위(CONTENT)에서 위·아래 끌기용 눈밭 여백을 덜어 냄 (맨 위 가게 지붕 ~ 아래 경복궁역·사직단까지)
     const OV = { x0: CONTENT.x0, x1: CONTENT.x1, y0: CONTENT.y0 + (VIEW.bounds + VIEW.boundsTop - 1) * T, y1: CONTENT.y1 - 6 * T }
     const isOverview = () => zMin < 0 && zoom <= zMin
@@ -83,6 +83,8 @@ export default function PixelMap({ onReady }) {
       cv.height = Math.round(r.height * dpr)
       base = Math.max(2, Math.round(cv.width / (T * VIEW.tiles))) // 기본 배율 (정수 — 도트가 번지지 않게)
       uiTop = 100 * dpr; uiBot = 170 * dpr // 머리말 / 아래 버튼·안내 쪽지 자리
+      // 카메라 안전 영역 (STEP 06.5): 고정 머리말·아래 버튼에 가려지는 화면 높이 — 이만큼 지도를 더 끌어올릴 수 있고, 고른 가게는 이 안으로 맞춤
+      safeTop = 76 * dpr; safeBot = 104 * dpr
       const f = Math.min(cv.width / (OV.x1 - OV.x0), (cv.height - uiTop - uiBot) / (OV.y1 - OV.y0))
       overview = f >= 1 ? Math.floor(f) : f
       zMin = Math.min(0, f >= 1 ? overview - base : -base) // 소수 배율이면 1배 바로 아래 한 단계
@@ -94,7 +96,7 @@ export default function PixelMap({ onReady }) {
     // ── 상태 ──
     const [nx, nz] = NODES[useApp.getState().avatarNode] || NODES[START_NODE]
     const av = { x: X(nx), y: Y(nz), dir: 'down', walk: null, waveUntil: 0 }
-    const cam = { x: av.x, y: av.y - 20, follow: true }
+    const cam = { x: av.x, y: av.y - 20, follow: true, pan: null } // pan: 고른 가게를 안전 영역에 맞추는 목표 y
     const hops = {}
     const sparkles = {}
     const flakes = Array.from({ length: REDUCED ? 0 : SNOW.flakes }, () => ({ x: Math.random(), y: Math.random(), v: (0.03 + Math.random() * 0.05) * SNOW.flakeSpeed, s: Math.random() < 0.2 ? 2 : 1, ph: Math.random() * 6 }))
@@ -196,7 +198,7 @@ export default function PixelMap({ onReady }) {
         const s = scale()
         cam.x -= ((e.clientX - prev[0]) * dpr) / s
         cam.y -= ((e.clientY - prev[1]) * dpr) / s
-        cam.follow = false
+        cam.follow = false; cam.pan = null
       }
     }
     const onUp = (e) => {
@@ -253,6 +255,15 @@ export default function PixelMap({ onReady }) {
       hops[id] = performance.now()
       setTimeout(() => useApp.getState().tapStore(id), 200) // 통 튀는 0.2초 후 출발
     }
+    // 고른 가게(그림 + 위 말풍선)가 머리말·아래 버튼에 가리면 안전 영역 안으로 카메라를 살짝 옮김 (STEP 06.5)
+    const showInSafeArea = (o) => {
+      if (isOverview()) return
+      const s = scale(), vh = cv.height / s
+      const top = o.y - o.spr.ay - (56 * dpr) / s, bottom = o.y + 4 // 말풍선 높이 ≈ 56 CSS px
+      const viewTop = cam.y - vh / 2 + safeTop / s, viewBot = cam.y + vh / 2 - safeBot / s
+      const dy = bottom > viewBot ? bottom - viewBot : top < viewTop ? top - viewTop : 0
+      if (dy) { cam.follow = false; cam.pan = cam.y + dy }
+    }
     const tap = (wx, wy) => {
       if (!canAct()) return
       const hit = hitShop(wx, wy)
@@ -261,6 +272,7 @@ export default function PixelMap({ onReady }) {
       if (sel === id) return enter(id)
       sel = id
       hops[id] = performance.now()
+      showInSafeArea(hit)
       useApp.getState().markHintSeen()
     }
     const onBubble = (e) => { e.stopPropagation(); if (sel || hov) enter(sel || hov) }
@@ -313,7 +325,13 @@ export default function PixelMap({ onReady }) {
       const bw = CONTENT.x1 - CONTENT.x0, bh = CONTENT.y1 - CONTENT.y0
       cam.x = vw >= bw ? (CONTENT.x0 + CONTENT.x1) / 2 : Math.max(CONTENT.x0 + vw / 2, Math.min(CONTENT.x1 - vw / 2, cam.x))
       if (isOverview()) { cam.x = (OV.x0 + OV.x1) / 2; cam.y = (OV.y0 + OV.y1) / 2 + (uiBot - uiTop) / 2 / s } // 한눈에 보기: 고정
-      else cam.y = vh >= bh ? (CONTENT.y0 + CONTENT.y1) / 2 : Math.max(CONTENT.y0 + vh / 2, Math.min(CONTENT.y1 - vh / 2, cam.y))
+      else {
+        // 아래 버튼 높이만큼 더 끌어올릴 수 있게 (맨 아래 경복궁역·사직단·큰길이 버튼 뒤에 갇히지 않게) — 길·가게 좌표는 그대로
+        const yMax = CONTENT.y1 - vh / 2 + safeBot / s
+        if (cam.follow) cam.pan = null
+        if (cam.pan != null) { cam.y += (cam.pan - cam.y) * Math.min(1, dt * 8); if (Math.abs(cam.pan - cam.y) < 0.5) cam.pan = null }
+        cam.y = vh >= bh + safeBot / s ? (CONTENT.y0 + CONTENT.y1 + safeBot / s) / 2 : Math.max(CONTENT.y0 + vh / 2, Math.min(yMax, cam.y))
+      }
       const ox = Math.round(cam.x - vw / 2), oy = Math.round(cam.y - vh / 2)
 
       ctx.imageSmoothingEnabled = false
@@ -403,7 +421,7 @@ export default function PixelMap({ onReady }) {
         if (o.kind === 'shop') {
           const id = o.store.id, ws = useApp.getState().walkTarget
           if (id === sel || id === hov || id === press || id === ws) {
-            const R = Math.max(2, Math.round((OUTLINE_PX * dpr) / s)), key = id + ':' + R
+            const R = Math.max(1, Math.min(2, Math.round((OUTLINE_PX * dpr) / s))), key = id + ':' + R
             drawSpr((outlines[key] ||= outlineSprite(o.spr, R)), o.x, o.y, lift)
           }
         }

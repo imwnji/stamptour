@@ -101,7 +101,7 @@ export function buildVillage(stores) {
   const streets = ROADS.map((r) => {
     const cum = [0]
     for (let i = 1; i < r.pts.length; i++) cum.push(cum[i - 1] + Math.hypot(r.pts[i][0] - r.pts[i - 1][0], r.pts[i][1] - r.pts[i - 1][1]))
-    return { id: r.id, main: !!r.main, half: r.half, pts: r.pts, len: cum[cum.length - 1], cum }
+    return { id: r.id, main: !!r.main, half: r.half, px: r.px, pts: r.pts, len: cum[cum.length - 1], cum }
   })
 
   return { nodes, edges, streets, plazas: PLAZAS, width: WORLD.w, height: WORLD.h }

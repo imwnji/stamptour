@@ -34,7 +34,7 @@ React 18 + Vite 5, Canvas2D(도트 렌더), zustand, IndexedDB.
   - `sprites.js` — 나무·소품·아바타 코드 그림. 대충유원지는 아이콘이 없어 예비 그림(`model: 'glass'`, `SHOP_K`=1.5).
   - `world.js` — 물체 배치(바닥은 ground.js)(가게는 그림 속 문이 `door` 에 오게, 나무·소품은 villageLayout 좌표 그대로). 길·디딤판·가게 앞을 가리는 나무는 자동 제외, 겹침은 개발 콘솔 `[world]` 경고. `CONTENT` = 카메라 이동 범위
   - NPC: 그림은 sprites.js `npcSprites`(아바타 그림체 재사용, 색만 다름·아이 0.78배·강아지), 움직임은 world.js 의 `o.anim(t)` → PixelMap 이 매 프레임 그림 (움직임 줄이기 설정이면 멈춤)
-  - `PixelMap.jsx` — 카메라 추적·드래그·핀치/휠 확대, 탭 1번→상호명·종류 말풍선, 한 번 더(가게·말풍선)→걸어가서 카드·도장, 꾹→정보 카드만, 걷는 중 "순간이동" 버튼(Hud, store `warpWalk`)→즉시 가게 앞, 텔레포트, 엽서, 눈송이, 인트로
+  - `PixelMap.jsx` — 카메라 추적·드래그·핀치/휠 확대(아래 버튼 높이 `safeBot` 만큼 더 끌어올릴 수 있고, 고른 가게가 머리말·버튼에 가리면 `showInSafeArea` 가 카메라를 옮김), 선택 테두리 `OUTLINE_PX`(1~2도트), 탭 1번→상호명·종류 말풍선, 한 번 더(가게·말풍선)→걸어가서 카드·도장, 꾹→정보 카드만, 걷는 중 "순간이동" 버튼(Hud, store `warpWalk`)→즉시 가게 앞, 텔레포트, 엽서, 눈송이, 인트로
 - `src/ui/` — Hud(일기장 머리말, "마을 지도" 버튼), PaperMap(마을 지도: 가상 마을 축소판 + 번호 핀+목록→`goToStore`, "실제 위치와 다름" 안내), StoreSheet, StampScreen, Journal.
 - 스탬프북(Journal.jsx) = 순백 종이 + 2열 도장 17개(마지막 펠트커피 가운데). 도장 그림은 `src/assets/stamps/{guide,color}/*.png`(128×96, 손대지 말 것: 다시 그리기·filter·opacity 금지), 매장 id ↔ manifest id 연결·배치 순서·잉크 영역은 `src/data/stampArt.js`. 새 도장은 스탬프북을 처음 펼칠 때 한 번만 '찍힘'(store `pressIds` = seenStamps 에 없던 도장).
 - `src/lib/` — db(IndexedDB, Firebase 전환 시 이 파일만), stampSvg, photo, shareImage.

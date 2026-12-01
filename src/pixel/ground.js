@@ -109,7 +109,7 @@ function paveStreets(road, buildings) {
     if (s.id === 'h7') return // 북쪽 단독 매장 끝: 큰길이 같은 폭 그대로 가게 문턱까지 곧게 이어지므로 쉼터 골목은 따로 깔지 않음
     if (s.main) return paveMain(road, s, endOf, shopOf, snowZones, ctx)
     // 골목 = 가로 직선 하나
-    const half = ROAD.alleyHalf, cy = Y(s.pts[0][1]), y0 = cy - half, y1 = cy + half
+    const half = s.px || ROAD.alleyHalf, cy = Y(s.pts[0][1]), y0 = cy - half, y1 = cy + half // px: 골목별 반폭(도트) — 없으면 공통
     const xs = s.pts.map((p) => X(p[0]))
     let w = Math.min(...xs) - half, e = Math.max(...xs) + half
     const ends = [['w', -1], ['e', 1]].map(([at, dir]) => ({ at, dir, cfg: endOf(s.id, at), tip: dir < 0 ? w : e }))
@@ -159,7 +159,7 @@ function paveStreets(road, buildings) {
   // 작은 테라스 (STEP 06) — 길·광장과 같은 마스크에 더함 (맞닿는 곳은 한 면, 바깥 모서리만 계단)
   TERRACES.filter((t) => !t.paveOnly).forEach((t) => {
     const [x0, y0, x1, y1] = [X(t.rect[0]), Y(t.rect[1]), X(t.rect[2]), Y(t.rect[3])]
-    steppedRect(road, x0, y0, x1, y1, { tl: t.cut || 0 })
+    steppedRect(road, x0, y0, x1, y1, { tl: t.cut || 0, tr: t.cutR || 0 })
     ctx.push(['shelter', x0 - 8, y0 - 8, x1 + 8, y1 + 4])
   })
   // 가게 17곳 문 앞 (연결로·디딤돌 둘레) — 눈은 최소한만
@@ -595,7 +595,7 @@ function paveStyles(road) {
   PLAZAS.filter((p) => p.pave).forEach((p) => {
     const [x0, y0, x1, y1] = [X(p.rect[0]), Y(p.rect[1]), X(p.rect[2]), Y(p.rect[3])]
     const { stone: S, edge: E, ring } = p.pave
-    mark(x0 + E, y0, x1, y1, 1, [S, S, x0 + E, y0])
+    mark(x0 + E, y0, x1, y1, 1, [S, S, x0 + E, y0, p.pave.bond ? S >> 1 : 0])
     // 큰길과 맞닿는 쪽: 세로로 세운 좁은 석재 한 줄 (높이 없는 바닥 무늬 — 경계석 아님)
     mark(x0 - 1, y0, x0 + E, y1, 4, [E + 1, S, x0 - 1, y0])
     if (ring) {
@@ -603,6 +603,8 @@ function paveStyles(road) {
       const cx = X(ring.at[0]), cy = Y(ring.at[1]), [a, b] = ring.r
       const oct = (x, y, A, B) => { const dx = Math.abs(Math.floor((x - cx) / 2) * 2 + 1), dy = Math.abs(Math.floor((y - cy) / 2) * 2 + 1); return Math.max(dx / A, dy / B, (dx / A + dy / B) / 1.4) }
       mark(cx - a - 2, cy - b - 2, cx + a + 2, cy + b + 2, 3, [4, 4, cx, cy], (x, y) => oct(x, y, a, b) <= 1 && oct(x, y, a - 4, b - 4) > 1)
+      // 띠 안쪽: 작은 정방형 석재 (트리 발치 구역만 석재 규격이 다름 — 높이 차 없음)
+      mark(cx - a, cy - b, cx + a, cy + b, 2, [6, 6, cx, cy], (x, y) => oct(x, y, a - 4, b - 4) <= 1)
     }
   })
   TERRACES.forEach((t) => {
@@ -714,7 +716,7 @@ function paintSlush(set, zones) {
     for (let bx = x0; bx < Math.min(GW, x1); bx += 2) {
       const v = field(bx + 1, by + 1) + (vn(bx, by, 16, 21) - 0.5) * 0.35
       if (v < 0) continue
-      const col = v > 0.32 ? G.slushWet : G.slush
+      const col = v > 0.55 ? G.slushWet : G.slush // 젖은 안쪽은 놀이기구 바로 밑의 작은 덩어리만 (STEP 06.5: 0.32 → 0.55, 회색 발판처럼 보이지 않게)
       for (let k = 0; k < 4; k++) set(bx + (k & 1), by + (k >> 1), col)
       inside.add(by * GW + bx)
     }
@@ -816,11 +818,11 @@ function stoneWear(bx, ry) {
 // 광장·테라스·장식 띠 석재 (STEP 06): 줄을 엇갈리지 않는 정방형(또는 좁은 직사각형) — 길 석재와 같은 팔레트·줄눈·하이라이트·그림자 규칙
 //  줄눈은 칸의 위·왼쪽 1도트 (바깥 가장자리 바로 안쪽은 생략), 면: 윗줄 왼쪽 하이라이트 · 아랫줄 오른쪽 그림자. 톤은 석재 번호의 고정 해시
 //  3 트리 둘레 띠: 4도트 작은 석재, 한 단 밝은 톤 (높이 없는 바닥 무늬 — 단상·발판처럼 보이지 않게 대비는 낮게)
-function squareStone(x, y, st, [SW, SH, OX, OY], at, P, shades) {
-  const gx = x - OX, gy = y - OY, bx = Math.floor(gx / SW), by = Math.floor(gy / SH), u = gx - bx * SW, v = gy - by * SH
+function squareStone(x, y, st, [SW, SH, OX, OY, bond = 0], at, P, shades) {
+  const gy = y - OY, by = Math.floor(gy / SH), gx = x - OX + (by & 1) * bond, bx = Math.floor(gx / SW), u = gx - bx * SW, v = gy - by * SH // bond: 줄마다 엇갈림
   if ((v === 0 && at(x, y - 1) && at(x, y + 1)) || (u === 0 && at(x - 1, y) && at(x + 1, y))) return P.stoneJoint
   const fu = Math.max(0, u - 1), fv = Math.max(0, v - 1), FW = SW - 1, FH = SH - 1
-  if (st === 3) return fv === 0 && fu < FW - 1 ? P.stoneHi : P.stoneLight
+  if (st === 3) return fv === 0 && fu < FW - 1 ? P.stone : P.stoneDark // 트리 둘레 띠: 바닥보다 한 단 어두운 석재 (윗줄만 기본색)
   const seed = st * 977
   let t = rawTone(bx * 3 + seed, by * 5 + seed)
   if (t !== 'stone' && t !== 'stoneMid' && (rawTone((bx - 1) * 3 + seed, by * 5 + seed) === t || rawTone(bx * 3 + seed, (by - 1) * 5 + seed) === t)) t = 'stone'
@@ -933,13 +935,18 @@ function paintCurb(out, geo, P) {
 function paintAccumSnow(out, geo, P) {
   const { snow, road, dRoad } = geo, CW = ROAD.curb
   const pave = (i) => road[i] || (dRoad[i] >= 1 && dRoad[i] <= CW)
-  for (let i = GW; i < N - GW; i++) if (!snow[i] && pave(i) && (snow[i - GW] || snow[i - 1])) out[i] = P.snowContact
+  // 접촉 그림자 (STEP 06.5: 눈밭 위로 나온 덩어리도 아래 1줄 — 설원 눈더미 그림과 같은 땅 그늘색)
+  for (let i = GW; i < N - GW; i++) {
+    if (snow[i]) continue
+    if (pave(i)) { if (snow[i - GW] || snow[i - 1]) out[i] = P.snowContact }
+    else if (snow[i - GW]) out[i] = P.snowShade
+  }
   for (let i = 2 * GW; i < N - 2 * GW; i++) {
     if (!snow[i]) continue
     let col = P.snowTop
     if (!snow[i + GW]) col = P.snowShade // 앞면 아랫단 (땅에 닿는 줄)
     else if (!snow[i + 2 * GW] && snow[i - GW]) col = P.snowSide // 아랫단 바로 위 — 두 단 앞면 (높이 3 이상인 곳만)
-    else if (!snow[i + 1] && pave(i + 1)) col = P.snowSide // 길 쪽 오른쪽 면 그늘
+    else if (!snow[i + 1]) col = P.snowSide // 오른쪽 면 그늘 (빛은 왼쪽 위) — 길 쪽·눈밭 쪽 모두 (STEP 06.5: 덩어리 입체감)
     out[i] = col
   }
 }
@@ -994,7 +1001,7 @@ export function drawGround({ objs, buildings, lamps, tracks = [], slush = [] }) 
         for (let x = 0; x < W; x++) {
           const sx = x - k * shift
           if (sx < 0 || !cols[sx]) continue
-          if (k === 0) setAny(x0 + x, by, o.kind === 'shop' ? G.contact : G.snowDeep) // 벽이 땅에 닿는 1도트
+          if (k === 0) setAny(x0 + x, by, road[by * GW + x0 + x] ? G.stoneShadow : o.kind === 'shop' ? G.contact : G.snowDeep) // 벽이 땅에 닿는 1도트 (석재 위에선 석재 그림자색 — 진입로를 가로지르는 청회색 줄이 문턱처럼 보이지 않게)
           else {
             // 끝자락은 덩어리로 들쭉날쭉 (행마다 2~4도트씩 짧게)
             const cut = (hash(x0 + x, by + k) * 3) | 0

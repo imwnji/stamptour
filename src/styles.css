@@ -186,6 +186,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
   border: 3px solid transparent; border-image: var(--px-card) 3 fill / 3px stretch; filter: drop-shadow(var(--shadow-soft));
 }
 .shop-bubble[hidden] { display: none; }
+.shop-bubble { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } /* 끌거나 꾹 누를 때 가게 이름이 파랗게 선택되지 않게 (입력창·저널 글은 그대로) */
 .shop-bubble::after { /* 말꼬리 (도트) */
   content: ''; position: absolute; left: 50%; bottom: -9px; width: 6px; height: 6px; margin-left: -3px;
   background: var(--card); box-shadow: 0 1px 0 var(--ink), -1px 0 0 var(--ink), 1px 0 0 var(--ink);
