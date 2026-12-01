@@ -31,13 +31,27 @@ export const GROUND_PAL = {
   snowShade: '#D2DEEC', // 눈 명암 (눈더미 앞면·그림자)
   snowDeep: '#AFBFD5', // 깊은 그림자 (건물·나무 밑)
   contact: '#8597B1', // 접지 그림자 (벽이 땅에 닿는 1도트)
-  brickLight: '#DCCAC7', // 회분홍 벽돌 · 비슷한 세 톤
-  brick: '#D5C1BC',
-  brickMid: '#CEB8B1', // 옅은 적갈색
-  brickJoint: '#C4B4B1', // 얕은 1도트 줄눈
-  curbTop: '#E2E4E5', // 낮은 경계석 윗면 1도트
-  curbSide: '#C5CBCF', // 옆면 1도트
-  step: '#DDDCD7', // 문 앞 넓적한 디딤돌 한 장
+  // 석재 보행로 — 채도 낮은 뉴트럴 회베이지 (분홍·적갈·누런 베이지 금지). 명도 사다리: 줄눈 < 그림자 < 어두운 < 중간 < 기본 < 밝은 < 하이라이트
+  //  설원(#F0F5FA)보다 어둡고 건물 외곽선보다 밝게. 석재끼리 차이는 작게
+  stoneJoint: '#B6B5B0', // 석재 사이 1도트 줄눈 (검정·진한 갈색 아님)
+  stoneShadow: '#BDBBB3', // 석재 아랫단 그림자
+  stoneDark: '#C3C2BA', // 어두운 석재
+  stoneMid: '#C9C7BE', // 중간 석재
+  stone: '#CECCC3', // 기본 석재
+  stoneLight: '#D5D3CA', // 밝은 석재
+  stoneHi: '#DEDCD3', // 석재 윗면 하이라이트 (순백 아님)
+  // 낮은 경계석 (석재 블록이 이어진 낮은 턱) — 보행로 석재보다 살짝 밝고 차가운 회색. 순백·검정·갈색 외곽선 없음
+  curbHi: '#E2E5E2', // 윗면 하이라이트 1도트 (빛 쪽 모서리)
+  curbTop: '#D3D8D7', // 윗면
+  curbTopAlt: '#CFD4D3', // 윗면 (오래된 블록 몇 장)
+  curbBase: '#C7CDCE', // 세로 경계석의 길 쪽 모서리
+  curbSide: '#B5BFC3', // 측면 (화면 아래를 향한 면)
+  curbShadow: '#A9B6BF', // 측면 줄눈
+  curbJoint: '#B8C1C3', // 윗면 블록 사이 줄눈
+  // 쌓인 눈 (경계석·길 가장자리·길 끝) — 기본색은 눈밭과 같은 색이라 설원에서 그대로 이어짐
+  snowHi: '#F9FBFD', // 길 위로 나온 눈의 위·왼쪽 가장자리
+  snowSide: '#DCE5ED', // 눈 덩어리 아래·오른쪽 면
+  snowContact: '#CBD8E2', // 눈·경계석이 길이나 눈밭에 드리운 1도트 접촉 그림자
   ice: '#D3E2EA', iceHi: '#EAF2F6', iceRim: '#B4C7D6',
   // 눈 위 흔적 (NPC 동선 발자국 · 놀이터의 밟혀 녹은 눈) — 차가운 눈보다 살짝 회색으로 젖은 느낌
   track: '#C9D5E4', // 발자국 (맑은 눈밭 위)

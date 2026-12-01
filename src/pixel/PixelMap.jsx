@@ -13,6 +13,7 @@ import { buildWorld, T, GW, GH, X, Y, POSTCARD_AT, CONTENT } from './world.js'
 import { loadShopIcons } from './shopIcons.js'
 import { SNOW, VIEW, WALK } from './design.js'
 import { AVATAR_LOOK } from './sprites.js'
+import { makeDoorDebug } from './debugDoors.js'
 
 // 내 아바타 발밑 고리 (타원 테두리 도트만, 발치 기준 상대 좌표 — 아바타와 같은 도트 크기 AV_K)
 const AV_K = AVATAR_LOOK.scale
@@ -64,7 +65,7 @@ export default function PixelMap({ onReady }) {
   useEffect(() => {
     const cv = ref.current
     const ctx = cv.getContext('2d')
-    let alive = true, raf = 0, world = null
+    let alive = true, raf = 0, world = null, doorDebug = null
     let dpr = 1, base = 3, zoom = 0
     // 최대 축소 = '한눈에 보기': 길·가게 전체(CONTENT)가 머리말·안내 쪽지를 빼고 화면에 다 들어오는 배율
     //  정수로 맞출 수 있으면 정수(도트 그대로), 1배로도 넘치면(작은 화면) 그 단계만 소수 배율
@@ -448,6 +449,9 @@ export default function PixelMap({ onReady }) {
         } else if (!bel.hidden) { bel.hidden = true; bel.dataset.id = '' }
       }
 
+      // 개발용 진입로 검증 표시 (?debug=doors)
+      if (doorDebug) doorDebug(ctx, ox, oy, s, av.walk)
+
       // 내리는 눈 (화면 기준, 한 도트 크기)
       ctx.fillStyle = C.snowHi
       for (const f of flakes) {
@@ -467,6 +471,7 @@ export default function PixelMap({ onReady }) {
       await loadShopIcons() // 가게 아이콘 그림을 먼저 불러옴
       if (!alive) return
       world = buildWorld()
+      if (import.meta.env.DEV && location.search.includes('debug=doors')) doorDebug = makeDoorDebug(world)
       // 첫 화면: 출발점 + 가까운 가게 몇 곳(VIEW.firstShops)이 함께 보이도록 배율·위치를 맞춤 (안 되면 개수를 줄임)
       if (useApp.getState().avatarNode === START_NODE) {
         const S0 = NODES[START_NODE]

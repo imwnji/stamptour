@@ -5,7 +5,7 @@
 //        나무는 경계·뒤편에 작은 군집으로, 소품은 목적 있는 몇 자리에만.
 import { MAP_W, MAP_H, STREETS, PLAZAS, distToStreets, rectDist } from '../data/map.js'
 import { STORES } from '../data/stores.js'
-import { TREES, PROPS, NPCS, HOUSES, LIGHTS } from '../data/villageLayout.js'
+import { TREES, PROPS, NPCS, HOUSES, LIGHTS, TRAILS } from '../data/villageLayout.js'
 import { C } from './colors.js'
 import { rng, mirror } from './draw.js'
 import { MAP_SEED, PIXEL_UNIT, SHOP, TREE, VIEW, HOUSE } from './design.js'
@@ -60,7 +60,7 @@ function placeObjects() {
   }))
   shopRects.forEach((r) => { if (distToStreets((r.x0 + r.x1) / 2, r.z0 + 1) < 0 || distToStreets(r.x0 + 0.3, r.z1 - 0.6) < 0 || distToStreets(r.x1 - 0.3, r.z1 - 0.6) < 0) warn('가게가 길을 덮음:', r.o.store.id) })
   const shopDist = (x, z) => Math.min(...shopRects.map((r) => rectDist(x, z, r.x0, r.z0, r.x1, r.z1)))
-  const lanes = STORES.filter((s) => s.lane).map((s) => [s.door[0], s.lane[0], s.lane[1]])
+  const lanes = STORES.filter((s) => s.lane).map((s) => [s.entrance[0], s.lane[0], s.lane[1]]) // 진입로는 실제 출입문 기준
   const onLane = (x, z, pad) => lanes.some(([lx, z0, z1]) => Math.abs(x - lx) < SHOP.apron / 2 + pad && z > z0 - pad && z < z1 + pad)
 
   // 2) 가게 발치 눈더미: 문 반대쪽 모서리에 하나 (가게마다 크기만 다르게)
@@ -190,6 +190,8 @@ function placeObjects() {
     tracks.push({ pts, foot, lanes })
   }
   const trodden = (x, z, rx, ry) => slush.push([X(x), Y(z), rx * T, ry * T])
+  // 포장 없이 발자국으로만 잇는 길 (villageLayout TRAILS)
+  TRAILS.forEach(([foot, pts]) => tracks.push({ pts: pts.map(([x, z]) => [X(x), Y(z)]), foot, lanes: [-2, 2] }))
   // 0..1 왕복 위치 (끝에서 pause 초 쉼) → { u, dir, moving }
   const pingpong = (t, dur, pause) => {
     const P = 2 * (dur + pause)
@@ -433,6 +435,21 @@ function placeObjects() {
   })
 
   objs.sort((a, b) => a.y - b.y)
+  // 놀이터 (STEP 06): 놀이기구마다 따로 있던 다져진 눈 얼룩을 아이들이 오가며 밟은 띠로 이어 하나의 놀이 공간으로
+  //  이음 띠는 바깥색(다져진 눈)만 — 녹아 젖은 안쪽색은 놀이기구 바로 밑에만 남김(얼음판·고무 바닥처럼 보이지 않게)
+  //  진입: 큰길 서쪽 전구 줄 사이로 눈사람 쪽에서 짧게 이어 들어옴. 석재 포장은 하지 않음
+  const PLAY = ['swing', 'slide', 'seesaw', 'snowman']
+  const at = Object.fromEntries(NPCS.filter((g) => PLAY.includes(g.kind)).map((g) => [g.kind, g.at]))
+  const bridge = ([ax, az], [bx, bz], w) => {
+    const L = Math.hypot(bx - ax, bz - az), n = Math.max(2, Math.ceil(L / 0.9))
+    for (let k = 1; k < n; k++) slush.push([X(ax + ((bx - ax) * k) / n), Y(az + ((bz - az) * k) / n + 0.15), w * T * (0.85 + 0.3 * ((k * 7) % 3) / 2), w * 0.7 * T, 0.28])
+  }
+  if (at.swing && at.slide) bridge(at.swing, at.slide, 1.1)
+  if (at.slide && at.seesaw) bridge(at.slide, at.seesaw, 1.0)
+  if (at.swing && at.seesaw) bridge([at.swing[0] - 0.4, at.swing[1] + 0.4], [at.seesaw[0], at.seesaw[1] - 0.4], 0.9)
+  if (at.slide && at.snowman) bridge([at.slide[0] + 1.6, at.slide[1]], at.snowman, 1.0)
+  if (at.snowman) bridge(at.snowman, [-1.4, at.snowman[1] - 0.6], 0.8) // 큰길 쪽 진입
+
   return { objs, buildings, lamps, shopRects, tracks, slush }
 }
 

@@ -1,12 +1,12 @@
 // ─────────────────────────────────────────────────────────────
 // 가상 마을 레이아웃(villageLayout.js) → 게임에서 쓰는 형태로 정리
 //  · 길: 가로·세로 선분 → 교차로·가게 진입점·출발점에서 나눠 길 그래프(nodes/edges) — map.js findPath
-//  · 가게: 문(door)에서 바로 아래 골목까지 짧은 디딤판, 아바타는 문 앞(front)에 도착
+//  · 가게: 실제 출입문(entrance = door + entry.dx)에서 바로 아래 골목까지 진입로, 아바타는 문 바로 앞(front)에 도착
 //  실제 위경도(stores.js lat/lng)는 여기서 쓰지 않음 — 게임 좌표와 실제 위치는 완전히 분리
 // ─────────────────────────────────────────────────────────────
 import { WORLD, ROADS, PLAZAS, START, SHOPS } from './villageLayout.js'
 
-export const FRONT_DZ = 0.6 // 문 → 아바타가 서는 자리 (칸, 남쪽으로)
+export const FRONT_DZ = 0.375 // 문 하단 → 아바타 발이 서는 자리 (칸, 남쪽으로 6도트 — 진입로 위 문 바로 앞)
 const key = ([x, z]) => `${Math.round(x * 100) / 100},${Math.round(z * 100) / 100}`
 
 // 선분 목록 (모두 가로 또는 세로)
@@ -49,7 +49,8 @@ export function buildVillage(stores) {
   stores.forEach((st) => {
     const L = SHOPS[st.id]
     if (!L) { console.warn('[village] 레이아웃에 없는 가게:', st.id); return }
-    const [dx, dz] = L.door
+    const [px, dz] = L.door
+    const dx = px + (L.entry?.dx || 0) / 16 // 실제 출입문 가운데 (그림 기준점과 다를 수 있음)
     let best = null
     for (const s of segs) {
       if (!s.h) continue
@@ -58,13 +59,15 @@ export function buildVillage(stores) {
       if (!best || z < best.z) best = { s, z }
     }
     if (!best) { console.warn('[village] 문 아래에 골목이 없음:', st.id); return }
-    const attach = [dx, best.z]
+    const attach = [dx, best.z] // Road Connection Point: 진입로가 골목과 만나는 곳
     best.s.pts.push(attach)
-    st.door = [dx, dz]
-    st.front = [dx, dz + FRONT_DZ]
+    st.door = [px, dz] // 그림 기준점
+    st.entrance = [dx, dz] // Entrance Anchor: 실제 출입문 하단
+    st.entry = L.entry || { style: 'direct' }
+    st.front = [dx, dz + FRONT_DZ] // Arrival Point
     st.attach = attach
     st.lane = [dz, best.z - best.s.road.half] // 디딤판: 문 바닥선 → 골목 윗가장자리 (z 범위)
-    st.building = [dx, dz - 2.2] // 그림 대략 가운데 (종이 지도 핀 등)
+    st.building = [px, dz - 2.2] // 그림 대략 가운데 (종이 지도 핀 등)
     st.zone = L.zone
   })
 

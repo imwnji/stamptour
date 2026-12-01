@@ -7,7 +7,7 @@ UI 문구·주석은 한국어. 세로 모바일(390×844) 우선.
 - `npm run dev` — 개발 서버 (`--host`, 같은 와이파이 폰에서 접속)
 - `npm run build` — 배포용 `dist/` (Vercel / GitHub Pages, `base: './'`)
 - `npm run build:artifact` — 폰트까지 CSS에 인라인한 `dist-artifact/` (claude.ai 미리보기용, 평소엔 불필요)
-- 테스트 URL: `?demo=7` (7칸 미리 채움), `?demo=17`, `?debug` (`window.__pixel` = cam/av/world/useApp/setZoom)
+- 테스트 URL: `?demo=7` (7칸 미리 채움), `?demo=17`, `?debug` (`window.__pixel` = cam/av/world/useApp/setZoom), `?debug=doors` (진입로·도착점 표시, 개발 서버만)
 
 ## 스택
 React 18 + Vite 5, Canvas2D(도트 렌더), zustand, IndexedDB.
@@ -15,20 +15,21 @@ React 18 + Vite 5, Canvas2D(도트 렌더), zustand, IndexedDB.
 
 ## 디자인 컨셉: "도트로 그린 겨울 서촌 일기장"
 - 색: 한지(종이) `#F7F2E8` · 먹 `#272A40` · 인주 주홍 `#D14B35` · 등불 `#F4B860` · 솔 `#3B6655` · 겨울하늘 `#AFC3DA` · 남색 표지 `#43507A`. 지도는 `src/pixel/palette.js`, UI 는 `styles.css` 의 `:root` 변수.
-- 지도 바닥 = 차분한 블루 눈밭(`#E8EFF6`, 명암은 길가 눈둑·눈더미·물체 밑에만 덩어리로) + 웜 뉴트럴 돌바닥 길(`#DED3C4`, 줄눈 군데군데·여백). 색은 `palette.js` `GROUND_PAL`. UI 종이(`.page-paper`)는 일기장 도트 그리드.
+- 지도 바닥 = 차분한 블루 눈밭(`#E8EFF6`, 명암은 길가 눈둑·눈더미·물체 밑에만 덩어리로) + 뉴트럴 회베이지 석재 길(`#CECCC3`, 8×4 도트 running bond, 1도트 하이라이트·그림자, 색 변주·마모는 고정 해시, 설정은 design.js `ROAD`). 색은 `palette.js` `GROUND_PAL`. UI 종이(`.page-paper`)는 일기장 도트 그리드.
 - UI 부품 = 문구류: 마스킹테이프(`.tape .tape-red/blue/amber/pine`, `--tape`로 색), 메모 쪽지(안내), 인덱스 카드(매장), 여권식 STAMP HERE 칸, 폴라로이드, 줄 노트, 스프링 저널·남색 천 표지+주홍 고무줄.
 - 도트 테두리 = `src/pixel-frames.css` (자동 생성, `node scripts/build-pixel-frames.mjs`). 회전·확대되는 요소엔 border-image 이음선이 보이므로 box-shadow 외곽선 사용.
 
 ## 구조 (어디를 고치나)
 - `src/data/stores.js` — 매장 17곳 정보(이름·주소·운영시간·네이버지도·인스타·도장 문양) + **실제 위경도**(실제 지도·추후 GPS 인증용). 게임 지도 좌표와는 무관.
-- `src/data/villageLayout.js` — **게임 지도 = 직접 설계한 가상 마을** (서촌 모티프 겨울 RPG 마을, 실제 지리 재현 아님). 지도 크기 `WORLD`, 길 `ROADS`(가로·세로 직선만, 큰길 1개 + 구역별 짧은 골목), 광장 `PLAZAS`, 출발점 `START`, 가게 문 위치 `SHOPS`(구역 4개), 서촌 주택 `HOUSES`(현대 한옥·붉은/갈색 벽돌집, 탭 없는 배경 건물 — 그림 sprites.js `hanokHouseSprite`/`brickHouseSprite`, 옅기 design.js `HOUSE`), 나무 군집 `TREES`, 소품 `PROPS`, 연못 `PONDS`, 마을 사람들 `NPCS`(눈싸움·눈사람 만드는 아이들, 산책 커플, 강아지 산책, 트리 앞 커플, 마사마드레 옆 고양이, 풍류 옆 야외 탁자 위 까치 — 단순 반복 애니메이션, 상호작용 없음). 배치를 바꾸려면 이 파일만 고침.
-- `src/data/layout.js` — villageLayout → 길 그래프(교차로·가게 진입점·출발점 자동 분할), 가게마다 `door`/`front`/`attach`/`lane`/`building`. 위경도 변환 없음.
+- `src/data/villageLayout.js` — **게임 지도 = 직접 설계한 가상 마을** (서촌 모티프 겨울 RPG 마을, 실제 지리 재현 아님). 지도 크기 `WORLD`, 길 `ROADS`(가로·세로 직선만, 큰길 1개 + 구역별 짧은 골목), 광장 `PLAZAS`(크리스마스 광장 `pave`: 정방형 석재·입구 전환 줄·트리 둘레 팔각 띠), 작은 테라스 `TERRACES`(풍류 ㄱ자 테라스·라프레 원탁 자리, 소형 정방형), 발자국 길 `TRAILS`(사직단·연못 벤치, 포장 없이), 출발점 `START`(STEP 06: 입구 광장 없이 일정한 폭의 큰길 위, 큰길에서 경복궁역 계단까지 `station` 골목), 가게 문 위치 `SHOPS`(구역 4개), 서촌 주택 `HOUSES`(현대 한옥·붉은/갈색 벽돌집, 탭 없는 배경 건물 — 그림 sprites.js `hanokHouseSprite`/`brickHouseSprite`, 옅기 design.js `HOUSE`), 나무 군집 `TREES`, 소품 `PROPS`, 연못 `PONDS`, 길 끝 마감 `ROAD_ENDS`(끝마다 shelter 쉼터 / snow 눈 덮임 / entrance 가게 문 앞마당 / gate 마을 입구 — 주변 맥락 보고 고름), 마을 사람들 `NPCS`(눈싸움·눈사람 만드는 아이들, 산책 커플, 강아지 산책, 트리 앞 커플, 마사마드레 옆 고양이, 풍류 옆 야외 탁자 위 까치 — 단순 반복 애니메이션, 상호작용 없음). 배치를 바꾸려면 이 파일만 고침.
+- `src/data/layout.js` — villageLayout → 길 그래프(교차로·가게 진입점·출발점 자동 분할), 가게마다 `door`(그림 기준점)/`entrance`(실제 출입문 = door + `SHOPS[id].entry.dx` 도트)/`front`(도착점 = 출입문 6도트 아래)/`attach`(골목 진입점)/`lane`/`building`. 위경도 변환 없음.
+- 가게 진입로(STEP 05): `villageLayout.js` `SHOPS[id].entry` — `style` direct·court·stones·end, `w`·`court`·`sill`·`guess`. 그림은 ground.js `paveShopEntrances`(진입로 가장자리는 경계석 없음)·`paintEntrances`·`entranceSnow`. 검증 화면: 개발 서버 `?debug=doors`(이동 영역·그림 영역·출입문/진입점/도착점·걷는 경로, `src/pixel/debugDoors.js`).
 - `src/data/map.js` — NODES/EDGES/STREETS/PLAZAS + 다익스트라 `findPath`, `distToStreets`. 출발 노드 `S`.
 - `src/data/streets.js` — (예전) OpenStreetMap 실제 도로, `scripts/build-streets.mjs` 자동 생성. 지금 게임 지도에선 안 씀 — 실제 지도 기능용으로 보존, 직접 수정 금지.
 - `src/pixel/` — 도트 마을 (Canvas2D, 정수 배율, 1칸=16px, 나무·아바타는 지도 1px = 도트 하나).
   - `design.js` — 크기·폭·간격·진하기 등 "얼마나" 설정 한곳 (판석 크기, 나무 크기·여백, 걷기 속도 `WALK`(먼 가게도 3.2초 안), 카메라 `VIEW`). "어디에"는 villageLayout.js.
-  - `palette.js`(물체용 `PAL` + 지면용 `GROUND_PAL`: 눈 #E8EFF6·돌 #DED3C4·그림자 청회색) · `colors.js` · `draw.js`
-  - `ground.js` — 바닥 한 장 (고정 씨앗): 2도트 덩어리로 불규칙한 길 실루엣(눈이 파고듦·막다른 끝은 눈밭으로 스며듦·가게마다 다른 진입로), 줄 3가지×돌 3가지 돌바닥, 구간별 눈둑, 큰 눈더미(캐릭터 활동 구역 피함), 그림 밑면 실루엣 따라 오른쪽 아래 계단형 접지 그림자. NPC 동선 발자국·놀이터 녹은 눈 웅덩이(두 색)(world.js 가 `tracks`·`slush` 를 모아 넘김, 색은 `GROUND_PAL` track/slush*). 얼마나는 design.js `GROUND`
+  - `palette.js`(물체용 `PAL` + 지면용 `GROUND_PAL`: 눈 #F0F5FA·석재 stone* #CECCC3·그림자 청회색) · `colors.js` · `draw.js`
+  - `ground.js` — 바닥 한 장 (고정 씨앗). 길은 `buildRoadGeometry`(큰길∪골목∪광장∪길 끝 마감 `ROAD_ENDS` + 교차로 안쪽 모서리 계단 `CORNER`(물체 발치 피해 단 수 줄임) + 가게 연결로, 반올림 틈 메우기 `ROAD.seamGap`, 눈 덮임 끝은 별도 마스크 `END_SNOW`) → 레이어 01 설원 · 02 포장 바탕 · 03 석재 패턴(월드 좌표) (구역별 무늬는 `paveStyles`·`squareStone` — 포장 마스크는 하나) · 04~06 경계석(`curbFrame` 방향별 단면: 접촉 그림자·측면·윗면·블록 줄눈, 설정 `CURB`) · 07~08 쌓인 눈(`edgeSnow` 경계석 주변 A 얇은 적설·B 넘어온 눈·C 모서리 눈더미 + 길 끝 눈 덮임, 구역별 비율 `EDGE_SNOW.cover`, 개발 콘솔 `[ground] 경계석 눈 덮임`) · 09 환경 디테일 순. `?debug` 에서 `__pixel.world.ground.geo`(corners·snow). 걷는 경로가 포장 밖이면 개발 콘솔 `[ground]` 경고. 2도트 덩어리로 불규칙한 길 실루엣(눈이 파고듦·막다른 끝은 눈밭으로 스며듦·가게마다 다른 진입로), 줄 3가지×돌 3가지 돌바닥, 구간별 눈둑, 큰 눈더미(캐릭터 활동 구역 피함), 그림 밑면 실루엣 따라 오른쪽 아래 계단형 접지 그림자. NPC 동선 발자국·놀이터 녹은 눈 웅덩이(두 색)(world.js 가 `tracks`·`slush` 를 모아 넘김, 색은 `GROUND_PAL` track/slush*). 얼마나는 design.js `GROUND`
   - `shopIcons.js` — (그림별 실제 출입문 위치 `DOOR_X`) 가게 아이콘 = "파는 물건 모양의 집". 그림 파일 `src/assets/shops/<이름>.png|webp` 는 **손대지 않고 그대로** 씀: 큰 원본은 투명 테두리만 잘라 원본 11.25px = 지도 1px 로 부드럽게 축소(미리 줄인 단계 mips). 가게에 붙이려면 stores.js 에 `icon: '<이름>'`.
   - `sprites.js` — 나무·소품·아바타 코드 그림. 대충유원지는 아이콘이 없어 예비 그림(`model: 'glass'`, `SHOP_K`=1.5).
   - `world.js` — 물체 배치(바닥은 ground.js)(가게는 그림 속 문이 `door` 에 오게, 나무·소품은 villageLayout 좌표 그대로). 길·디딤판·가게 앞을 가리는 나무는 자동 제외, 겹침은 개발 콘솔 `[world]` 경고. `CONTENT` = 카메라 이동 범위

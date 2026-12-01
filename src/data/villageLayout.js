@@ -31,45 +31,90 @@ export const ROADS = [
   { id: 'h5', half: 0.8, pts: [[-14.5, -20], [17.5, -20]] }, // 3 겨울 카페 골목
   { id: 'h6', half: 0.8, pts: [[-6, -33], [19.5, -33]] }, // 4 마을 안쪽 거리
   { id: 'h7', half: 0.8, pts: [[1.5, -44], [8.5, -44]] }, // 북쪽 끝 쉼터 앞
+  // 마을 입구 (STEP 06): 큰길에서 동쪽 경복궁역 출입구(계단, 그림 왼쪽 3/4)까지 짧은 연결 골목 — 골목 윗변이 역 계단 하단에 닿음
+  { id: 'station', half: 0.75, pts: [[0, 51], [13.4, 51]] },
 ]
 
 // 광장 (돌바닥 사각형, 걷는 길에 붙어 있음) — 칸 [x0, z0, x1, z1]
+//  (STEP 06: 출발점의 십자형 입구 광장은 없앰 — 출발점은 일정한 폭의 큰길 위)
 export const PLAZAS = [
-  { id: 'gate', rect: [-3, 40.5, 3, 44] }, // 마을 입구 (출발점)
-  { id: 'christmas', rect: [1.1, 2.5, 10, 10] }, // 크리스마스 트리 광장 (큰길 동쪽)
+  // 크리스마스 트리 광장 (큰길 동쪽) — 광장 전용 바닥(STEP 06): stone 정방형 석재 한 변(도트, 길 석재 긴 변 8 의 1.25배)
+  //  edge 큰길과 맞닿는 쪽 전환 석재 줄 폭 · ring 트리 발치를 두른 납작한 팔각 석재 띠 [x, z] 가운데, [가로, 세로] 반지름(도트)
+  { id: 'christmas', rect: [1.1, 2.5, 10, 10], pave: { stone: 10, edge: 4, ring: { at: [5.62, 7.0], r: [34, 20] } } },
   { id: 'north', rect: [0.5, -45, 9.5, -42.6] }, // 북쪽 끝 쉼터
 ]
 
-// 출발 위치 (큰길 위, 입구 광장 가운데)
+// 길 끝 마감 — 끝마다 주변(가게 문·주택·나무·놀이터·눈밭)을 보고 고른 형태 (무작위 아님, 그림은 ground.js)
+//  road: ROADS id · at: 그 길의 어느 끝 ('w' 서 · 'e' 동 · 'n' 북 · 's' 남). 거리·폭은 지도 도트(1칸 = 16)
+//  shelter  쉼터형 — 끝에서 포장을 계단식으로 넓힌 작은 쉼터. out: 끝 너머로 늘림 · len: 안쪽 길이 · grow: [북, 남] 넓힘 · cut: 바깥 모서리 계단 수
+//  snow     눈 덮임형 — 마지막 len 도트에 눈이 양옆에서 계단식으로 덮고, 끝은 석재 몇 장만 드러남. heavy: 눈이 더 많이 쌓이는 쪽 ('n' | 's')
+//  entrance 건물 진입형 — 길이 가게 실제 문 앞에서 끝나고 문 쪽으로 작은 앞마당. porch: 문 디딤판 양옆 넓힘 [서, 동] · depth: (큰길 끝) 앞마당 깊이 · cut: 모서리 계단 수
+//           heap: 막다른 바깥 모서리('bl'|'br')에 눈더미 하나
+//  gate     마을 입구형 — 큰길 시작이 울타리 문 아래에서 계단식으로 조금 넓어지며 지도 밖(경복궁역·사직단 쪽)으로 이어짐. flare: 한쪽 넓힘 · from: 넓어지기 시작하는 z
+//           edge: 지도 아래 끝에서 남길 여백 · snow/heavy: 그 끝을 덮는 눈 (snow 형과 같은 방식)
+//  landmark 랜드마크(역) 앞에서 끝남 — 끝은 계단식, 둘레 눈은 문 앞처럼 최소
+export const ROAD_ENDS = [
+  { road: 'main', at: 's', type: 'gate', from: 52.5, flare: 0, edge: 14, snow: 44, heavy: 'e' }, // 마을 입구: 같은 폭 그대로 지도 아래 끝(마을 밖)까지 곧게 — 넓어지는 구간 없음, 지도 끝에선 눈에 묻힘
+  { road: 'station', at: 'e', type: 'landmark' }, // 경복궁역 계단 앞에서 끝남 (역 앞은 눈을 거의 치움)
+  { road: 'main', at: 'n', type: 'entrance', shop: 'felt', porch: [11, 17], depth: 20, cut: 1 }, // 펠트커피가 큰길 끝을 막아 섬
+  { road: 'h1', at: 'w', type: 'snow', len: 36, heavy: 's' }, // 원모어백 너머는 산책하는 사람만 있는 넓은 눈밭
+  { road: 'h1', at: 'e', type: 'shelter', out: 34, len: 24, grow: [0, 26], cut: 2 }, // 빈티지 너머 주택(다세대) 앞 동네 쉼터 — 벤치가 포장 한가운데 (둘레 6도트 이상 여유)
+  { road: 'h2', at: 'e', type: 'entrance', shop: 'favor', porch: [6, 12], cut: 2 }, // 파보르 문 앞에서 끝남 (동쪽은 숲 가장자리)
+  { road: 'h3', at: 'w', type: 'snow', len: 44, heavy: 'n' }, // 놀이터 그네가 바로 아래 — 쉼터 자리가 없어 아이들 눈밭으로 묻힘
+  { road: 'h4', at: 'w', type: 'snow', len: 32, heavy: 's' }, // 고양이가 어슬렁대는 마사마드레 서쪽 눈밭
+  { road: 'h4', at: 'e', type: 'snow', len: 38, heavy: 'n' }, // 강아지가 뛰노는 카키문 동쪽 눈밭
+  { road: 'h5', at: 'w', type: 'entrance', shop: 'scope', porch: [8, 4], cut: 2, heap: 'bl' }, // 스코프 문 바로 앞에서 끝남 (뒤는 한옥) — 막다른 바깥 모서리에 쌓인 눈더미
+  { road: 'h5', at: 'e', type: 'entrance', shop: 'lapre', porch: [4, 54], cut: 2 }, // 라프레플루트 앞 원탁까지 이어진 작은 테라스
+  { road: 'h6', at: 'w', type: 'shelter', out: 14, len: 28, grow: [0, 22], cut: 2 }, // 다세대 주택 앞, 남쪽 나무 군집을 바라보는 쉼터 — 벤치 아래로도 포장 (나무와는 떨어지게)
+  { road: 'h6', at: 'e', type: 'entrance', shop: 'andeok', porch: [2, 8], cut: 1 }, // 안덕 문 앞에서 끝남 (지도 동쪽 끝)
+]
+
+// 작은 테라스 (STEP 06): 가게 옆 야외 자리를 하나의 공용 석재 바닥으로 — 소형 정방형 석재(stone 도트)
+//  rect 칸 [x0, z0, x1, z1] · cut 바깥 모서리 계단 수 · paveOnly: 새로 포장하지 않고 이미 있는 포장의 무늬만 바꿈
+export const TERRACES = [
+  // 풍류 오른편 야외 테이블 셋: 큰길(서쪽 가장자리)·겨울 카페 골목(윗가장자리)에 붙은 ㄱ자 모퉁이 테라스
+  { id: 'pungryu', rect: [-0.9, -27.4, 3.9375, -20.75], stone: 6, cut: 2 },
+  // 라프레플루트 문 오른쪽 원탁 자리만 (문으로 가는 길은 그대로 길 석재)
+  { id: 'lapre', rect: [17.75, -22.2, 20, -20.75], stone: 6, paveOnly: true },
+]
+
+// 출발 위치 (큰길 위)
 export const START = [0, 42]
 
-// 가게 — door: 실제 출입문 가운데 [x, 바닥선 z]. 그림은 이 점에 그림 속 문(shopIcons.js DOOR_X)이 오도록 놓임
+// 가게 — door: 그림을 놓는 기준점 [x, 바닥선 z]. 그림은 이 점에 shopIcons.js DOOR_X 자리가 오도록 놓임 (가게 위치는 그대로 둠)
+//  entry: 진입로 (STEP 05, 그림을 4도트 눈금으로 직접 재서 정함)
+//   dx    실제 출입문 가운데 − 기준점 (지도 도트). 출입문 하단 = Entrance Anchor, 아바타 도착점·골목 진입점도 이 x 로
+//   style direct 직선 연결형 (w 폭) · court 현관 앞 확장형 (w 폭, court [폭, 깊이] 문 바로 앞 앞마당)
+//         stones 디딤돌 연결형 (작은 가게, 돌 두 장 + 골목에 닿는 짧은 포장) · end 골목·큰길 끝 앞마당(ROAD_ENDS entrance)이 곧 진입로
+//         (방향 전환형은 쓰지 않음 — 17곳 모두 문이 바로 아래 골목을 향하고 있어 꺾을 이유가 없음)
+//   sill  그림에 발판이 없고 둥근 바닥과 문이 어색하게 닿는 가게만 문 앞 석재 디딤판 (폭, 도트)
+//   guess 출입문이 그림에 뚜렷하지 않아 추정한 기준점
 //  바닥선 = 골목 z - 1.5 (골목 윗가장자리에서 0.7칸 위 → 문 앞 짧은 돌 디딤판)
 //  zone: 구역 번호 (위 구조 주석). 대략적인 실제 남북·이웃 관계는 참고만 함
 //  그림 폭(칸, 참고): 원모어 5.1 · 도틀 5.8 · 빈티지 6.7 · 올라이트 6.4 · 파보르 5.3 · 대충 5.8 · 파피어 6.9 · 마사마드레 6.5
 //                   카키문 3.9 · 풍류 6.9 · 스코프 5.1 · 에코레 6.3 · 라프레 6.6 · 영광 5.3 · 안덕 5.4 · 스물트론 6.2 · 펠트 4.8
 export const SHOPS = {
   // 1 마을 입구 · 소품 거리
-  onemore: { zone: 1, door: [-12, 31.5] },
-  dotle: { zone: 1, door: [-5.1, 31.5] },
-  vintage: { zone: 1, door: [6.3, 31.5] },
-  allight: { zone: 1, door: [5.7, 18.5] },
-  favor: { zone: 1, door: [13.6, 18.5] },
+  onemore: { zone: 1, door: [-12, 31.5], entry: { dx: 2, style: 'stones' } },
+  dotle: { zone: 1, door: [-5.1, 31.5], entry: { dx: 4, style: 'direct', w: 16 } },
+  vintage: { zone: 1, door: [6.3, 31.5], entry: { dx: 3, style: 'direct', w: 16 } },
+  allight: { zone: 1, door: [5.7, 18.5], entry: { dx: -3, style: 'direct', w: 20 } },
+  favor: { zone: 1, door: [13.6, 18.5], entry: { dx: 2, style: 'end' } },
   // 2 카페 광장
-  papier: { zone: 2, door: [-11.6, 4.5] },
-  daechung: { zone: 2, door: [-5.6, 4.5] },
-  masamadre: { zone: 2, door: [-5.9, -9.5] },
-  khakimoon: { zone: 2, door: [9.5, -9.5] },
+  papier: { zone: 2, door: [-11.6, 4.5], entry: { dx: -1, style: 'direct', w: 16 } },
+  daechung: { zone: 2, door: [-5.6, 4.5], entry: { dx: 0, style: 'court', w: 16, court: [26, 5], guess: true } },
+  masamadre: { zone: 2, door: [-5.9, -9.5], entry: { dx: -3, style: 'court', w: 18, court: [28, 6], sill: 20 } },
+  khakimoon: { zone: 2, door: [9.5, -9.5], entry: { dx: -4, style: 'stones' } },
   // 3 겨울 카페 골목
-  scope: { zone: 3, door: [-13.5, -21.5] },
-  pungryu: { zone: 3, door: [-5.5, -21.5] },
-  ecore: { zone: 3, door: [9.4, -21.5] },
-  lapre: { zone: 3, door: [15.8, -21.5] },
+  scope: { zone: 3, door: [-13.5, -21.5], entry: { dx: 9, style: 'end' } },
+  pungryu: { zone: 3, door: [-5.5, -21.5], entry: { dx: -5, style: 'court', w: 20, court: [30, 5] } },
+  ecore: { zone: 3, door: [9.4, -21.5], entry: { dx: 0, style: 'stones' } },
+  lapre: { zone: 3, door: [15.8, -21.5], entry: { dx: 2, style: 'end' } },
   // 4 마을 안쪽 거리 + 북쪽 끝
-  byeoksu: { zone: 4, door: [-3.3, -34.5] },
-  yeonggwang: { zone: 4, door: [9.4, -34.5] },
-  andeok: { zone: 4, door: [17.8, -34.5] },
-  felt: { zone: 4, door: [4.8, -45.5] },
+  byeoksu: { zone: 4, door: [-3.3, -34.5], entry: { dx: 3, style: 'direct', w: 14 } },
+  yeonggwang: { zone: 4, door: [9.4, -34.5], entry: { dx: 2, style: 'direct', w: 18, sill: 20 } },
+  andeok: { zone: 4, door: [17.8, -34.5], entry: { dx: -12, style: 'end', sill: 18 } },
+  felt: { zone: 4, door: [4.8, -45.5], entry: { dx: -3, style: 'end' } },
 }
 
 export const ZONES = [
@@ -130,16 +175,21 @@ export const HOUSES = [
 //  bistro(작은 원탁+의자 하나, 가게 바로 앞) · lamp · lampBanner(가랜드 단 가로등) · bench · snowman · sign · fence · xmas(크리스마스 트리) · gift · gift2 · rock · table(야외 탁자+의자) · table2(의자 빼둠) · table3(의자 하나, 뒤집힘)
 export const PROPS = [
   // 랜드마크 1 · 마을 입구: 울타리 문 + 가랜드 가로등 한 쌍 + 이정표
-  ['fence', -3.4, 47.6], ['fence', 3.4, 47.6],
-  ['lampBanner', -3.7, 44.3], ['lampBanner', 3.7, 44.3],
-  ['sign', -4.7, 41.4],
+  //  (STEP 06) 출발점 바로 아래 큰길 양옆에 붙여 세움 — 경계석 바깥 눈밭, 보행 공간은 침범하지 않음
+  ['fence', -2.4, 47.6], ['fence', 2.4, 47.6],
+  ['lampBanner', -1.95, 44.3], ['lampBanner', 1.95, 44.3],
+  ['sign', -2.2, 41.4],
   // 랜드마크 2 · 크리스마스 트리 광장: 트리 + 선물 + 벤치 둘 + 가로등
+  //  (STEP 06) 벤치 둘은 광장 윗쪽 가장자리로 — 트리를 바라보고 앉고, 트리 아래쪽은 걸어 다닐 빈 바닥. 가로등은 벤치와 겹치지 않게 모서리로
   ['xmas', 5.6, 7.2], ['gift', 4.1, 7.5], ['gift2', 7.1, 7.7],
-  ['bench', 3.2, 9.8], ['bench', 8.2, 9.8], ['lamp', 9.5, 3.3],
+  ['bench', 2.8, 4.0], ['bench', 8.2, 4.2], ['lamp', 9.8, 3.3],
   // 랜드마크 3 · 북쪽 끝 연못 쉼터: 얼음 연못 + 벤치 + 가로등 + 바위
-  ['bench', 11.6, -42.6], ['lamp', 9.9, -45.4], ['rock', 16.6, -45.4],
+  //  (STEP 06) 벤치는 연못 북쪽 가 — 앉으면 연못을 바라봄 (뒤로는 소나무 군집), 펠트커피 앞마당에서 발자국으로 이어짐(TRAILS)
+  ['bench', 13.0, -47.3], ['lamp', 9.9, -45.4], ['rock', 16.6, -45.4],
   // 길가: 큰 갈림길 모서리 가로등 몇 개
   ['lamp', 1.9, 21.9], ['lamp', -1.9, -6.3], ['lamp', 2.6, -18.2],
+  // 골목 끝 쉼터 (ROAD_ENDS shelter) 마다 벤치 하나 — 쉼터가 비어 보이지 않게, 그 이상은 두지 않음
+  ['bench', 10.75, 34.5], ['bench', -6.125, -31.5],
   // 풍류 오른편 야외 테이블 (앞 탁자 위에 까치 — NPCS). 뒤쪽 둘은 줄 맞추지 않고 엇갈리게, 의자도 흐트러지게
   ['table', 1.3, -22.1], ['table2', 0.3, -24.3], ['table3', 2.3, -25.9],
   // 라프레플루트 케이크 가게의 잘린 틈 앞: 작은 원탁 + 의자 하나 (문 오른쪽이라 입구를 막지 않음)
@@ -159,6 +209,12 @@ export const LIGHTS = [
   // 큰길이 꺾이는 모퉁이 (마사마드레 ~ 카키문 사이): 북쪽 큰길 서쪽 가장자리 + h4 골목 북쪽 가장자리, ㄱ자
   [3.3, -17.4, 3.3, -9.4], // 세로 — 가로등(2.6, -18.2) 바로 아래부터
   [-1.3, -9.4, 3.3, -9.4], // 가로 — 마사마드레 오른쪽 끝 ~ 모퉁이 기둥
+]
+
+// 눈 위 발자국 길 (STEP 06): 포장하지 않고 사람들이 밟고 다닌 자국으로만 잇는 곳 — [발 종류, [[x, z]…]] (칸, 꺾은선)
+export const TRAILS = [
+  ['shoe', [[-1.4, 49.4], [-6.2, 50.1], [-11.6, 51.0]]], // 큰길 → 사직단 홍살문 앞 (역 쪽처럼 포장하지 않아 좌우 대칭이 되지 않게)
+  ['shoe', [[6.6, -44.4], [9.6, -44.0], [11.4, -46.7]]], // 펠트커피 앞마당 → 연못가 벤치
 ]
 
 // 얼음 연못: [x, z, 가로 반지름, 세로 반지름]
