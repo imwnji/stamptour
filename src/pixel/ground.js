@@ -1,19 +1,16 @@
 // 지면 — 바닥 캔버스 한 장(지도 1px = 도트 하나)에 미리 그림. 움직이는 것(아바타·NPC)은 여기에 합치지 않음
-//  1) 길 실루엣: 길·광장·진입로 사각형을 바탕으로, 2도트 덩어리 단위의 불규칙한 굴곡(고정 씨앗 값 노이즈)
-//     — 눈이 길 위로 파고드는 곳, 길이 살짝 넓어지는 곳, 막다른 끝이 눈밭으로 스며드는 곳
-//  2) 돌바닥: 높이 3가지 줄 × 폭 3가지 돌. 줄눈은 군데군데 끊기고, 일부 구역은 줄눈 없이 비워 둠(여백)
-//     일부 돌만 윗면 밝게·아랫줄 어둡게, 가장자리 돌은 눈에 일부 덮임
+//  1) 길·골목·문 앞 발판을 정수 픽셀 면으로 합친 뒤 바깥에만 낮은 경계석
+//  2) 같은 크기의 직사각형 벽돌을 반 장씩 엇갈림 — 지도 전체에서 하나의 패턴
 //  3) 눈밭: 기본 면은 맑게 비우고, 명암은 길가 눈둑·큰 눈더미·물체 밑에만 덩어리로
 //  4) 접지: 건물·나무·소품은 그림의 실제 밑면 실루엣에서 오른쪽 아래로 계단형 그림자 + 벽 밑 1도트 접지선
 //  5) 흔적: NPC 가 왕복하는 동선 따라 발자국, 아이들 놀이터는 밟혀 녹은 두 색 웅덩이 (world.js 가 넘겨주는 tracks·slush)
 //  모든 무작위는 MAP_SEED 고정 — 카메라 이동·확대와 무관하게 늘 같은 모양 (매 프레임 다시 그리지 않음)
 import { MAP_W, MAP_H, STREETS, PLAZAS } from '../data/map.js'
-import { STORES } from '../data/stores.js'
 import { PONDS, NPCS } from '../data/villageLayout.js'
 import { GROUND_PAL as G } from './palette.js'
 import { C } from './colors.js'
 import { canvas, rng, hash } from './draw.js'
-import { MAP_SEED, PIXEL_UNIT as T, SHOP, GROUND, SHADOW } from './design.js'
+import { MAP_SEED, PIXEL_UNIT as T, SHOP, ROAD, GROUND, SHADOW } from './design.js'
 
 const GW = MAP_W * T, GH = MAP_H * T, N = GW * GH
 const X = (x) => Math.round((x + MAP_W / 2) * T)
@@ -31,8 +28,6 @@ function vn(x, y, cell, s) {
   const a = h(x0, y0), b = h(x0 + 1, y0), c = h(x0, y0 + 1), d = h(x0 + 1, y0 + 1)
   return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy
 }
-// 두 크기의 굴곡을 섞어 같은 주기 반복이 안 보이게
-const bend = (x, y, s) => 0.6 * vn(x, y, GROUND.bend[0], s) + 0.4 * vn(x, y, GROUND.bend[1], s + 11)
 
 // 체비쇼프 거리(도트, cap 까지): target 인 칸까지의 거리. 2-pass
 function chebDist(target, cap) {
@@ -67,102 +62,55 @@ function chebDist(target, cap) {
   return d
 }
 
-// ── 1) 길 실루엣 ──
-function roadMask() {
-  const base = new Uint8Array(N), calm = new Uint8Array(N) // calm = 진입로: 굴곡을 약하게 (입구가 좁아지지 않게)
-  const fill = (arr, x0, z0, x1, z1, v = 1) => {
-    const px0 = Math.max(0, X(x0)), px1 = Math.min(GW, X(x1)), py0 = Math.max(0, Y(z0)), py1 = Math.min(GH, Y(z1))
-    for (let y = py0; y < py1; y++) arr.fill(v, y * GW + px0, y * GW + px1)
+// ── 1) 포장 합집합 — 도로·경로 데이터는 그대로 두고 바닥의 폭만 조절 ──
+function roadMask(buildings) {
+  const road = new Uint8Array(N), steps = new Uint8Array(N)
+  const fill = (arr, x0, y0, x1, y1) => {
+    const left = Math.max(0, Math.round(x0)), right = Math.min(GW, Math.round(x1))
+    for (let y = Math.max(0, Math.round(y0)); y < Math.min(GH, Math.round(y1)); y++)
+      arr.fill(1, y * GW + left, y * GW + right)
   }
-  const segs = []
+  const main = STREETS.find((s) => s.main)
+  const tip = main.pts[main.pts.length - 1]
+  const terminalShop = buildings.find((o) => o.store.attach?.[1] === tip[1])
   STREETS.forEach((s) => {
-    for (let i = 0; i < s.pts.length - 1; i++) {
-      const a = s.pts[i], b = s.pts[i + 1]
-      fill(base, Math.min(a[0], b[0]) - s.half, Math.min(a[1], b[1]) - s.half, Math.max(a[0], b[0]) + s.half, Math.max(a[1], b[1]) + s.half)
-      segs.push([a, b, s.half])
-    }
-  })
-  PLAZAS.forEach((p) => fill(base, ...p.rect))
-  // 가게 진입로: 가게마다 폭이 다르고, 일부는 골목과 만나는 곳이 조금 넓어짐 (모두 같은 발판 X)
-  STORES.forEach((s, i) => {
-    if (!s.lane) return
-    const [w0, w1] = GROUND.entryW
-    const hw = (w0 + (w1 - w0) * hash(i + 3, 77)) / 2
-    const dx = s.door[0]
-    fill(base, dx - hw, s.lane[0] - 0.15, dx + hw, s.lane[1] + 0.1)
-    fill(calm, dx - hw - 0.3, s.lane[0] - 0.3, dx + hw + 0.3, s.lane[1] + 0.3)
-    const f = hash(i + 5, 91)
-    if (f > 0.35) { // 골목과 만나는 곳의 작은 턱 (폭·깊이 가게마다)
-      const ext = 0.25 + f * 0.55, dep = 0.25 + hash(i, 13) * 0.3
-      fill(base, dx - hw - ext, s.lane[1] - dep, dx + hw + ext * (0.5 + hash(i, 17)), s.lane[1] + 0.1)
-    }
-  })
-  // 막다른 길 끝: 끝에서 한 칸 너머가 길이 아니면 그 끝은 눈밭으로 스며듦
-  const ends = []
-  const isBase = (x, z) => { const px = X(x), py = Y(z); return px >= 0 && py >= 0 && px < GW && py < GH ? base[py * GW + px] : 2 }
-  STREETS.forEach((s) => {
-    for (const [p, q] of [[s.pts[0], s.pts[1]], [s.pts[s.pts.length - 1], s.pts[s.pts.length - 2]]]) {
-      const ux = Math.sign(p[0] - q[0]), uz = Math.sign(p[1] - q[1])
-      if (isBase(p[0] + ux * (s.half + 0.7), p[1] + uz * (s.half + 0.7)) === 0) ends.push([X(p[0] + ux * s.half), Y(p[1] + uz * s.half)])
-    }
-  })
-
-  const dOut = chebDist(base, 32)
-  const notBase = new Uint8Array(N)
-  for (let i = 0; i < N; i++) notBase[i] = base[i] ? 0 : 1
-  const dIn = chebDist(notBase, 32)
-
-  // 2도트 덩어리 단위로 판정 → 계단형 실루엣
-  const road = new Uint8Array(N)
-  for (let by = 0; by < GH; by += 2)
-    for (let bx = 0; bx < GW; bx += 2) {
-      const i = by * GW + bx
-      let on
-      const b1 = bend(bx, by, 1), b2 = bend(bx, by, 2)
-      if (base[i]) {
-        // 눈이 파고듦: 대부분 0~2, 군데군데 덩어리로 깊게 (톱니 X)
-        let e = b1 > 0.6 ? Math.round((b1 - 0.6) * 2.5 * GROUND.erode) : 0
-        if (calm[i]) e = Math.min(e, 2)
-        for (const [ex, ey] of ends) {
-          const d = Math.max(Math.abs(bx - ex), Math.abs(by - ey))
-          if (d < GROUND.deadEnd) e = Math.max(e, Math.round((1 - d / GROUND.deadEnd) * (8 + 6 * b2)))
-        }
-        on = dIn[i] > e
-      } else {
-        // 길이 살짝 불룩: 일부 구간만
-        const g = b2 > 0.62 ? Math.round((b2 - 0.62) * 2.6 * GROUND.grow) : 0
-        on = dOut[i] <= g
-        if (on) for (const [ex, ey] of ends) if (Math.max(Math.abs(bx - ex), Math.abs(by - ey)) < GROUND.deadEnd + 4) on = false
+    // 단독 매장 끝에서는 사용하지 않는 쉼터 양옆 포장 대신 실제 진입 구간만 남김.
+    // 단독 매장 끝: 큰길이 같은 폭 그대로 가게 문턱까지 곧게 이어지므로 쉼터 골목은 따로 깔지 않음.
+    if (s.id === 'h7' && terminalShop) return
+    const half = s.id === 'h7' ? ROAD.endHalf : s.main ? ROAD.mainHalf : ROAD.alleyHalf
+    for (let i = 1; i < s.pts.length; i++) {
+      const a = s.pts[i - 1], b = s.pts[i]
+      if (s.main && i === s.pts.length - 1 && terminalShop && a[0] === b[0] && b[1] < a[1]) {
+        // 큰길 마지막 구간은 좁아지지 않고 같은 폭의 곧은 직사각형으로 가게 문턱까지.
+        const x = X(b[0]), top = terminalShop.y - ROAD.thresholdOverlap
+        fill(road, x - half, top, x + half, Y(a[1]) + half)
+        continue
       }
-      if (on) {
-        road[i] = 1
-        if (bx + 1 < GW) road[i + 1] = 1
-        if (by + 1 < GH) { road[i + GW] = 1; if (bx + 1 < GW) road[i + GW + 1] = 1 }
-      }
+      fill(road, X(Math.min(a[0], b[0])) - half, Y(Math.min(a[1], b[1])) - half,
+        X(Math.max(a[0], b[0])) + half, Y(Math.max(a[1], b[1])) + half)
     }
-  return road
-}
-
-// ── 2) 돌 배치표: 줄(높이 3가지) × 돌(폭 3가지), 줄마다 시작점 엇갈림 ──
-function stoneLayout() {
-  const r = rng(MAP_SEED ^ 0x51a7e)
-  const rowOf = new Int16Array(GH), rowTop = new Int16Array(GH)
-  const rows = []
-  for (let y = 0, k = 0; y < GH; k++) {
-    const h = GROUND.stoneRow[(r() * GROUND.stoneRow.length) | 0]
-    const idx = new Int16Array(GW), x0s = []
-    let x = -((r() * 12) | 0), si = 0
-    while (x < GW) {
-      const w = GROUND.stoneW[(r() * GROUND.stoneW.length) | 0] + (((r() * 3) | 0) - 1)
-      x0s.push(x)
-      for (let xx = Math.max(0, x); xx < Math.min(GW, x + w); xx++) idx[xx] = si
-      x += w; si++
-    }
-    rows.push({ idx, x0s })
-    for (let yy = y; yy < Math.min(GH, y + h); yy++) { rowOf[yy] = k; rowTop[yy] = y }
-    y += h
-  }
-  return { rowOf, rowTop, rows }
+  })
+  // 북쪽 단독 매장 앞 넓은 쉼터 포장만 생략. 골목 중심선과 소품은 유지.
+  PLAZAS.filter((p) => p.id !== 'north').forEach((p) =>
+    fill(road, X(p.rect[0]), Y(p.rect[1]), X(p.rect[2]), Y(p.rect[3])))
+  buildings.forEach((o) => {
+    const s = o.store
+    if (!s.lane || o === terminalShop) return // 단독 매장은 큰길이 곧장 문턱까지 닿음
+    // world.js 와 같은 계산: 원본 그림의 실제 문 중앙 + 가게 발치.
+    const dx = o.x - o.spr.ax + Math.round((o.spr.doorX ?? 0.5) * o.spr.w)
+    const top = o.y - ROAD.thresholdOverlap
+    const bottom = Y(s.attach[1])
+    let edge = top
+    while (edge < bottom && !road[edge * GW + dx]) edge++
+    const near = edge - top <= ROAD.stepReach
+    const half = Math.round(SHOP.apron * T / 2)
+    // 연결로는 골목 중심까지 합침: 입구의 경계석이 보행 동선을 가로막지 않음.
+    fill(road, dx - half, top, dx + half, bottom + 1)
+    const end = near ? Math.max(edge + 1, Y(s.front[1]) + 2) : top + ROAD.stepDepth
+    fill(road, dx - half - ROAD.stepLip, top, dx + half + ROAD.stepLip, end)
+    fill(steps, dx - half - ROAD.stepLip, top, dx + half + ROAD.stepLip, end)
+  })
+  return { road, steps }
 }
 
 // 넓은 눈밭의 큰 눈더미 (계단형 언덕) — 캐릭터 활동 구역·길·물체 근처는 비움
@@ -280,10 +228,10 @@ function bottomSpans(spr) {
   return { cols, lastRow }
 }
 
-export function drawGround({ objs, lamps, tracks = [], slush = [] }) {
+export function drawGround({ objs, buildings, lamps, tracks = [], slush = [] }) {
   const cv = canvas(GW, GH)
   const g = cv.getContext('2d')
-  const road = roadMask()
+  const { road, steps } = roadMask(buildings)
   // 얼음 연못 (2도트 단위 타원)
   const ice = new Uint8Array(N)
   for (const [x, z, rx, rz] of PONDS) {
@@ -296,31 +244,13 @@ export function drawGround({ objs, lamps, tracks = [], slush = [] }) {
       }
   }
   const dRoad = chebDist(road, 32) // 눈 → 길까지
-  const { rowOf, rowTop, rows } = stoneLayout()
   const R = (x, y) => (x < 0 || y < 0 || x >= GW || y >= GH ? 0 : road[y * GW + x])
-  // 길가 눈둑: 구간마다 있고 없음·두께가 다름 (온 길에 같은 두께 테두리 X). 0 = 이 구간엔 눈둑 없음
-  const bankW = (bx, by) => {
-    const v = bend(bx, by, 7)
-    return v < 0.42 ? 0 : GROUND.bank[0] + Math.round(((v - 0.42) / 0.58) * (GROUND.bank[1] - GROUND.bank[0]) / 2) * 2
-  }
-  // 눈에 덮인 가장자리 돌: 바로 위(1~3도트)가 눈밭이고, 그 돌(줄·돌 번호)이 뽑힌 경우만
-  const cov = (x, y) => {
-    if (!R(x, y)) return false
-    let k = 1
-    while (k <= 3 && R(x, y - k)) k++
-    if (k > 3) return false
-    const rw = rows[rowOf[y]]
-    return hash(rw.idx[x] + 7, rowOf[y] + 3) < 0.22
-  }
-  const bankAt = (x, y) => x >= 0 && y >= 0 && x < GW && y < GH && !road[y * GW + x] && bankW(x & ~1, y & ~1) > 0
-
   const img = g.createImageData(GW, GH)
   const out = new Uint32Array(img.data.buffer)
   const P = {}
   for (const k in G) P[k] = u32(G[k])
   for (let y = 0; y < GH; y++) {
-    const row = rows[rowOf[y]], ry = rowOf[y], top = rowTop[y]
-    const nextTop = y + 1 < GH && rowTop[y + 1] !== top
+    const ry = Math.floor(y / ROAD.brick[1]), offset = (ry % 2) * ROAD.brick[0] / 2
     for (let x = 0; x < GW; x++) {
       const i = y * GW + x
       let col = P.snow
@@ -328,35 +258,17 @@ export function drawGround({ objs, lamps, tracks = [], slush = [] }) {
         const I = (xx, yy) => xx >= 0 && yy >= 0 && xx < GW && yy < GH && ice[yy * GW + xx]
         col = !I(x, y - 2) ? P.iceHi : !I(x, y + 2) || !I(x + 2, y) || !I(x - 2, y) ? P.iceRim : P.ice
       } else if (road[i]) {
-        // 돌바닥
-        const si = row.idx[x], key = hash(si * 31 + ry, ry * 17 + 5)
-        const sx0 = row.x0s[si]
-        const plain = bend(x & ~3, y & ~3, 5) < GROUND.plain
-        // 위(북쪽) 눈밭에 붙은 가장자리 돌 일부는 눈에 덮임 — 눈밭과 같은 색으로 이어지고, 아랫단만 그늘
-        if (cov(x, y)) col = cov(x, y + 1) ? P.snow : P.snowShade
-        else if (!R(x, y - 1) && bankAt(x, y - 2)) col = bend(x & ~1, y, 9) > 0.6 ? P.stoneEdge : P.stoneShade // 눈둑이 있는 구간만: 바로 아래 1도트 그늘
-        else if (!R(x, y - 2) && bankAt(x, y - 3) && bend(x & ~1, y, 9) > 0.6) col = P.stoneShade // 두꺼운 눈둑은 2도트
-        else if (plain) col = key < 0.1 ? P.stoneMid : P.stone
-        else {
-          const jx = x === sx0 && hash(si, ry + 41) > 0.45 // 세로 줄눈 (절반쯤 끊김)
-          const jy = y === top && hash(si, ry + 59) > 0.3 && hash(x >> 2, ry + 61) > 0.15 // 가로 줄눈 (군데군데 끊김)
-          if (jx || jy) col = hash(si + 3, ry) < 0.12 ? P.stoneGap : jy && hash(si + 9, ry) < 0.5 ? P.stoneMid : P.stoneShade
-          else {
-            col = key < 0.12 ? P.stoneLight : key > 0.88 ? P.stoneMid : P.stone
-            if (key > 0.6 && key < 0.72) { if (y === top + 1) col = P.stoneLight; else if (nextTop) col = P.stoneMid } // 일부 돌만 입체
-          }
-        }
-      } else {
-        // 눈밭: 길가 눈둑만 덩어리 명암, 나머지는 맑게
-        const d = dRoad[i]
-        const bx = x & ~1, by = y & ~1
-        const bw = bankW(bx, by)
-        if (bw && d <= bw) {
-          const below = R(x, y + d), above = R(x, y - d)
-          if (below) col = d <= (bend(bx, by, 12) > 0.5 ? 2 : 1) ? (d === 1 && bend(bx, by, 13) > 0.62 ? P.snowDeep : P.snowShade) : P.snowTop // 눈둑 앞면(길 쪽) 그늘 + 윗면
-          else if (above) col = bw >= 6 && d >= bw - 1 ? P.snowShade : P.snowTop // 길 아래쪽 눈둑: 윗면 밝고, 두꺼운 곳만 끝자락 그늘
-          // 길 옆(좌우)은 눈둑 없이 맑은 눈밭 — 세로 길 양옆에 줄이 생기지 않게
-        }
+        // 세계 좌표 기준으로 같은 패턴을 사용하므로 T자 접합부에서도 줄눈이 이어짐.
+        const bx = Math.floor((x + offset) / ROAD.brick[0])
+        const tone = hash(bx + (MAP_SEED & 1023), ry)
+        col = steps[i] ? P.step : tone < 0.33 ? P.brickLight : tone < 0.75 ? P.brick : P.brickMid
+        if (!steps[i] && (y % ROAD.brick[1] === 0 || (x + offset) % ROAD.brick[0] === 0)) col = P.brickJoint
+      } else if (dRoad[i] === 1) {
+        // 합쳐진 포장의 바깥 한 도트만 윗면. 입구·교차로 안쪽에는 그리지 않음.
+        const snowy = hash(Math.floor(x / ROAD.edgeChunk), Math.floor(y / ROAD.edgeChunk)) < ROAD.edgeSnow
+        col = snowy ? P.snowTop : P.curbTop
+      } else if (dRoad[i] === 2) {
+        col = P.curbSide
       }
       out[i] = col
     }

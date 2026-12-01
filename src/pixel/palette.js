@@ -31,12 +31,13 @@ export const GROUND_PAL = {
   snowShade: '#D2DEEC', // 눈 명암 (눈더미 앞면·그림자)
   snowDeep: '#AFBFD5', // 깊은 그림자 (건물·나무 밑)
   contact: '#8597B1', // 접지 그림자 (벽이 땅에 닿는 1도트)
-  stoneLight: '#EEE5D8', // 밝은 돌
-  stone: '#DED3C4', // 기본 돌바닥
-  stoneMid: '#D5C9B9', // 조금 어두운 돌
-  stoneShade: '#C7BBAC', // 돌 명암 · 대부분의 줄눈
-  stoneGap: '#B3A99D', // 진한 줄눈 (일부만)
-  stoneEdge: '#9A969B', // 눈둑 바로 아래 길 가장자리 음영
+  brickLight: '#DCCAC7', // 회분홍 벽돌 · 비슷한 세 톤
+  brick: '#D5C1BC',
+  brickMid: '#CEB8B1', // 옅은 적갈색
+  brickJoint: '#C4B4B1', // 얕은 1도트 줄눈
+  curbTop: '#E2E4E5', // 낮은 경계석 윗면 1도트
+  curbSide: '#C5CBCF', // 옆면 1도트
+  step: '#DDDCD7', // 문 앞 넓적한 디딤돌 한 장
   ice: '#D3E2EA', iceHi: '#EAF2F6', iceRim: '#B4C7D6',
   // 눈 위 흔적 (NPC 동선 발자국 · 놀이터의 밟혀 녹은 눈) — 차가운 눈보다 살짝 회색으로 젖은 느낌
   track: '#C9D5E4', // 발자국 (맑은 눈밭 위)
