@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Seochon Winter Journal Manual (slides)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap">
+<style>
+:root {
+  --px-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='1' height='1' fill='%2330354A'/%3E%3Crect x='3' y='0' width='1' height='1' fill='%2330354A'/%3E%3Crect x='4' y='0' width='1' height='1' fill='%2330354A'/%3E%3Crect x='5' y='0' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%2330354A'/%3E%3Crect x='2' y='1' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='3' y='1' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='4' y='1' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='5' y='1' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='6' y='1' width='1' height='1' fill='%2330354A'/%3E%3Crect x='0' y='2' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23F8F6F0'/%3E%3Crect x='3' y='2' width='1' height='1' fill='%23F8F6F0'/%3E%3Crect x='4' y='2' width='1' height='1' fill='%23F8F6F0'/%3E%3Crect x='5' y='2' width='1' height='1' fill='%23F8F6F0'/%3E%3Crect x='6' y='2' width='1' height='1' fill='%23E6E1D7'/%3E%3Crect x='7' y='2' width='1' height='1' fill='%2330354A'/%3E%3Crect x='0' y='3' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='3' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='2' y='3' width='1' height='1' fill='%23F8F6F0'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%23F8F6F0'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%23F8F6F0'/%3E%3Crect x='5' y='3' width='1' height='1' fill='%23F8F6F0'/%3E%3Crect x='6' y='3' width='1' height='1' fill='%23E6E1D7'/%3E%3Crect x='7' y='3' width='1' height='1' fill='%2330354A'/%3E%3Crect x='0' y='4' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='4' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%23F8F6F0'/%3E%3Crect x='3' y='4' width='1' height='1' fill='%23F8F6F0'/%3E%3Crect x='4' y='4' width='1' height='1' fill='%23F8F6F0'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%23F8F6F0'/%3E%3Crect x='6' y='4' width='1' height='1' fill='%23E6E1D7'/%3E%3Crect x='7' y='4' width='1' height='1' fill='%2330354A'/%3E%3Crect x='0' y='5' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='5' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='2' y='5' width='1' height='1' fill='%23F8F6F0'/%3E%3Crect x='3' y='5' width='1' height='1' fill='%23F8F6F0'/%3E%3Crect x='4' y='5' width='1' height='1' fill='%23F8F6F0'/%3E%3Crect x='5' y='5' width='1' height='1' fill='%23F8F6F0'/%3E%3Crect x='6' y='5' width='1' height='1' fill='%23E6E1D7'/%3E%3Crect x='7' y='5' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='6' width='1' height='1' fill='%2330354A'/%3E%3Crect x='2' y='6' width='1' height='1' fill='%23E6E1D7'/%3E%3Crect x='3' y='6' width='1' height='1' fill='%23E6E1D7'/%3E%3Crect x='4' y='6' width='1' height='1' fill='%23E6E1D7'/%3E%3Crect x='5' y='6' width='1' height='1' fill='%23E6E1D7'/%3E%3Crect x='6' y='6' width='1' height='1' fill='%2330354A'/%3E%3Crect x='2' y='7' width='1' height='1' fill='%2330354A'/%3E%3Crect x='3' y='7' width='1' height='1' fill='%2330354A'/%3E%3Crect x='4' y='7' width='1' height='1' fill='%2330354A'/%3E%3Crect x='5' y='7' width='1' height='1' fill='%2330354A'/%3E%3C/svg%3E");
+  --px-card: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='1' height='1' fill='%2330354A'/%3E%3Crect x='3' y='0' width='1' height='1' fill='%2330354A'/%3E%3Crect x='4' y='0' width='1' height='1' fill='%2330354A'/%3E%3Crect x='5' y='0' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%2330354A'/%3E%3Crect x='2' y='1' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='3' y='1' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='4' y='1' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='5' y='1' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='6' y='1' width='1' height='1' fill='%2330354A'/%3E%3Crect x='0' y='2' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23FFFDF9'/%3E%3Crect x='3' y='2' width='1' height='1' fill='%23FFFDF9'/%3E%3Crect x='4' y='2' width='1' height='1' fill='%23FFFDF9'/%3E%3Crect x='5' y='2' width='1' height='1' fill='%23FFFDF9'/%3E%3Crect x='6' y='2' width='1' height='1' fill='%23ECE7DE'/%3E%3Crect x='7' y='2' width='1' height='1' fill='%2330354A'/%3E%3Crect x='0' y='3' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='3' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='2' y='3' width='1' height='1' fill='%23FFFDF9'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%23FFFDF9'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%23FFFDF9'/%3E%3Crect x='5' y='3' width='1' height='1' fill='%23FFFDF9'/%3E%3Crect x='6' y='3' width='1' height='1' fill='%23ECE7DE'/%3E%3Crect x='7' y='3' width='1' height='1' fill='%2330354A'/%3E%3Crect x='0' y='4' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='4' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%23FFFDF9'/%3E%3Crect x='3' y='4' width='1' height='1' fill='%23FFFDF9'/%3E%3Crect x='4' y='4' width='1' height='1' fill='%23FFFDF9'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%23FFFDF9'/%3E%3Crect x='6' y='4' width='1' height='1' fill='%23ECE7DE'/%3E%3Crect x='7' y='4' width='1' height='1' fill='%2330354A'/%3E%3Crect x='0' y='5' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='5' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='2' y='5' width='1' height='1' fill='%23FFFDF9'/%3E%3Crect x='3' y='5' width='1' height='1' fill='%23FFFDF9'/%3E%3Crect x='4' y='5' width='1' height='1' fill='%23FFFDF9'/%3E%3Crect x='5' y='5' width='1' height='1' fill='%23FFFDF9'/%3E%3Crect x='6' y='5' width='1' height='1' fill='%23ECE7DE'/%3E%3Crect x='7' y='5' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='6' width='1' height='1' fill='%2330354A'/%3E%3Crect x='2' y='6' width='1' height='1' fill='%23ECE7DE'/%3E%3Crect x='3' y='6' width='1' height='1' fill='%23ECE7DE'/%3E%3Crect x='4' y='6' width='1' height='1' fill='%23ECE7DE'/%3E%3Crect x='5' y='6' width='1' height='1' fill='%23ECE7DE'/%3E%3Crect x='6' y='6' width='1' height='1' fill='%2330354A'/%3E%3Crect x='2' y='7' width='1' height='1' fill='%2330354A'/%3E%3Crect x='3' y='7' width='1' height='1' fill='%2330354A'/%3E%3Crect x='4' y='7' width='1' height='1' fill='%2330354A'/%3E%3Crect x='5' y='7' width='1' height='1' fill='%2330354A'/%3E%3C/svg%3E");
+  --px-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='1' height='1' fill='%231B1E2D'/%3E%3Crect x='3' y='0' width='1' height='1' fill='%231B1E2D'/%3E%3Crect x='4' y='0' width='1' height='1' fill='%231B1E2D'/%3E%3Crect x='5' y='0' width='1' height='1' fill='%231B1E2D'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%231B1E2D'/%3E%3Crect x='2' y='1' width='1' height='1' fill='%234E5572'/%3E%3Crect x='3' y='1' width='1' height='1' fill='%234E5572'/%3E%3Crect x='4' y='1' width='1' height='1' fill='%234E5572'/%3E%3Crect x='5' y='1' width='1' height='1' fill='%234E5572'/%3E%3Crect x='6' y='1' width='1' height='1' fill='%231B1E2D'/%3E%3Crect x='0' y='2' width='1' height='1' fill='%231B1E2D'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%234E5572'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%2330354A'/%3E%3Crect x='3' y='2' width='1' height='1' fill='%2330354A'/%3E%3Crect x='4' y='2' width='1' height='1' fill='%2330354A'/%3E%3Crect x='5' y='2' width='1' height='1' fill='%2330354A'/%3E%3Crect x='6' y='2' width='1' height='1' fill='%23222638'/%3E%3Crect x='7' y='2' width='1' height='1' fill='%231B1E2D'/%3E%3Crect x='0' y='3' width='1' height='1' fill='%231B1E2D'/%3E%3Crect x='1' y='3' width='1' height='1' fill='%234E5572'/%3E%3Crect x='2' y='3' width='1' height='1' fill='%2330354A'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%2330354A'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%2330354A'/%3E%3Crect x='5' y='3' width='1' height='1' fill='%2330354A'/%3E%3Crect x='6' y='3' width='1' height='1' fill='%23222638'/%3E%3Crect x='7' y='3' width='1' height='1' fill='%231B1E2D'/%3E%3Crect x='0' y='4' width='1' height='1' fill='%231B1E2D'/%3E%3Crect x='1' y='4' width='1' height='1' fill='%234E5572'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%2330354A'/%3E%3Crect x='3' y='4' width='1' height='1' fill='%2330354A'/%3E%3Crect x='4' y='4' width='1' height='1' fill='%2330354A'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%2330354A'/%3E%3Crect x='6' y='4' width='1' height='1' fill='%23222638'/%3E%3Crect x='7' y='4' width='1' height='1' fill='%231B1E2D'/%3E%3Crect x='0' y='5' width='1' height='1' fill='%231B1E2D'/%3E%3Crect x='1' y='5' width='1' height='1' fill='%234E5572'/%3E%3Crect x='2' y='5' width='1' height='1' fill='%2330354A'/%3E%3Crect x='3' y='5' width='1' height='1' fill='%2330354A'/%3E%3Crect x='4' y='5' width='1' height='1' fill='%2330354A'/%3E%3Crect x='5' y='5' width='1' height='1' fill='%2330354A'/%3E%3Crect x='6' y='5' width='1' height='1' fill='%23222638'/%3E%3Crect x='7' y='5' width='1' height='1' fill='%231B1E2D'/%3E%3Crect x='1' y='6' width='1' height='1' fill='%231B1E2D'/%3E%3Crect x='2' y='6' width='1' height='1' fill='%23222638'/%3E%3Crect x='3' y='6' width='1' height='1' fill='%23222638'/%3E%3Crect x='4' y='6' width='1' height='1' fill='%23222638'/%3E%3Crect x='5' y='6' width='1' height='1' fill='%23222638'/%3E%3Crect x='6' y='6' width='1' height='1' fill='%231B1E2D'/%3E%3Crect x='2' y='7' width='1' height='1' fill='%231B1E2D'/%3E%3Crect x='3' y='7' width='1' height='1' fill='%231B1E2D'/%3E%3Crect x='4' y='7' width='1' height='1' fill='%231B1E2D'/%3E%3Crect x='5' y='7' width='1' height='1' fill='%231B1E2D'/%3E%3C/svg%3E");
+  --px-red: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='1' height='1' fill='%2330354A'/%3E%3Crect x='3' y='0' width='1' height='1' fill='%2330354A'/%3E%3Crect x='4' y='0' width='1' height='1' fill='%2330354A'/%3E%3Crect x='5' y='0' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%2330354A'/%3E%3Crect x='2' y='1' width='1' height='1' fill='%23D67563'/%3E%3Crect x='3' y='1' width='1' height='1' fill='%23D67563'/%3E%3Crect x='4' y='1' width='1' height='1' fill='%23D67563'/%3E%3Crect x='5' y='1' width='1' height='1' fill='%23D67563'/%3E%3Crect x='6' y='1' width='1' height='1' fill='%2330354A'/%3E%3Crect x='0' y='2' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%23D67563'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23B94D3B'/%3E%3Crect x='3' y='2' width='1' height='1' fill='%23B94D3B'/%3E%3Crect x='4' y='2' width='1' height='1' fill='%23B94D3B'/%3E%3Crect x='5' y='2' width='1' height='1' fill='%23B94D3B'/%3E%3Crect x='6' y='2' width='1' height='1' fill='%23963C2D'/%3E%3Crect x='7' y='2' width='1' height='1' fill='%2330354A'/%3E%3Crect x='0' y='3' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='3' width='1' height='1' fill='%23D67563'/%3E%3Crect x='2' y='3' width='1' height='1' fill='%23B94D3B'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%23B94D3B'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%23B94D3B'/%3E%3Crect x='5' y='3' width='1' height='1' fill='%23B94D3B'/%3E%3Crect x='6' y='3' width='1' height='1' fill='%23963C2D'/%3E%3Crect x='7' y='3' width='1' height='1' fill='%2330354A'/%3E%3Crect x='0' y='4' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='4' width='1' height='1' fill='%23D67563'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%23B94D3B'/%3E%3Crect x='3' y='4' width='1' height='1' fill='%23B94D3B'/%3E%3Crect x='4' y='4' width='1' height='1' fill='%23B94D3B'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%23B94D3B'/%3E%3Crect x='6' y='4' width='1' height='1' fill='%23963C2D'/%3E%3Crect x='7' y='4' width='1' height='1' fill='%2330354A'/%3E%3Crect x='0' y='5' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='5' width='1' height='1' fill='%23D67563'/%3E%3Crect x='2' y='5' width='1' height='1' fill='%23B94D3B'/%3E%3Crect x='3' y='5' width='1' height='1' fill='%23B94D3B'/%3E%3Crect x='4' y='5' width='1' height='1' fill='%23B94D3B'/%3E%3Crect x='5' y='5' width='1' height='1' fill='%23B94D3B'/%3E%3Crect x='6' y='5' width='1' height='1' fill='%23963C2D'/%3E%3Crect x='7' y='5' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='6' width='1' height='1' fill='%2330354A'/%3E%3Crect x='2' y='6' width='1' height='1' fill='%23963C2D'/%3E%3Crect x='3' y='6' width='1' height='1' fill='%23963C2D'/%3E%3Crect x='4' y='6' width='1' height='1' fill='%23963C2D'/%3E%3Crect x='5' y='6' width='1' height='1' fill='%23963C2D'/%3E%3Crect x='6' y='6' width='1' height='1' fill='%2330354A'/%3E%3Crect x='2' y='7' width='1' height='1' fill='%2330354A'/%3E%3Crect x='3' y='7' width='1' height='1' fill='%2330354A'/%3E%3Crect x='4' y='7' width='1' height='1' fill='%2330354A'/%3E%3Crect x='5' y='7' width='1' height='1' fill='%2330354A'/%3E%3C/svg%3E");
+  --px-pine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='1' height='1' fill='%2330354A'/%3E%3Crect x='3' y='0' width='1' height='1' fill='%2330354A'/%3E%3Crect x='4' y='0' width='1' height='1' fill='%2330354A'/%3E%3Crect x='5' y='0' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%2330354A'/%3E%3Crect x='2' y='1' width='1' height='1' fill='%235E8D76'/%3E%3Crect x='3' y='1' width='1' height='1' fill='%235E8D76'/%3E%3Crect x='4' y='1' width='1' height='1' fill='%235E8D76'/%3E%3Crect x='5' y='1' width='1' height='1' fill='%235E8D76'/%3E%3Crect x='6' y='1' width='1' height='1' fill='%2330354A'/%3E%3Crect x='0' y='2' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%235E8D76'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%233B6655'/%3E%3Crect x='3' y='2' width='1' height='1' fill='%233B6655'/%3E%3Crect x='4' y='2' width='1' height='1' fill='%233B6655'/%3E%3Crect x='5' y='2' width='1' height='1' fill='%233B6655'/%3E%3Crect x='6' y='2' width='1' height='1' fill='%232C5044'/%3E%3Crect x='7' y='2' width='1' height='1' fill='%2330354A'/%3E%3Crect x='0' y='3' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='3' width='1' height='1' fill='%235E8D76'/%3E%3Crect x='2' y='3' width='1' height='1' fill='%233B6655'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%233B6655'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%233B6655'/%3E%3Crect x='5' y='3' width='1' height='1' fill='%233B6655'/%3E%3Crect x='6' y='3' width='1' height='1' fill='%232C5044'/%3E%3Crect x='7' y='3' width='1' height='1' fill='%2330354A'/%3E%3Crect x='0' y='4' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='4' width='1' height='1' fill='%235E8D76'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%233B6655'/%3E%3Crect x='3' y='4' width='1' height='1' fill='%233B6655'/%3E%3Crect x='4' y='4' width='1' height='1' fill='%233B6655'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%233B6655'/%3E%3Crect x='6' y='4' width='1' height='1' fill='%232C5044'/%3E%3Crect x='7' y='4' width='1' height='1' fill='%2330354A'/%3E%3Crect x='0' y='5' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='5' width='1' height='1' fill='%235E8D76'/%3E%3Crect x='2' y='5' width='1' height='1' fill='%233B6655'/%3E%3Crect x='3' y='5' width='1' height='1' fill='%233B6655'/%3E%3Crect x='4' y='5' width='1' height='1' fill='%233B6655'/%3E%3Crect x='5' y='5' width='1' height='1' fill='%233B6655'/%3E%3Crect x='6' y='5' width='1' height='1' fill='%232C5044'/%3E%3Crect x='7' y='5' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='6' width='1' height='1' fill='%2330354A'/%3E%3Crect x='2' y='6' width='1' height='1' fill='%232C5044'/%3E%3Crect x='3' y='6' width='1' height='1' fill='%232C5044'/%3E%3Crect x='4' y='6' width='1' height='1' fill='%232C5044'/%3E%3Crect x='5' y='6' width='1' height='1' fill='%232C5044'/%3E%3Crect x='6' y='6' width='1' height='1' fill='%2330354A'/%3E%3Crect x='2' y='7' width='1' height='1' fill='%2330354A'/%3E%3Crect x='3' y='7' width='1' height='1' fill='%2330354A'/%3E%3Crect x='4' y='7' width='1' height='1' fill='%2330354A'/%3E%3Crect x='5' y='7' width='1' height='1' fill='%2330354A'/%3E%3C/svg%3E");
+  --px-amber: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='1' height='1' fill='%2330354A'/%3E%3Crect x='3' y='0' width='1' height='1' fill='%2330354A'/%3E%3Crect x='4' y='0' width='1' height='1' fill='%2330354A'/%3E%3Crect x='5' y='0' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%2330354A'/%3E%3Crect x='2' y='1' width='1' height='1' fill='%23FCE2A8'/%3E%3Crect x='3' y='1' width='1' height='1' fill='%23FCE2A8'/%3E%3Crect x='4' y='1' width='1' height='1' fill='%23FCE2A8'/%3E%3Crect x='5' y='1' width='1' height='1' fill='%23FCE2A8'/%3E%3Crect x='6' y='1' width='1' height='1' fill='%2330354A'/%3E%3Crect x='0' y='2' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%23FCE2A8'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23F4B860'/%3E%3Crect x='3' y='2' width='1' height='1' fill='%23F4B860'/%3E%3Crect x='4' y='2' width='1' height='1' fill='%23F4B860'/%3E%3Crect x='5' y='2' width='1' height='1' fill='%23F4B860'/%3E%3Crect x='6' y='2' width='1' height='1' fill='%23D48E35'/%3E%3Crect x='7' y='2' width='1' height='1' fill='%2330354A'/%3E%3Crect x='0' y='3' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='3' width='1' height='1' fill='%23FCE2A8'/%3E%3Crect x='2' y='3' width='1' height='1' fill='%23F4B860'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%23F4B860'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%23F4B860'/%3E%3Crect x='5' y='3' width='1' height='1' fill='%23F4B860'/%3E%3Crect x='6' y='3' width='1' height='1' fill='%23D48E35'/%3E%3Crect x='7' y='3' width='1' height='1' fill='%2330354A'/%3E%3Crect x='0' y='4' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='4' width='1' height='1' fill='%23FCE2A8'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%23F4B860'/%3E%3Crect x='3' y='4' width='1' height='1' fill='%23F4B860'/%3E%3Crect x='4' y='4' width='1' height='1' fill='%23F4B860'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%23F4B860'/%3E%3Crect x='6' y='4' width='1' height='1' fill='%23D48E35'/%3E%3Crect x='7' y='4' width='1' height='1' fill='%2330354A'/%3E%3Crect x='0' y='5' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='5' width='1' height='1' fill='%23FCE2A8'/%3E%3Crect x='2' y='5' width='1' height='1' fill='%23F4B860'/%3E%3Crect x='3' y='5' width='1' height='1' fill='%23F4B860'/%3E%3Crect x='4' y='5' width='1' height='1' fill='%23F4B860'/%3E%3Crect x='5' y='5' width='1' height='1' fill='%23F4B860'/%3E%3Crect x='6' y='5' width='1' height='1' fill='%23D48E35'/%3E%3Crect x='7' y='5' width='1' height='1' fill='%2330354A'/%3E%3Crect x='1' y='6' width='1' height='1' fill='%2330354A'/%3E%3Crect x='2' y='6' width='1' height='1' fill='%23D48E35'/%3E%3Crect x='3' y='6' width='1' height='1' fill='%23D48E35'/%3E%3Crect x='4' y='6' width='1' height='1' fill='%23D48E35'/%3E%3Crect x='5' y='6' width='1' height='1' fill='%23D48E35'/%3E%3Crect x='6' y='6' width='1' height='1' fill='%2330354A'/%3E%3Crect x='2' y='7' width='1' height='1' fill='%2330354A'/%3E%3Crect x='3' y='7' width='1' height='1' fill='%2330354A'/%3E%3Crect x='4' y='7' width='1' height='1' fill='%2330354A'/%3E%3Crect x='5' y='7' width='1' height='1' fill='%2330354A'/%3E%3C/svg%3E");
+  --px-gray: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='1' height='1' fill='%239A9286'/%3E%3Crect x='3' y='0' width='1' height='1' fill='%239A9286'/%3E%3Crect x='4' y='0' width='1' height='1' fill='%239A9286'/%3E%3Crect x='5' y='0' width='1' height='1' fill='%239A9286'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%239A9286'/%3E%3Crect x='2' y='1' width='1' height='1' fill='%23E4DFD6'/%3E%3Crect x='3' y='1' width='1' height='1' fill='%23E4DFD6'/%3E%3Crect x='4' y='1' width='1' height='1' fill='%23E4DFD6'/%3E%3Crect x='5' y='1' width='1' height='1' fill='%23E4DFD6'/%3E%3Crect x='6' y='1' width='1' height='1' fill='%239A9286'/%3E%3Crect x='0' y='2' width='1' height='1' fill='%239A9286'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%23E4DFD6'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23D3CDC2'/%3E%3Crect x='3' y='2' width='1' height='1' fill='%23D3CDC2'/%3E%3Crect x='4' y='2' width='1' height='1' fill='%23D3CDC2'/%3E%3Crect x='5' y='2' width='1' height='1' fill='%23D3CDC2'/%3E%3Crect x='6' y='2' width='1' height='1' fill='%23B9B2A5'/%3E%3Crect x='7' y='2' width='1' height='1' fill='%239A9286'/%3E%3Crect x='0' y='3' width='1' height='1' fill='%239A9286'/%3E%3Crect x='1' y='3' width='1' height='1' fill='%23E4DFD6'/%3E%3Crect x='2' y='3' width='1' height='1' fill='%23D3CDC2'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%23D3CDC2'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%23D3CDC2'/%3E%3Crect x='5' y='3' width='1' height='1' fill='%23D3CDC2'/%3E%3Crect x='6' y='3' width='1' height='1' fill='%23B9B2A5'/%3E%3Crect x='7' y='3' width='1' height='1' fill='%239A9286'/%3E%3Crect x='0' y='4' width='1' height='1' fill='%239A9286'/%3E%3Crect x='1' y='4' width='1' height='1' fill='%23E4DFD6'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%23D3CDC2'/%3E%3Crect x='3' y='4' width='1' height='1' fill='%23D3CDC2'/%3E%3Crect x='4' y='4' width='1' height='1' fill='%23D3CDC2'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%23D3CDC2'/%3E%3Crect x='6' y='4' width='1' height='1' fill='%23B9B2A5'/%3E%3Crect x='7' y='4' width='1' height='1' fill='%239A9286'/%3E%3Crect x='0' y='5' width='1' height='1' fill='%239A9286'/%3E%3Crect x='1' y='5' width='1' height='1' fill='%23E4DFD6'/%3E%3Crect x='2' y='5' width='1' height='1' fill='%23D3CDC2'/%3E%3Crect x='3' y='5' width='1' height='1' fill='%23D3CDC2'/%3E%3Crect x='4' y='5' width='1' height='1' fill='%23D3CDC2'/%3E%3Crect x='5' y='5' width='1' height='1' fill='%23D3CDC2'/%3E%3Crect x='6' y='5' width='1' height='1' fill='%23B9B2A5'/%3E%3Crect x='7' y='5' width='1' height='1' fill='%239A9286'/%3E%3Crect x='1' y='6' width='1' height='1' fill='%239A9286'/%3E%3Crect x='2' y='6' width='1' height='1' fill='%23B9B2A5'/%3E%3Crect x='3' y='6' width='1' height='1' fill='%23B9B2A5'/%3E%3Crect x='4' y='6' width='1' height='1' fill='%23B9B2A5'/%3E%3Crect x='5' y='6' width='1' height='1' fill='%23B9B2A5'/%3E%3Crect x='6' y='6' width='1' height='1' fill='%239A9286'/%3E%3Crect x='2' y='7' width='1' height='1' fill='%239A9286'/%3E%3Crect x='3' y='7' width='1' height='1' fill='%239A9286'/%3E%3Crect x='4' y='7' width='1' height='1' fill='%239A9286'/%3E%3Crect x='5' y='7' width='1' height='1' fill='%239A9286'/%3E%3C/svg%3E");
+  --px-memo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='1' height='1' fill='%23BDB6AA'/%3E%3Crect x='3' y='0' width='1' height='1' fill='%23BDB6AA'/%3E%3Crect x='4' y='0' width='1' height='1' fill='%23BDB6AA'/%3E%3Crect x='5' y='0' width='1' height='1' fill='%23BDB6AA'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23BDB6AA'/%3E%3Crect x='2' y='1' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='3' y='1' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='4' y='1' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='5' y='1' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='6' y='1' width='1' height='1' fill='%23BDB6AA'/%3E%3Crect x='0' y='2' width='1' height='1' fill='%23BDB6AA'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23FFFEFB'/%3E%3Crect x='3' y='2' width='1' height='1' fill='%23FFFEFB'/%3E%3Crect x='4' y='2' width='1' height='1' fill='%23FFFEFB'/%3E%3Crect x='5' y='2' width='1' height='1' fill='%23FFFEFB'/%3E%3Crect x='6' y='2' width='1' height='1' fill='%23EFEBE3'/%3E%3Crect x='7' y='2' width='1' height='1' fill='%23BDB6AA'/%3E%3Crect x='0' y='3' width='1' height='1' fill='%23BDB6AA'/%3E%3Crect x='1' y='3' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='2' y='3' width='1' height='1' fill='%23FFFEFB'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%23FFFEFB'/%3E%3Crect x='4' y='3' width='1' height='1' fill='%23FFFEFB'/%3E%3Crect x='5' y='3' width='1' height='1' fill='%23FFFEFB'/%3E%3Crect x='6' y='3' width='1' height='1' fill='%23EFEBE3'/%3E%3Crect x='7' y='3' width='1' height='1' fill='%23BDB6AA'/%3E%3Crect x='0' y='4' width='1' height='1' fill='%23BDB6AA'/%3E%3Crect x='1' y='4' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%23FFFEFB'/%3E%3Crect x='3' y='4' width='1' height='1' fill='%23FFFEFB'/%3E%3Crect x='4' y='4' width='1' height='1' fill='%23FFFEFB'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%23FFFEFB'/%3E%3Crect x='6' y='4' width='1' height='1' fill='%23EFEBE3'/%3E%3Crect x='7' y='4' width='1' height='1' fill='%23BDB6AA'/%3E%3Crect x='0' y='5' width='1' height='1' fill='%23BDB6AA'/%3E%3Crect x='1' y='5' width='1' height='1' fill='%23FFFFFF'/%3E%3Crect x='2' y='5' width='1' height='1' fill='%23FFFEFB'/%3E%3Crect x='3' y='5' width='1' height='1' fill='%23FFFEFB'/%3E%3Crect x='4' y='5' width='1' height='1' fill='%23FFFEFB'/%3E%3Crect x='5' y='5' width='1' height='1' fill='%23FFFEFB'/%3E%3Crect x='6' y='5' width='1' height='1' fill='%23EFEBE3'/%3E%3Crect x='7' y='5' width='1' height='1' fill='%23BDB6AA'/%3E%3Crect x='1' y='6' width='1' height='1' fill='%23BDB6AA'/%3E%3Crect x='2' y='6' width='1' height='1' fill='%23EFEBE3'/%3E%3Crect x='3' y='6' width='1' height='1' fill='%23EFEBE3'/%3E%3Crect x='4' y='6' width='1' height='1' fill='%23EFEBE3'/%3E%3Crect x='5' y='6' width='1' height='1' fill='%23EFEBE3'/%3E%3Crect x='6' y='6' width='1' height='1' fill='%23BDB6AA'/%3E%3Crect x='2' y='7' width='1' height='1' fill='%23BDB6AA'/%3E%3Crect x='3' y='7' width='1' height='1' fill='%23BDB6AA'/%3E%3Crect x='4' y='7' width='1' height='1' fill='%23BDB6AA'/%3E%3Crect x='5' y='7' width='1' height='1' fill='%23BDB6AA'/%3E%3C/svg%3E");
+}
+
+/* 16:9 슬라이드 (1280×720) — 매뉴얼과 같은 겨울 마을 디자인. 슬라이드 = 눈밭 위 한지 페이지, 아래 돌길 띠에서 아바타가 진행도만큼 걸어감 */
+@page { size: 1280px 720px; margin: 0; }
+:root {
+  --snow: #E8EFF6; --snow-hi: #F4F8FB; --snow-sh: #D3DEEA;
+  --paper: #F7F2E8; --card: #FFFDF9;
+  --ink: #272A40; --ink-2: #4A4F66; --ink-3: #868896;
+  --red: #D14B35; --red-d: #A9402F; --amber: #F4B860; --pine: #3B6655; --sky: #AFC3DA; --navy: #43507A; --navy-d: #2F3858;
+  --f-title: 'Do Hyeon', 'Apple SD Gothic Neo', sans-serif;
+  --f-body: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', sans-serif;
+  --f-px: 'Silkscreen', 'Courier New', monospace;
+  --sh: 4px 4px 0 rgba(39, 42, 64, .2);
+  --grid: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'><rect x='7' y='7' width='2' height='2' fill='%23D2D8E1'/></svg>");
+  --road: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 16 8' shape-rendering='crispEdges'><rect width='16' height='8' fill='%23B5B2A8'/><rect x='1' y='1' width='7' height='3' fill='%23CECCC3'/><rect x='9' y='1' width='7' height='3' fill='%23D4D2CA'/><rect x='0' y='5' width='4' height='3' fill='%23CECCC3'/><rect x='5' y='5' width='7' height='3' fill='%23C7C5BB'/><rect x='13' y='5' width='3' height='3' fill='%23CECCC3'/><rect x='1' y='1' width='3' height='1' fill='%23E0DED6'/><rect x='9' y='1' width='3' height='1' fill='%23E0DED6'/><rect x='5' y='5' width='3' height='1' fill='%23DCDAD2'/><rect x='4' y='3' width='4' height='1' fill='%23BDBAB0'/><rect x='12' y='3' width='4' height='1' fill='%23C2BFB5'/></svg>");
+  color-scheme: light;
+}
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html, body { margin: 0; padding: 0; background: #9AA6B8; }
+body { font: 400 16px/1.6 var(--f-body); color: var(--ink-2); word-break: keep-all; -webkit-font-smoothing: antialiased; }
+p { margin: 0; }
+h1, h2, h3, h4 { margin: 0; font-family: var(--f-title); font-weight: 400; color: var(--ink); letter-spacing: 0; }
+img { image-rendering: pixelated; }
+img.smooth { image-rendering: auto; }
+.en { font-family: var(--f-px); letter-spacing: .06em; text-transform: uppercase; }
+b { color: var(--ink); font-weight: 700; }
+code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: .86em; color: var(--navy-d); background: rgba(175, 195, 218, .32); padding: 1px 5px; }
+.mark { background: linear-gradient(transparent 58%, rgba(244, 184, 96, .55) 58%); }
+
+/* ── 슬라이드 틀 ── */
+.slide { position: relative; width: 1280px; height: 720px; overflow: hidden; background: var(--snow) var(--grid); break-after: page; page-break-after: always; margin: 0 auto 24px; }
+@media print { .slide { margin: 0; } html, body { background: none; } }
+.plate { position: absolute; left: 48px; right: 48px; top: 30px; display: flex; height: 76px; z-index: 2; }
+.plate .no { width: 96px; display: grid; place-items: center; text-align: center; background: var(--navy); color: var(--amber); font-family: var(--f-px); font-size: 24px; line-height: 1; box-shadow: 0 0 0 3px var(--ink); }
+.plate .no small { display: block; font-size: 10px; color: var(--sky); letter-spacing: .14em; margin-bottom: 6px; }
+.plate .tt { flex: 1; margin-left: 3px; background: var(--paper); box-shadow: 0 0 0 3px var(--ink); padding: 9px 22px 0; position: relative; }
+.plate .tt .en { display: block; font-size: 16px; color: var(--red); line-height: 1.15; letter-spacing: .08em; }
+/* 제목 위 영문 라벨: 크리스마스 전구처럼 빨강·초록·노랑 반복 (글자는 스크립트가 나눔) */
+.plate .tt .en .xr { color: #D14B35; }
+.plate .tt .en .xg { color: #3B6655; }
+.plate .tt .en .xy { color: #E09B1E; }
+.plate .tt .en .xs { color: var(--ink-3); }
+.plate .tt h2 { font-size: 36px; line-height: 1.1; margin-top: 4px; }
+.plate .tt .part { position: absolute; right: 18px; top: 14px; font-family: var(--f-px); font-size: 11px; color: var(--ink-3); letter-spacing: .1em; }
+.plate .deco { position: absolute; right: 110px; bottom: calc(100% - 2px); display: flex; gap: 6px; align-items: flex-end; }
+.strip { position: absolute; left: 48px; right: 48px; top: 109px; height: 14px; background: var(--road); background-size: 28px 14px; box-shadow: 0 3px 0 #A8A59B; z-index: 1; }
+.body { position: absolute; left: 48px; right: 48px; top: 140px; bottom: 58px; padding: 26px 30px; background-color: var(--paper); background-image: var(--grid); border: 6px solid transparent; border-image: var(--px-card) 3 fill / 6px stretch; box-shadow: var(--sh); }
+.body.bare { background: none; border: 0; box-shadow: none; padding: 0; }
+.foot { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: linear-gradient(var(--snow-hi), var(--snow)); }
+.foot .road { position: absolute; left: 0; right: 0; bottom: 8px; height: 18px; background: var(--road); background-size: 36px 18px; box-shadow: 0 -2px 0 #A8A59B, 0 2px 0 #A8A59B; }
+.foot .who { position: absolute; bottom: 14px; width: 20px; }
+.foot .meta { position: absolute; right: 48px; bottom: 11px; font-family: var(--f-px); font-size: 10px; letter-spacing: .12em; color: var(--ink); background: var(--snow-hi); padding: 1px 6px; box-shadow: 0 0 0 2px #A8A59B; }
+.foot .meta b { color: var(--red); font-weight: 400; }
+
+/* ── 공통 부품 ── */
+.pbox { border: 6px solid transparent; border-image: var(--px-paper) 3 fill / 6px stretch; box-shadow: var(--sh); }
+.pbox.thin { border-width: 3px; border-image-width: 3px; box-shadow: 2px 2px 0 rgba(39, 42, 64, .14); }
+.pbox.memo { border-image-source: var(--px-memo); }
+.pbox.ink { border-image-source: var(--px-ink); }
+.card { background: var(--card); }
+.tape { --tape: #E9C27A; position: absolute; z-index: 3; width: 64px; height: 18px; top: -11px; left: 50%; margin-left: -32px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.24) 0 4px, transparent 4px 8px), var(--tape); opacity: .92; transform: rotate(-3deg);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 25%, 100% 50%, calc(100% - 4px) 75%, 100% 100%, 0 100%, 4px 75%, 0 50%, 4px 25%); }
+.tape.red { --tape: #E07A63; } .tape.blue { --tape: #9FB8D6; transform: rotate(2.5deg); } .tape.amber { --tape: #F0C27A; transform: rotate(-2deg); } .tape.pine { --tape: #8FB3A0; transform: rotate(3deg); }
+.h3 { font-family: var(--f-title); font-size: 22px; color: var(--ink); display: flex; align-items: center; gap: 10px; margin-bottom: 10px; line-height: 1.2; }
+.h3::before { content: ""; width: 10px; height: 10px; background: var(--red); box-shadow: 2px 2px 0 var(--red-d); flex: none; }
+.kick { font-family: var(--f-px); font-size: 11px; letter-spacing: .12em; color: var(--red); text-transform: uppercase; display: block; }
+.lead { font-size: 19px; line-height: 1.7; color: var(--ink); }
+.small { font-size: 13.5px; color: var(--ink-3); line-height: 1.55; }
+ul.dots { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; font-size: 15.5px; line-height: 1.55; }
+ul.dots li { position: relative; padding-left: 20px; }
+ul.dots li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 8px; height: 8px; background: var(--sky); box-shadow: 2px 2px 0 var(--navy); }
+.row { display: flex; gap: 24px; }
+.col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.grow { flex: 1; min-width: 0; }
+.tip { position: relative; display: grid; grid-template-columns: 50px 1fr; gap: 14px; align-items: center; background: #FFFBEF; padding: 14px 16px; }
+.tip img { width: 46px; justify-self: center; }
+.tip .kick { color: var(--pine); margin-bottom: 2px; }
+.tip p { font-size: 15px; color: var(--ink); line-height: 1.6; }
+.spec { width: 100%; border-collapse: collapse; font-size: 15px; }
+.spec th, .spec td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 2px dotted #D6CFC2; line-height: 1.5; }
+.spec th { font-weight: 700; color: var(--ink); white-space: nowrap; }
+.spec thead th { font-family: var(--f-px); font-size: 11px; letter-spacing: .12em; color: var(--paper); background: var(--ink); border: 0; padding: 7px 12px; font-weight: 400; }
+.chip { display: inline-block; font-family: var(--f-px); font-size: 10px; letter-spacing: .1em; padding: 2px 6px; background: var(--snow); color: var(--navy); box-shadow: 0 0 0 2px var(--navy); white-space: nowrap; }
+.chip.red { background: #FBE6E0; color: var(--red-d); box-shadow: 0 0 0 2px var(--red); }
+.phone { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.phone .scr { background: var(--ink); padding: 5px; box-shadow: 0 0 0 3px var(--ink), 4px 4px 0 rgba(39, 42, 64, .25); }
+.phone .scr img { display: block; height: var(--ph, 380px); width: calc(var(--ph, 380px) * 390 / 844); object-fit: cover; image-rendering: auto; }
+.phone figcaption { font-size: 13px; color: var(--ink-2); text-align: center; line-height: 1.45; max-width: 220px; }
+.phone figcaption b { display: block; font-family: var(--f-title); font-weight: 400; font-size: 18px; color: var(--ink); }
+.phone.now .scr { background: var(--red); box-shadow: 0 0 0 3px var(--red-d), 4px 4px 0 rgba(39, 42, 64, .25); }
+
+/* ── 표지 ── */
+.cover { background: var(--navy); }
+.cover::before { content: ""; position: absolute; inset: 0; opacity: .5; background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 2px, transparent 2px 4px), repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 2px, transparent 2px 4px); }
+.cover .band { position: absolute; top: 0; bottom: 0; right: 120px; width: 20px; background: var(--red); box-shadow: inset -5px 0 0 var(--red-d), inset 3px 0 0 #E2705B; z-index: 1; }
+.cover canvas { position: absolute; inset: 0; z-index: 2; }
+.cover .top { position: absolute; z-index: 3; left: 64px; right: 64px; top: 34px; display: flex; justify-content: space-between; font-family: var(--f-px); font-size: 12px; letter-spacing: .12em; color: var(--sky); }
+.label { position: absolute; z-index: 3; left: 64px; top: 82px; width: 520px; background: var(--paper); color: var(--ink); padding: 34px 36px 30px; box-shadow: 0 0 0 3px var(--ink), 8px 8px 0 rgba(15, 18, 35, .35); }
+.label::after { content: ""; position: absolute; inset: 8px; border: 2px solid var(--ink); }
+.label small { font-family: var(--f-px); font-size: 12px; letter-spacing: .14em; color: var(--red); }
+.label h1 { font-family: var(--f-px); font-weight: 400; font-size: 74px; line-height: 1.02; margin: 4px 0 20px; color: var(--ink); }
+.label .ko { font-family: var(--f-title); font-size: 26px; color: var(--ink-2); line-height: 1.35; }
+.label .kind { margin-top: 16px; display: inline-block; font-family: var(--f-px); font-size: 13px; letter-spacing: .1em; background: var(--ink); color: var(--paper); padding: 6px 10px; }
+.cover .side { position: absolute; z-index: 3; left: 660px; top: 150px; width: 420px; color: #DCE4EF; }
+.cover .side p { font-size: 17px; line-height: 1.75; }
+.cover dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 15px; margin: 26px 0 0; }
+.cover dt { font-family: var(--f-px); font-size: 11px; letter-spacing: .12em; color: var(--amber); padding-top: 3px; }
+.cover dd { margin: 0; }
+.cover .ground { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 130px; background: linear-gradient(var(--snow-hi), var(--snow)); box-shadow: 0 -6px 0 #fff; }
+.cover .ground .road { position: absolute; left: 0; right: 0; bottom: 24px; height: 44px; background: var(--road); background-size: 44px 22px; box-shadow: 0 -3px 0 #A8A59B, 0 3px 0 #A8A59B, 0 -6px 0 #FBFCFD; }
+.cover .ground img { position: absolute; bottom: 46px; }
+/* 표지 오른쪽 아래: 손 흔드는 큰 아바타 + 말풍선 */
+.cover .hello { position: absolute; z-index: 4; left: 948px; bottom: 112px; width: 112px; }
+.cover .hello-dog { position: absolute; z-index: 4; left: 900px; bottom: 114px; width: 42px; }
+.cover .bubble { position: absolute; z-index: 4; left: 800px; bottom: 262px; background: var(--paper); color: var(--ink); font-family: var(--f-title); font-size: 22px; line-height: 1; padding: 12px 16px 11px; box-shadow: 0 0 0 3px var(--ink), 5px 5px 0 rgba(15, 18, 35, .35); white-space: nowrap; }
+.cover .bubble::after { content: ""; position: absolute; right: 34px; bottom: -15px; width: 15px; height: 15px; background: var(--paper);
+  clip-path: polygon(0 0, 100% 0, 100% 100%); box-shadow: none; }
+.cover .bubble::before { content: ""; position: absolute; right: 31px; bottom: -21px; width: 21px; height: 21px; background: var(--ink); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.cover .bubble i { font-style: normal; color: var(--red); }
+.cover .hearts { position: absolute; z-index: 4; left: 1066px; bottom: 214px; display: flex; gap: 8px; align-items: flex-end; }
+
+/* ── 차례 ── */
+.toc { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 30px; }
+.toc li { display: grid; grid-template-columns: 50px 1fr; align-items: center; padding: 11px 4px; border-bottom: 2px dotted #D9D3C7; font-size: 17px; color: var(--ink); font-weight: 500; }
+.toc .n { font-family: var(--f-px); font-size: 13px; color: var(--ink-3); }
+
+/* 기타 그리드 */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat { text-align: center; padding: 10px 4px; background: var(--card); }
+.stat .v { font-family: var(--f-px); font-size: 34px; line-height: 1.1; }
+.stat .l { font-size: 13px; color: var(--ink); }
+.shops { display: grid; grid-template-columns: repeat(9, 1fr); gap: 14px 10px; }
+.shop { background: var(--card); padding: 6px 4px 8px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.shop img { width: 104px; height: 104px; object-fit: contain; image-rendering: auto; }
+.shop .no { font-family: var(--f-px); font-size: 9px; color: var(--ink-3); }
+.shop b { font-size: 12.5px; line-height: 1.25; }
+.shop small { font-size: 11px; color: var(--ink-3); }
+.shop .noicon { width: 104px; height: 104px; display: grid; place-items: center; font-size: 11px; color: var(--ink-3); background: var(--snow); box-shadow: inset 0 0 0 2px var(--snow-sh); line-height: 1.3; }
+.pal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; }
+.sw span { display: block; height: 62px; box-shadow: 0 0 0 3px var(--ink), 3px 3px 0 3px rgba(39,42,64,.16); }
+.sw b { display: block; font-family: var(--f-title); font-weight: 400; font-size: 17px; margin-top: 8px; line-height: 1.1; }
+.sw code { font-size: 11px; }
+.kit { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 12px; }
+.kit > div { position: relative; background: var(--card); padding: 18px 10px 10px; text-align: center; font-size: 14.5px; color: var(--ink); }
+.kit small { display: block; color: var(--ink-3); font-size: 12px; }
+.keys { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.key { background: var(--card); padding: 12px 14px; }
+.key .k { font-family: var(--f-title); font-size: 19px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.key .k i { font-style: normal; font-family: var(--f-px); font-size: 11px; background: var(--ink); color: var(--paper); padding: 2px 6px; }
+.key p { font-size: 13.5px; margin-top: 3px; line-height: 1.5; }
+.zones { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.zones li { display: grid; grid-template-columns: 70px 1fr; gap: 12px; align-items: center; background: var(--card); padding: 9px 12px; box-shadow: 0 0 0 2px #E2DBCD; }
+.zones .z { font-family: var(--f-px); font-size: 11px; text-align: center; padding: 5px 0; background: var(--navy); color: var(--amber); box-shadow: 0 0 0 2px var(--ink); }
+.zones .z.alt { background: var(--pine); color: #fff; }
+.zones b { font-size: 15.5px; }
+.zones p { font-size: 13.5px; line-height: 1.45; }
+.stamps { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.stamp { background: #fff; padding: 6px 4px 4px; text-align: center; box-shadow: 0 0 0 2px #E6E0D4; }
+.stamp img { width: 100%; max-width: 128px; }
+.stamp small { display: block; font-size: 12px; color: var(--ink-2); }
+.dex { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.mon { display: grid; grid-template-columns: 82px 1fr; gap: 12px; align-items: center; background: var(--card); padding: 10px; }
+.mon .pic { height: 82px; display: flex; align-items: flex-end; justify-content: center; gap: 2px; background: linear-gradient(transparent 70%, var(--snow) 70%); box-shadow: inset 0 0 0 2px #E7E1D5; padding-bottom: 6px; }
+.mon b { font-family: var(--f-title); font-weight: 400; font-size: 18px; display: block; line-height: 1.2; }
+.mon p { font-size: 13px; line-height: 1.5; margin-top: 2px; }
+.envs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.env { background: var(--card); padding: 12px 10px 10px; text-align: center; }
+.env .pic { height: 92px; display: flex; align-items: flex-end; justify-content: center; }
+.env .pic img { max-height: 92px; }
+.env b { display: block; font-size: 14.5px; margin-top: 7px; }
+.env small { display: block; font-size: 12px; color: var(--ink-3); line-height: 1.4; }
+.stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.stage { display: flex; flex-direction: column; }
+.stage .phone .scr { background: none; padding: 0; box-shadow: none; }
+.stage .phone { align-items: flex-start; }
+.stage .when { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
+.stage .when .en { font-size: 11px; color: var(--ink-3); }
+.stage h4 { font-size: 18px; line-height: 1.3; margin: 8px 0 4px; }
+.stage ul.dots { font-size: 12.5px; gap: 3px; }
+.rules { counter-reset: r; list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.rules li { display: grid; grid-template-columns: 30px 1fr; gap: 12px; font-size: 16px; line-height: 1.5; }
+.rules li::before { counter-increment: r; content: counter(r); font-family: var(--f-px); font-size: 12px; display: grid; place-items: center; height: 24px; background: var(--ink); color: var(--paper); }
+.arch { display: grid; gap: 7px; }
+.arch .r { display: grid; gap: 10px; grid-template-columns: repeat(var(--n, 3), 1fr); }
+.node { background: var(--card); padding: 8px 12px; font-size: 12.5px; line-height: 1.45; }
+.node b { display: block; font-family: var(--f-title); font-weight: 400; font-size: 17px; }
+.node code { font-size: 11.5px; }
+.node.dark { background: var(--ink); color: #DCE1EC; }
+.node.dark b { color: var(--amber); }
+.lane { font-family: var(--f-px); font-size: 9px; letter-spacing: .12em; color: var(--red); display: block; }
+.arrow { text-align: center; font-family: var(--f-px); font-size: 10px; color: var(--ink-3); letter-spacing: .1em; line-height: 1; }
+.quests { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.quest { background: var(--card); padding: 13px 16px; display: flex; flex-direction: column; gap: 6px; }
+.quest .qh { display: flex; gap: 10px; align-items: center; }
+.quest .qh .en { font-size: 11px; color: var(--paper); background: var(--pine); padding: 2px 6px; }
+.quest h4 { font-size: 20px; line-height: 1.25; }
+.quest p { font-size: 13.5px; line-height: 1.55; }
+.quest .fix { font-size: 13.5px; background: #F1F5F2; padding: 7px 10px; color: var(--ink); line-height: 1.55; box-shadow: inset 3px 0 0 var(--pine); }
+.lk { background: var(--card); padding: 18px; display: grid; grid-template-columns: 1fr 150px; gap: 18px; align-items: center; }
+.lk h4 { font-size: 24px; margin: 4px 0 6px; }
+.lk .url { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 15px; color: var(--ink); word-break: break-all; }
+.qr { width: 150px; height: 150px; background: #fff; padding: 8px; box-shadow: 0 0 0 3px var(--ink); }
+.qr img, .qr canvas { width: 100% !important; height: 100% !important; }
+.rm { background: var(--card); padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+.rm .lock { font-family: var(--f-px); font-size: 11px; color: var(--ink-3); }
+.rm h4 { font-size: 21px; }
+.rm p { font-size: 14px; line-height: 1.6; }
+.team { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+.member { background: var(--paper); color: var(--ink-2); padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; }
+.member .mh { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: center; }
+.member .pic { height: 66px; display: flex; align-items: flex-end; justify-content: center; background: linear-gradient(transparent 72%, var(--snow) 72%); }
+.member .pic img { width: 42px; image-rendering: pixelated; }
+.member .nm { font-family: var(--f-title); font-size: 26px; color: var(--ink); line-height: 1.1; }
+.member .sid { font-family: var(--f-px); font-size: 12px; letter-spacing: .08em; color: var(--ink-3); margin-top: 4px; }
+.member .rl { align-self: flex-start; font-size: 13px; font-weight: 700; color: var(--navy-d); background: var(--snow); padding: 3px 8px; box-shadow: 0 0 0 2px var(--navy); }
+.member .rl.red { color: var(--red-d); background: #FBE6E0; box-shadow: 0 0 0 2px var(--red); }
+.member ul.dots { font-size: 13.5px; line-height: 1.5; gap: 5px; }
+.member ul.dots li::before { top: .55em; }
+.blank { color: var(--ink-3); border-bottom: 2px dashed #C9C1B3; }
+
+/* 슬라이드별 여백 맞춤 */
+[data-n="2"] .toc li { font-size: 19px; padding: 15px 4px; }
+[data-n="3"] .spec { font-size: 16px; } [data-n="3"] .spec th, [data-n="3"] .spec td { padding: 12px 12px; }
+[data-n="11"] .phone { --ph: 410px; }
+[data-n="19"] .rules li { font-size: 18px; gap: 14px; } [data-n="19"] .rules { gap: 18px; }
+[data-n="20"] .spec { font-size: 18px; } [data-n="20"] .spec th, [data-n="20"] .spec td { padding: 14px 16px; }
+:is([data-n="22"], [data-n="23"]) .quests { gap: 20px; height: 100%; grid-auto-rows: 1fr; }
+:is([data-n="22"], [data-n="23"]) .quest { padding: 18px 20px; gap: 10px; justify-content: center; }
+:is([data-n="22"], [data-n="23"]) .quest h4 { font-size: 24px; }
+:is([data-n="22"], [data-n="23"]) .quest p { font-size: 15.5px; } :is([data-n="22"], [data-n="23"]) .quest .fix { font-size: 15.5px; padding: 10px 12px; }
+[data-n="25"] ul.dots { font-size: 16.5px; gap: 14px; }
+</style>
+</head>
+<body>
+
+<!-- 01 표지 -->
+<section class="slide cover" data-n="1">
+  <canvas class="snow" width="1280" height="720"></canvas>
+  <span class="band"></span>
+  <div class="top"><span>SW융합프로젝트 · 조별 과제</span><span>VER 0.1 BETA · 2026—2027 WINTER</span></div>
+  <div class="label">
+    <span class="tape red" style="left:30px;margin:0;width:64px"></span>
+    <h1>SEOCHON<br>WINTER<br>JOURNAL</h1>
+    <p class="ko">서촌 겨울 스탬프 투어 · 게임 설명서</p>
+    <span class="kind">▶ MOBILE WEB · 17 STAMPS</span>
+  </div>
+  <div class="side">
+    <p>눈 내리는 도트 마을을 걸어 서촌의 카페와 소품샵 17곳을 찾아가고, 가게마다 도장을 찍어 한 권의 겨울 일기장을 채우는 모바일 웹 스탬프 투어입니다.</p>
+    <dl>
+      <dt>GENRE</dt><dd>탐험 · 수집형 스탬프 투어</dd>
+      <dt>PLATFORM</dt><dd>모바일 웹 (세로 화면 390×844 기준)</dd>
+      <dt>PLAYERS</dt><dd>1인 · 20대 골목 산책자</dd>
+      <dt>SAVE</dt><dd>기기 안에 자동 저장</dd>
+    </dl>
+  </div>
+  <div class="ground">
+    <div class="road"></div>
+    <img src="img/spr/hongsalmun.png" alt="" style="left:40px;width:80px;bottom:60px">
+    <img src="img/spr/walker-right.png" alt="" style="left:200px;width:36px">
+    <img src="img/spr/dog.png" alt="" style="left:240px;width:32px;transform:scaleX(-1)">
+    <img src="img/spr/woman-down.png" alt="" style="left:616px;width:44px">
+    <img src="img/spr/kidA-throw.png" alt="" style="left:860px;width:30px">
+    <img src="img/spr/kidC-right.png" alt="" style="left:930px;width:30px;transform:scaleX(-1)">
+    <img src="img/spr/snowman.png" alt="" style="left:1060px;width:40px;bottom:62px">
+    <img src="img/spr/pine.png" alt="" style="left:1180px;width:52px;bottom:70px">
+  </div>
+  <div class="hearts"><img src="img/spr/heart.png" alt="" style="width:26px"><img src="img/spr/heart.png" alt="" style="width:17px;margin-bottom:22px"></div>
+  <img class="hello" src="img/spr/avatar-wave.png" alt="">
+  <img class="hello-dog" src="img/spr/dog-front.png" alt="" style="transform:none">
+</section>
+
+<!-- 차례 -->
+<section class="slide" data-n="2">
+  <div class="plate"><div class="no"><span><small>MENU</small>00</span></div><div class="tt"><span class="en">Select a page</span><h2>차례</h2></div>
+    <div class="deco"><img src="img/spr/avatar-down.png" alt="" width="30"></div></div>
+  <div class="strip"></div>
+  <div class="body">
+    <ol class="toc">
+      <li><span class="n">P.01</span>표지</li><li><span class="n">P.06</span>주요 기능 ① 마을 지도</li><li><span class="n">P.11</span>기술 구조</li>
+      <li><span class="n">P.02</span>프로젝트 소개</li><li><span class="n">P.07</span>주요 기능 ② 매장 카드와 도장 인증</li><li><span class="n">P.12</span>기술적으로 고민한 점</li>
+      <li><span class="n">P.03</span>핵심 컨셉</li><li><span class="n">P.08</span>주요 기능 ③ 윈터 저널</li><li><span class="n">P.13</span>링크</li>
+      <li><span class="n">P.04</span>기획에서 바뀐 점</li><li><span class="n">P.09</span>살아 있는 마을</li><li><span class="n">P.14</span>한계와 향후 계획</li>
+      <li><span class="n">P.05</span>사용자 흐름</li><li><span class="n">P.10</span>지도 디자인 개선 과정</li><li><span class="n">P.15</span>크레딧</li>
+    </ol>
+    <div class="tip pbox memo thin" style="margin-top:30px;max-width:620px"><img src="img/spr/avatar-wave.png" alt=""><p><span class="kick">HOW TO READ</span>이 설명서는 실제 게임 화면과 게임 속 도트 캐릭터로 꾸몄어요. 아래 돌길의 아바타는 지금 몇 쪽째인지 알려 줘요.</p></div>
+  </div>
+</section>
+
+<!-- 02 프로젝트 소개 1 -->
+<section class="slide" data-n="3">
+  <div class="plate"><div class="no"><span><small>PAGE</small>02</span></div><div class="tt"><span class="en">About the game</span><h2>프로젝트 소개</h2><span class="part">1 / 2</span></div>
+    <div class="deco"><img src="img/spr/round-tree.png" alt="" width="40"><img src="img/spr/woman-down.png" alt="" width="30"><img src="img/spr/man-down.png" alt="" width="30"></div></div>
+  <div class="strip"></div>
+  <div class="body">
+    <p class="lead" style="max-width:1080px;font-size:20px"><b>SEOCHON WINTER JOURNAL</b>은 겨울의 서촌 골목을 기록하는 모바일 웹 스탬프 투어입니다. 도트 마을 지도 위에서 서촌의 카페와 소품샵 17곳을 큐레이팅하고, 방문한 순간을 사진 + 한 줄 기록 + 가게마다 다른 도장으로 <span class="mark">나만의 겨울 일기장</span>에 남깁니다.</p>
+    <div class="row" style="margin-top:22px">
+      <table class="spec grow">
+        <tr><th>목적</th><td>감각적인 지도와 스탬프 수집으로 서촌의 작은 가게를 소개하고, 골목을 천천히 걷게 만들기</td></tr>
+        <tr><th>대상</th><td>20대. 귀여운 캐릭터와 게임형 콘텐츠에 익숙하고, 골목 산책과 카페 투어, SNS 인증·공유를 즐기는 사용자</td></tr>
+        <tr><th>기대 효과</th><td>서촌 소상공인 홍보 + 골목 체류 시간 증가 + 완성한 저널을 SNS에 공유하며 생기는 자발적 홍보</td></tr>
+        <tr><th>형태</th><td>앱 설치 없이 주소로 여는 모바일 웹, 세로 화면 우선</td></tr>
+      </table>
+      <div class="col" style="width:400px">
+        <div class="stats">
+          <div class="stat pbox thin"><div class="v" style="color:var(--red)">17</div><div class="l">스탬프 매장</div></div>
+          <div class="stat pbox thin"><div class="v" style="color:var(--navy)">4</div><div class="l">마을 구역</div></div>
+          <div class="stat pbox thin"><div class="v" style="color:var(--pine)">1</div><div class="l">권의 저널</div></div>
+        </div>
+        <div class="tip pbox memo"><span class="tape blue" style="left:22px;margin:0;width:44px;height:14px;top:-8px"></span><img src="img/spr/avatar-wave.png" alt=""><p><span class="kick">GOAL</span>가게를 찾아가 도장 17개를 모두 모으면 완성 페이지가 열리고, 저널 전체를 이미지 한 장으로 저장할 수 있어요.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 프로젝트 소개 2 -->
+<section class="slide" data-n="4">
+  <div class="plate"><div class="no"><span><small>PAGE</small>02</span></div><div class="tt"><span class="en">Stamp shops</span><h2>스탬프를 받을 수 있는 가게 17곳</h2><span class="part">2 / 2</span></div></div>
+  <div class="strip"></div>
+  <div class="body">
+    <p class="small" style="margin-bottom:14px;font-size:15px">번호는 마을 입구에서 북쪽 끝까지 걷는 코스 순서입니다. 지도 위 가게는 모두 <b>그 가게가 파는 물건 모양의 집</b>으로 그렸습니다.</p>
+    <div class="shops">
+      <div class="shop pbox thin"><img src="img/shop/tote-bag-house.png" alt=""><span class="no">NO.01</span><b>원모어백</b><small>문구 소품샵</small></div>
+      <div class="shop pbox thin"><img src="img/shop/hanok-cafe-house.png" alt=""><span class="no">NO.02</span><b>도틀</b><small>카페</small></div>
+      <div class="shop pbox thin"><img src="img/shop/denim-jacket-house.png" alt=""><span class="no">NO.03</span><b>VINTAGE UNIVERSE</b><small>빈티지샵</small></div>
+      <div class="shop pbox thin"><img src="img/shop/cat-face-house.png" alt=""><span class="no">NO.04</span><b>올라이트 서촌점</b><small>문구 소품샵</small></div>
+      <div class="shop pbox thin"><img src="img/shop/llama-house.png" alt=""><span class="no">NO.05</span><b>서촌 파보르</b><small>문구 소품샵</small></div>
+      <div class="shop pbox thin"><div class="noicon">코드로 그린<br>유리 카페</div><span class="no">NO.06</span><b>인왕산 대충유원지</b><small>커피숍</small></div>
+      <div class="shop pbox thin"><img src="img/shop/planner-notebook-house.png" alt=""><span class="no">NO.07</span><b>파피어프로스트</b><small>문구 소품샵</small></div>
+      <div class="shop pbox thin"><img src="img/shop/bread-house.png" alt=""><span class="no">NO.08</span><b>마사마드레</b><small>제과점</small></div>
+      <div class="shop pbox thin"><img src="img/shop/two-tone-cup.png" alt=""><span class="no">NO.09</span><b>KHAKIMOON NUHA</b><small>커피 로스터리</small></div>
+      <div class="shop pbox thin"><img src="img/shop/folding-screen-teapot.png" alt=""><span class="no">NO.10</span><b>풍류</b><small>커피숍</small></div>
+      <div class="shop pbox thin"><img src="img/shop/scone-house.png" alt=""><span class="no">NO.11</span><b>스코프 서촌점</b><small>카페</small></div>
+      <div class="shop pbox thin"><img src="img/shop/curry-jar-house.png" alt=""><span class="no">NO.12</span><b>에코레</b><small>브런치</small></div>
+      <div class="shop pbox thin"><img src="img/shop/strawberry-cake-house.png" alt=""><span class="no">NO.13</span><b>라프레플루트</b><small>디저트</small></div>
+      <div class="shop pbox thin"><img src="img/shop/chicken-bag-house.png" alt=""><span class="no">NO.14</span><b>영광통닭</b><small>음식점</small></div>
+      <div class="shop pbox thin"><img src="img/shop/dumpling-bowl.png" alt=""><span class="no">NO.15</span><b>안덕</b><small>한식</small></div>
+      <div class="shop pbox thin"><img src="img/shop/record-shop-house.png" alt=""><span class="no">NO.16</span><b>스물트론스텔레</b><small>문구 소품샵</small></div>
+      <div class="shop pbox thin"><img src="img/shop/dripper-house.png" alt=""><span class="no">NO.17</span><b>펠트커피 서촌점</b><small>커피숍</small></div>
+      <div class="shop pbox thin" style="background:#FBE6E0;justify-content:center"><img src="img/stamp/16-masa-madre.png" alt="" style="width:80px;height:60px"><b style="margin-top:6px">도장 17개</b><small>모두 모으면 완성</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 핵심 컨셉 1 -->
+<section class="slide" data-n="5">
+  <div class="plate"><div class="no"><span><small>PAGE</small>03</span></div><div class="tt"><span class="en">Core concept</span><h2>핵심 컨셉</h2><span class="part">1 / 2</span></div>
+    <div class="deco"><img src="img/spr/kidB-throw.png" alt="" width="26"><img src="img/spr/kidD-right.png" alt="" width="26" style="transform:scaleX(-1)"></div></div>
+  <div class="strip"></div>
+  <div class="body">
+    <div class="row" style="align-items:center">
+      <div class="col grow">
+        <span class="kick">한 줄 컨셉</span>
+        <h3 style="font-size:42px;line-height:1.2">“도트로 그린 겨울 서촌 일기장”</h3>
+        <p style="font-size:16px;line-height:1.7">눈 내리는 서촌을 여행 일기장에 기록하는 분위기를 화면 전체에 입혔습니다. 지도는 게임 속 겨울 마을이고, 그 위에 열리는 화면은 모두 다이어리를 꾸미는 문구류처럼 생겼습니다. 사용자는 도장책 배낭을 멘 <b>여행자</b> 아바타가 되어 마을을 걷습니다.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,130px);gap:12px">
+        <div class="pbox thin" style="background:var(--snow);padding:12px 6px;text-align:center"><img src="img/spr/pine.png" alt="" style="width:34px"><div style="font-family:var(--f-title);font-size:19px;color:var(--ink)">겨울 마을</div><div class="small">걷고 탐험하는 지도</div></div>
+        <div class="pbox thin" style="background:var(--paper);padding:12px 6px;text-align:center"><img src="img/spr/postcard.png" alt="" style="width:30px;margin:10px 0 12px"><div style="font-family:var(--f-title);font-size:19px;color:var(--ink)">일기장</div><div class="small">기록하고 꾸미는 화면</div></div>
+        <div class="pbox thin" style="background:#FBE6E0;padding:12px 6px;text-align:center"><img src="img/stamp/16-masa-madre.png" alt="" style="width:60px;margin:14px 0 6px"><div style="font-family:var(--f-title);font-size:19px;color:var(--ink)">도장</div><div class="small">모으는 재미</div></div>
+      </div>
+    </div>
+    <div style="margin-top:30px">
+      <h3 class="h3">게임 팔레트</h3>
+      <div class="pal">
+        <div class="sw"><span style="background:#F7F2E8"></span><b>한지</b><code>#F7F2E8</code></div>
+        <div class="sw"><span style="background:#272A40"></span><b>먹</b><code>#272A40</code></div>
+        <div class="sw"><span style="background:#D14B35"></span><b>인주 주홍</b><code>#D14B35</code></div>
+        <div class="sw"><span style="background:#F4B860"></span><b>등불</b><code>#F4B860</code></div>
+        <div class="sw"><span style="background:#3B6655"></span><b>솔</b><code>#3B6655</code></div>
+        <div class="sw"><span style="background:#AFC3DA"></span><b>겨울하늘</b><code>#AFC3DA</code></div>
+        <div class="sw"><span style="background:#43507A"></span><b>남색 표지</b><code>#43507A</code></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 핵심 컨셉 2 -->
+<section class="slide" data-n="6">
+  <div class="plate"><div class="no"><span><small>PAGE</small>03</span></div><div class="tt"><span class="en">Core concept</span><h2>바닥 · 글꼴 · 문구류</h2><span class="part">2 / 2</span></div></div>
+  <div class="strip"></div>
+  <div class="body">
+    <div class="row">
+      <div class="col grow">
+        <h3 class="h3">지도 바닥: 블루 눈밭과 석재 길</h3>
+        <p style="font-size:15px">바닥은 차분한 푸른 눈밭(<code>#E8EFF6</code>), 길은 회베이지 석재(<code>#CECCC3</code>)를 8×4 도트로 엇갈려 쌓았습니다. 명암은 길가 눈둑, 눈더미, 물체 밑에만 덩어리로 넣어 <b>가게보다 바닥이 튀지 않게</b> 했습니다.</p>
+        <div style="height:44px;margin:12px 0 4px;background:var(--road);background-size:44px 22px;box-shadow:0 0 0 3px #A8A59B, 0 -9px 0 0 var(--snow-hi), 0 9px 0 0 var(--snow-hi)"></div>
+      </div>
+      <div class="col grow">
+        <h3 class="h3">글꼴: 전부 도트</h3>
+        <p style="font-size:15px">화면 글(제목, 버튼, 안내)은 <b>Galmuri11</b>, 사용자가 쓴 글(날짜, 한 줄 기록)은 <b>Galmuri14</b>로 나눠 일기장의 인쇄된 글과 손글씨를 구분했습니다. 도트가 번지지 않도록 12·24·36px, 14·28px처럼 정해진 크기만 씁니다.</p>
+        <p class="small">이 설명서는 읽기 편하도록 일반 글꼴을 썼습니다.</p>
+      </div>
+    </div>
+    <div style="margin-top:26px">
+      <h3 class="h3">화면 부품은 문구류</h3>
+      <div class="kit">
+        <div class="pbox thin"><span class="tape red"></span>마스킹테이프<small>제목 장식 · 네 가지 색</small></div>
+        <div class="pbox memo thin" style="background:#FFFBEF"><span class="tape blue"></span>메모 쪽지<small>첫 안내 문구</small></div>
+        <div class="pbox thin"><span class="tape amber"></span>인덱스 카드<small>매장 정보 카드</small></div>
+        <div class="pbox thin"><span class="tape pine"></span>STAMP HERE 칸<small>여권처럼 생긴 도장 칸</small></div>
+        <div class="pbox thin"><span class="tape amber"></span>폴라로이드<small>방문 사진</small></div>
+        <div class="pbox thin"><span class="tape blue"></span>줄 노트<small>한 줄 기록 페이지</small></div>
+        <div class="pbox thin"><span class="tape red"></span>스프링 저널<small>도장 17개가 모이는 책</small></div>
+        <div class="pbox thin"><span class="tape pine"></span>남색 천 표지<small>주홍 고무줄로 묶은 표지</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 기획에서 바뀐 점 -->
+<section class="slide" data-n="7">
+  <div class="plate"><div class="no"><span><small>PAGE</small>04</span></div><div class="tt"><span class="en">Patch notes from the plan</span><h2>기획에서 바뀐 점</h2></div>
+    <div class="deco"><img src="img/spr/signpost.png" alt="" width="42"></div></div>
+  <div class="strip"></div>
+  <div class="body">
+    <p style="font-size:16px;color:var(--ink);margin-bottom:12px">기획서는 <b>로우폴리 3D 캐릭터와 3D 건물</b>을 실제 서촌 지도 위에 올리는 방식이었습니다. 3D 1안을 직접 만들어 본 뒤, 휴대폰에서의 무게와 그림체 일관성 때문에 <span class="mark">2D 도트 마을</span>로 바꿨습니다.</p>
+    <table class="spec" style="font-size:14px">
+      <thead><tr><th>항목</th><th>기획서</th><th>완성본</th><th>바꾼 이유</th></tr></thead>
+      <tr><th>그림 방식</th><td>Three.js(R3F) 3D, Blender 로우폴리</td><td>Canvas2D 도트 그림, 코드로 그린 스프라이트</td><td>3D 라이브러리를 빼서 앱 코드가 약 1.1MB → 261KB, 휴대폰에서 가볍게</td></tr>
+      <tr><th>지도</th><td>서촌 골목을 단순화한 AI 생성 이미지</td><td>직접 설계한 가상 겨울 마을 (4구역)</td><td>실제 지리는 길이 복잡해 가게가 묻힘. 실제 길안내는 네이버지도가 맡음</td></tr>
+      <tr><th>가게 건물</th><td>업종별 3D 건물 3종</td><td>“파는 물건 모양의 집” 16종 + 코드 그림 1종</td><td>그림만 보고 어떤 가게인지 알 수 있게</td></tr>
+      <tr><th>기록 글꼴</th><td>손글씨 폰트</td><td>도트 글꼴 Galmuri11 · 14</td><td>도트 지도와 한 세계처럼 보이게</td></tr>
+      <tr><th>매장 탭</th><td>누르면 바로 이동</td><td>탭 1번 말풍선 → 2번 이동, 꾹 누르면 정보만</td><td>잘못 눌러 엉뚱한 곳으로 걷는 일을 줄임</td></tr>
+      <tr><th>애니메이션</th><td>GSAP 또는 react-spring</td><td>requestAnimationFrame 직접 구현</td><td>도트가 번지지 않게 정수 좌표로 움직이기 위해</td></tr>
+    </table>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;font-size:14px;color:var(--ink)">
+      <span class="chip red">NEW</span>무엇을 하고 싶나요? 추천 · 마을 지도 · 순간이동 · 꾹 눌러 정보 보기 · 마을 사람들(NPC)
+    </div>
+  </div>
+</section>
+
+<!-- 05 사용자 흐름 -->
+<section class="slide" data-n="8">
+  <div class="plate"><div class="no"><span><small>PAGE</small>05</span></div><div class="tt"><span class="en">How to play</span><h2>사용자 흐름</h2><span class="part">1 / 2</span></div>
+    <div class="deco"><img src="img/spr/avatar-up.png" alt="" width="30"></div></div>
+  <div class="strip"></div>
+  <div class="body" style="padding:20px 18px">
+    <p style="font-size:15px;color:var(--ink);margin:0 8px 14px">지도 화면을 떠나지 않고, 필요한 화면이 그 위에 겹쳐 열렸다 닫힙니다. 접속부터 도장 한 개를 받기까지의 한 바퀴입니다.</p>
+    <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:8px;--ph:272px">
+      <figure class="phone"><div class="scr"><img src="img/screen/01-loading.jpg" alt=""></div><figcaption><b>1 접속</b>저널 표지 로딩</figcaption></figure>
+      <figure class="phone"><div class="scr"><img src="img/screen/02-intro.jpg" alt=""></div><figcaption><b>2 인트로</b>아바타가 손 흔들기</figcaption></figure>
+      <figure class="phone"><div class="scr"><img src="img/screen/04-bubble.jpg" alt=""></div><figcaption><b>3 탭 한 번</b>이름 말풍선</figcaption></figure>
+      <figure class="phone"><div class="scr"><img src="img/screen/05-walk.jpg" alt=""></div><figcaption><b>4 한 번 더</b>골목 따라 걷기</figcaption></figure>
+      <figure class="phone"><div class="scr"><img src="img/screen/06-sheet.jpg" alt=""></div><figcaption><b>5 도착</b>매장 카드</figcaption></figure>
+      <figure class="phone"><div class="scr"><img src="img/screen/07-stampform.jpg" alt=""></div><figcaption><b>6 인증</b>사진 + 한 줄</figcaption></figure>
+      <figure class="phone"><div class="scr"><img src="img/screen/08b-stamping.jpg" alt=""></div><figcaption><b>7 도장 쾅</b>저널에 끼우기</figcaption></figure>
+      <figure class="phone"><div class="scr"><img src="img/screen/12-journal-open.jpg" alt=""></div><figcaption><b>8 저널</b>새 도장 확인</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 05 조작법 -->
+<section class="slide" data-n="9">
+  <div class="plate"><div class="no"><span><small>PAGE</small>05</span></div><div class="tt"><span class="en">Controls</span><h2>조작법</h2><span class="part">2 / 2</span></div></div>
+  <div class="strip"></div>
+  <div class="body">
+    <div class="row" style="align-items:flex-start">
+      <div class="keys grow">
+        <div class="key pbox thin"><div class="k"><i>TAP ×1</i>가게 고르기</div><p>가게가 통 튀며 상호명·종류 말풍선. 빈 곳을 누르면 닫힘</p></div>
+        <div class="key pbox thin"><div class="k"><i>TAP ×2</i>찾아가기</div><p>같은 가게나 말풍선을 한 번 더 → 걸어가서 카드·도장</p></div>
+        <div class="key pbox thin"><div class="k"><i>HOLD</i>멀리서 보기</div><p>꾹 누르면 걷지 않고 정보 카드만. 도장은 도착해야 찍힘</p></div>
+        <div class="key pbox thin"><div class="k"><i>DRAG</i>둘러보기</div><p>지도를 끌어 마을 구경. 걷기 시작하면 카메라가 다시 따라감</p></div>
+        <div class="key pbox thin"><div class="k"><i>PINCH</i>확대·축소</div><p>두 손가락(PC는 휠)으로 2배부터 단계별 정수 배율</p></div>
+        <div class="key pbox thin"><div class="k"><i>WARP</i>순간이동</div><p>걷는 중 나타나는 버튼으로 남은 길을 건너뛰고 바로 도착</p></div>
+      </div>
+      <div class="row" style="gap:18px;--ph:380px">
+        <figure class="phone"><div class="scr"><img src="img/screen/04-bubble.jpg" alt=""></div><figcaption><b>TAP ×1</b>가게 위 말풍선</figcaption></figure>
+        <figure class="phone"><div class="scr"><img src="img/screen/05-walk.jpg" alt=""></div><figcaption><b>WARP</b>오른쪽 아래 순간이동 버튼</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 마을 지도 1 -->
+<section class="slide" data-n="10">
+  <div class="plate"><div class="no"><span><small>PAGE</small>06</span></div><div class="tt"><span class="en">Feature 01 · Village map</span><h2>주요 기능 ① 마을 지도</h2><span class="part">1 / 2</span></div>
+    <div class="deco"><img src="img/spr/festive-lamp.png" alt="" width="20"><img src="img/spr/walker-down.png" alt="" width="28"><img src="img/spr/dog-front.png" alt="" width="22"></div></div>
+  <div class="strip"></div>
+  <div class="body" style="padding:18px 24px">
+    <div class="row" style="gap:26px">
+      <div style="width:206px;flex:none;height:478px;overflow:hidden;background:var(--snow);box-shadow:0 0 0 3px var(--ink),4px 4px 0 rgba(39,42,64,.2)"><img src="img/screen/village.png" alt="" style="width:206px;height:auto;margin-top:-14px"></div>
+      <div class="col grow" style="gap:12px">
+        <p style="font-size:16px;color:var(--ink);line-height:1.65">서촌을 모티프로 직접 설계한 <b>겨울 RPG 마을</b>입니다. 실제 지리를 재현하지 않고, 남쪽 입구에서 북쪽 연못까지 큰길 하나를 따라 올라가며 구역마다 짧은 골목에 가게가 모여 있습니다.</p>
+        <ol class="zones">
+          <li><span class="z alt">N</span><div><b>북쪽 끝 · 연못 쉼터</b><p>펠트커피가 큰길 끝을 막아 서고, 얼음 연못과 벤치</p></div></li>
+          <li><span class="z">ZONE 4</span><div><b>마을 안쪽 거리</b><p>스물트론스텔레 · 영광통닭 · 안덕</p></div></li>
+          <li><span class="z">ZONE 3</span><div><b>겨울 카페 골목</b><p>스코프 · 풍류 · 에코레 · 라프레플루트, 풍류 옆 야외 테라스</p></div></li>
+          <li><span class="z">ZONE 2</span><div><b>카페 광장</b><p>파피어프로스트 · 대충유원지 · 마사마드레 · 카키문, 크리스마스 트리 광장</p></div></li>
+          <li><span class="z">ZONE 1</span><div><b>마을 입구 · 소품 거리</b><p>원모어백 · 도틀 · 빈티지 유니버스 · 올라이트 · 파보르, 서쪽 놀이터</p></div></li>
+          <li><span class="z alt">S</span><div><b>마을 입구 (출발점)</b><p>울타리·가로등·이정표, 남동쪽 경복궁역 · 남서쪽 사직단 홍살문</p></div></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 마을 지도 2 -->
+<section class="slide" data-n="11">
+  <div class="plate"><div class="no"><span><small>PAGE</small>06</span></div><div class="tt"><span class="en">Feature 01 · Village map</span><h2>지도 화면과 길찾기</h2><span class="part">2 / 2</span></div></div>
+  <div class="strip"></div>
+  <div class="body">
+    <div class="row" style="gap:28px">
+      <div class="row" style="gap:16px;--ph:340px">
+        <figure class="phone"><div class="scr"><img src="img/screen/03-map.jpg" alt=""></div><figcaption><b>메인 지도</b>날짜·도장 수·저널 버튼</figcaption></figure>
+        <figure class="phone"><div class="scr"><img src="img/screen/14-papermap.jpg" alt=""></div><figcaption><b>마을 지도</b>번호 핀과 목록</figcaption></figure>
+        <figure class="phone"><div class="scr"><img src="img/screen/15-mood.jpg" alt=""></div><figcaption><b>무엇을 하고 싶나요?</b>식사·디저트·산책 추천</figcaption></figure>
+      </div>
+      <div class="col grow" style="gap:16px">
+        <div><h3 class="h3">카메라와 걷기</h3>
+          <ul class="dots" style="font-size:14.5px">
+            <li>아바타를 화면 가운데보다 조금 아래에 두어 앞으로 갈 북쪽이 더 보임</li>
+            <li>교차로·가게 입구로 이어진 길 그래프에서 가장 짧은 길로 걷고, 먼 가게도 3.2초 안에 도착</li>
+            <li>고른 가게가 머리말·버튼에 가리면 카메라가 살짝 옮겨 줌</li>
+          </ul></div>
+        <div class="tip pbox memo thin"><img src="img/spr/avatar-right0.png" alt=""><p><span class="kick">TIP</span>지도 위치는 실제 서촌과 달라요. 실제 길은 매장 카드의 <b>네이버지도에서 보기</b>로 안내해요.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 매장 카드 -->
+<section class="slide" data-n="12">
+  <div class="plate"><div class="no"><span><small>PAGE</small>07</span></div><div class="tt"><span class="en">Feature 02 · Store card</span><h2>주요 기능 ② 매장 카드</h2><span class="part">1 / 3</span></div>
+    <div class="deco"><img src="img/spr/cafe-sign.png" alt="" width="30"></div></div>
+  <div class="strip"></div>
+  <div class="body">
+    <div class="row" style="gap:32px;align-items:center">
+      <figure class="phone" style="--ph:440px"><div class="scr"><img src="img/screen/06-sheet.jpg" alt=""></div></figure>
+      <div class="col grow" style="gap:18px">
+        <p class="lead">가게 앞에 도착하면 <b>인덱스 카드 모양의 매장 카드</b>가 화면 가운데에서 펼쳐지고 지도는 살짝 어두워집니다. 아래쪽 STAMP HERE 칸이 비어 있으면 도장을 찍을 수 있고, 이미 찍었다면 색 도장과 방문 기록이 보입니다.</p>
+        <table class="spec">
+          <tr><th>머리</th><td>코스 번호 · 업종 칩 · 가게 이름(한·영)</td></tr>
+          <tr><th>소개</th><td>가게를 한 줄로 소개하는 문장</td></tr>
+          <tr><th>정보</th><td>주소 · 운영시간 · 네이버지도 · 인스타그램/공식 사이트</td></tr>
+          <tr><th>도장 칸</th><td>회색 안내 도장(빈 칸) → 가게 색 도장(찍은 칸)</td></tr>
+        </table>
+        <div class="tip pbox memo thin"><img src="img/spr/avatar-left1.png" alt=""><p><span class="kick">RULE</span>꾹 눌러 멀리서 본 카드에서는 도장을 찍을 수 없어요. 칸에 <b>“가서 도장 찍기 →”</b>가 뜨고, 누르면 그 가게로 걸어갑니다.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 도장 인증 -->
+<section class="slide" data-n="13">
+  <div class="plate"><div class="no"><span><small>PAGE</small>07</span></div><div class="tt"><span class="en">Feature 02 · Stamp</span><h2>도장 인증 3단계</h2><span class="part">2 / 3</span></div></div>
+  <div class="strip"></div>
+  <div class="body">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;--ph:390px">
+      <figure class="phone"><div class="scr"><img src="img/screen/07-stampform.jpg" alt=""></div><figcaption><b>① 사진 + 한 줄 기록</b>휴대폰 카메라로 바로 찍거나 앨범에서 고르고, 40자까지 기록</figcaption></figure>
+      <figure class="phone"><div class="scr"><img src="img/screen/08b-stamping.jpg" alt=""></div><figcaption><b>② 도장 쾅</b>도장이 위에서 내려와 찍히고, 안드로이드 휴대폰은 짧게 진동</figcaption></figure>
+      <figure class="phone"><div class="scr"><img src="img/screen/10-map-demo7.jpg" alt=""></div><figcaption><b>③ 엽서 부착</b>카드를 닫으면 건물 벽에 엽서가 붙어 반짝이고, 머리말 칸이 채워짐</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 07 도장 그림 -->
+<section class="slide" data-n="14">
+  <div class="plate"><div class="no"><span><small>PAGE</small>07</span></div><div class="tt"><span class="en">Feature 02 · Stamp art</span><h2>가게마다 다른 도장</h2><span class="part">3 / 3</span></div></div>
+  <div class="strip"></div>
+  <div class="body" style="padding:20px 26px">
+    <p style="font-size:15px;color:var(--ink);margin-bottom:12px">도장 17개는 각 가게의 간판과 파는 물건을 본떠 그렸습니다. 같은 그림을 회색 안내용과 가게 색 완성용 두 벌로 준비해, 찍는 순간 색만 바뀝니다.</p>
+    <div class="stamps">
+      <div class="stamp"><img src="img/stamp/01-onemorebag.png" alt=""><small>원모어백</small></div>
+      <div class="stamp"><img src="img/stamp/02-dotle.png" alt=""><small>도틀</small></div>
+      <div class="stamp"><img src="img/stamp/03-vintage-universe.png" alt=""><small>빈티지 유니버스</small></div>
+      <div class="stamp"><img src="img/stamp/04-allwrite.png" alt=""><small>올라이트</small></div>
+      <div class="stamp"><img src="img/stamp/05-favor.png" alt=""><small>파보르</small></div>
+      <div class="stamp"><img src="img/stamp/06-inwangsan-daechung.png" alt=""><small>대충유원지</small></div>
+      <div class="stamp"><img src="img/stamp/15-papier-prost.png" alt=""><small>파피어프로스트</small></div>
+      <div class="stamp"><img src="img/stamp/16-masa-madre.png" alt=""><small>마사마드레</small></div>
+      <div class="stamp"><img src="img/stamp/08-khakimoon-nuha.png" alt=""><small>카키문 누하</small></div>
+      <div class="stamp"><img src="img/stamp/07-pungryu.png" alt=""><small>풍류</small></div>
+      <div class="stamp"><img src="img/stamp/09-scope-seochon.png" alt=""><small>스코프</small></div>
+      <div class="stamp"><img src="img/stamp/10-ecore.png" alt=""><small>에코레</small></div>
+      <div class="stamp"><img src="img/stamp/11-lapreflute.png" alt=""><small>라프레플루트</small></div>
+      <div class="stamp"><img src="img/stamp/12-yeonggwang-chicken.png" alt=""><small>영광통닭</small></div>
+      <div class="stamp"><img src="img/stamp/13-andeok.png" alt=""><small>안덕</small></div>
+      <div class="stamp"><img src="img/stamp/14-smultronstalle.png" alt=""><small>스물트론스텔레</small></div>
+      <div class="stamp"><img src="img/stamp/17-felt-coffee.png" alt=""><small>펠트커피</small></div>
+      <div class="stamp" style="display:grid;place-items:center;background:var(--snow)"><img src="img/spr/avatar-wave.png" alt="" style="width:40px"><small>17 / 17</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- 08 윈터 저널 -->
+<section class="slide" data-n="15">
+  <div class="plate"><div class="no"><span><small>PAGE</small>08</span></div><div class="tt"><span class="en">Feature 03 · Winter journal</span><h2>주요 기능 ③ 윈터 저널 (스탬프북)</h2></div>
+    <div class="deco"><img src="img/spr/gift.png" alt="" width="24"><img src="img/spr/kidC-down.png" alt="" width="26"></div></div>
+  <div class="strip"></div>
+  <div class="body" style="padding:20px 26px">
+    <div class="row" style="gap:24px">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;--ph:390px">
+        <figure class="phone"><div class="scr"><img src="img/screen/12-journal-open.jpg" alt=""></div><figcaption><b>스탬프북</b>2열 도장 17칸 (7개)</figcaption></figure>
+        <figure class="phone"><div class="scr"><img src="img/screen/17-journal-full.jpg" alt=""></div><figcaption><b>모두 모으면</b>17칸이 가득</figcaption></figure>
+        <figure class="phone"><div class="scr"><img src="img/screen/13-journal-page.jpg" alt=""></div><figcaption><b>기록 페이지</b>폴라로이드 + 한 줄</figcaption></figure>
+        <figure class="phone"><div class="scr"><img src="img/screen/18-complete.jpg" alt=""></div><figcaption><b>완성 페이지</b>17개를 모두 모으면</figcaption></figure>
+      </div>
+      <div class="col grow" style="gap:12px">
+        <div><h3 class="h3" style="font-size:20px;margin-bottom:4px">찍은 칸</h3><p style="font-size:14px">누르면 그날의 사진과 한 줄 기록이 일기장 한 페이지처럼 펼쳐지고, 나중에 고칠 수 있습니다.</p></div>
+        <div><h3 class="h3" style="font-size:20px;margin-bottom:4px">빈 칸</h3><p style="font-size:14px">흐린 회색 도장. 누르면 지도에서 그 가게 앞으로 바로 이동합니다.</p></div>
+        <div><h3 class="h3" style="font-size:20px;margin-bottom:4px">새 도장</h3><p style="font-size:14px">저널을 <b>처음 펼칠 때 한 번만</b> 쾅 찍히며 나타납니다.</p></div>
+        <div class="tip pbox memo thin" style="grid-template-columns:40px 1fr;padding:10px 12px"><img src="img/spr/avatar-wave.png" alt="" style="width:36px"><p style="font-size:13.5px"><span class="kick">REWARD</span>17칸을 채우면 전구가 걸린 완성 페이지, 저널을 <b>이미지 한 장으로 저장</b>해 SNS 공유</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 살아 있는 마을 1 -->
+<section class="slide" data-n="16">
+  <div class="plate"><div class="no"><span><small>PAGE</small>09</span></div><div class="tt"><span class="en">A living village</span><h2>살아 있는 마을 · 마을 사람들 도감</h2><span class="part">1 / 2</span></div>
+    <div class="deco"><img src="img/spr/cat-sit.png" alt="" width="28"><img src="img/spr/magpie.png" alt="" width="22"></div></div>
+  <div class="strip"></div>
+  <div class="body" style="padding:18px 24px">
+    <p style="font-size:15px;color:var(--ink);margin-bottom:12px">모두 같은 그림체에 색만 바꿔 그렸고, 단순한 동작을 반복할 뿐 누를 수는 없습니다. <b>길과 가게를 피한 눈밭</b>에만 두어 탐험을 방해하지 않습니다.</p>
+    <div class="dex">
+      <div class="mon pbox thin"><div class="pic"><img src="img/spr/avatar-down.png" alt="" width="38"></div><div><span class="chip red">PLAYER</span><b>여행자 (나)</b><p>주홍 니트 모자, 줄무늬 목도리, 도장책 배낭. 진한 외곽선으로 눈에 띄게</p></div></div>
+      <div class="mon pbox thin"><div class="pic"><img src="img/spr/kidA-throw.png" alt="" width="26"><img src="img/spr/kidB-right.png" alt="" width="26" style="transform:scaleX(-1)"></div><div><b>눈싸움 아이들</b><p>서쪽 공터에서 번갈아 눈덩이를 던짐</p></div></div>
+      <div class="mon pbox thin"><div class="pic"><img src="img/spr/kidC-throw.png" alt="" width="24"><img src="img/spr/snowman.png" alt="" width="28"></div><div><b>눈사람 만드는 아이들</b><p>눈사람을 토닥토닥 다듬는 중</p></div></div>
+      <div class="mon pbox thin"><div class="pic"><img src="img/spr/slide.png" alt="" width="68"></div><div><b>놀이터 친구들</b><p>미끄럼틀·시소·그네를 번갈아 타는 아이 여섯</p></div></div>
+      <div class="mon pbox thin"><div class="pic"><img src="img/spr/angel.png" alt="" width="52"></div><div><b>눈천사 아이</b><p>트리 광장 뒤 눈밭에 누워 팔다리를 휘저음</p></div></div>
+      <div class="mon pbox thin"><div class="pic"><img src="img/spr/woman-right.png" alt="" width="26"><img src="img/spr/heart.png" alt="" width="11" style="margin-bottom:44px"><img src="img/spr/man-right.png" alt="" width="26" style="transform:scaleX(-1)"></div><div><b>트리 앞 커플</b><p>크리스마스 트리를 보며 가끔 하트</p></div></div>
+      <div class="mon pbox thin"><div class="pic"><img src="img/spr/walker-right.png" alt="" width="28"><img src="img/spr/dog.png" alt="" width="26" style="transform:scaleX(-1)"></div><div><b>강아지 산책</b><p>천천히 오가는 산책, 강아지에게 끌려가는 주인도</p></div></div>
+      <div class="mon pbox thin"><div class="pic"><img src="img/spr/cat.png" alt="" width="38"></div><div><b>치즈 고양이</b><p>마사마드레 옆을 어슬렁, 끝에서 앉아 꼬리 흔들기</p></div></div>
+      <div class="mon pbox thin"><div class="pic"><img src="img/spr/table.png" alt="" width="66"><img src="img/spr/magpie.png" alt="" width="20" style="margin-left:-54px;margin-bottom:26px"></div><div><b>까치</b><p>풍류 옆 야외 탁자 위에서 쪼고, 깡충 돌아섬</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 살아 있는 마을 2 -->
+<section class="slide" data-n="17">
+  <div class="plate"><div class="no"><span><small>PAGE</small>09</span></div><div class="tt"><span class="en">A living village</span><h2>마을 풍경</h2><span class="part">2 / 2</span></div></div>
+  <div class="strip"></div>
+  <div class="body" style="padding:20px 26px">
+    <div class="envs">
+      <div class="env pbox thin"><div class="pic"><img src="img/spr/plaza-tree.png" alt="" width="62"></div><b>크리스마스 트리 광장</b><small>정방형 석재와 트리 둘레 팔각 띠</small></div>
+      <div class="env pbox thin"><div class="pic"><img src="img/spr/festive-lamp.png" alt="" width="38"></div><b>전구 줄과 가랜드 가로등</b><small>광장·큰길·모퉁이의 불빛</small></div>
+      <div class="env pbox thin"><div class="pic"><img src="img/spr/hanok.png" alt="" width="120"></div><b>서촌 한옥</b><small>누를 수 없는 배경 주택, 가게보다 옅게</small></div>
+      <div class="env pbox thin"><div class="pic"><img src="img/spr/brick.png" alt="" width="62"></div><b>붉은 벽돌 다세대</b><small>서촌 골목의 흔한 풍경</small></div>
+      <div class="env pbox thin"><div class="pic"><img src="img/spr/subway.png" alt="" width="92"></div><b>경복궁역 (3호선)</b><small>남동쪽 마을 밖 방향 표시</small></div>
+      <div class="env pbox thin"><div class="pic"><img src="img/spr/hongsalmun.png" alt="" width="70"></div><b>사직단 홍살문</b><small>남서쪽 방향 표시, 남색 현판</small></div>
+      <div class="env pbox thin"><div class="pic"><img src="img/spr/bench.png" alt="" width="82"></div><b>연못가 벤치</b><small>북쪽 끝 쉼터, 발자국 길</small></div>
+      <div class="env pbox thin"><div class="pic"><img src="img/spr/swing.png" alt="" width="100"></div><b>놀이터</b><small>녹은 눈 웅덩이와 아이 발자국</small></div>
+    </div>
+    <div class="row" style="margin-top:18px;align-items:center">
+      <ul class="dots grow" style="font-size:14.5px;grid-template-columns:1fr 1fr;gap:6px 20px">
+        <li>화면 위로 1~2도트 눈송이가 천천히 내림</li>
+        <li>NPC가 걸은 자리엔 발자국, 놀이터엔 녹은 눈 웅덩이</li>
+        <li>경계석 위 얇은 적설, 모서리 눈더미, 막다른 길 끝은 눈에 묻힘</li>
+        <li>지붕 위 눈과 은은한 창문 불빛</li>
+      </ul>
+      <div class="tip pbox memo thin" style="width:360px"><img src="img/spr/kidD-down.png" alt="" style="width:34px"><p style="font-size:13.5px"><span class="kick">ACCESSIBILITY</span>휴대폰의 <b>동작 줄이기</b>를 켜면 눈송이와 사람들의 움직임이 멈춰요.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Before/After -->
+<section class="slide" data-n="18">
+  <div class="plate"><div class="no"><span><small>PAGE</small>10</span></div><div class="tt"><span class="en">Before / After</span><h2>지도 디자인 개선 과정</h2><span class="part">1 / 2</span></div>
+    <div class="deco"><img src="img/spr/snowman.png" alt="" width="28"><img src="img/spr/kidB-throw.png" alt="" width="24"></div></div>
+  <div class="strip"></div>
+  <div class="body" style="padding:16px 26px">
+    <p style="font-size:14px;color:var(--ink);margin-bottom:10px">같은 조건(도장 7개, 첫 화면)에서 각 시점의 버전을 실제로 실행해 찍은 화면입니다.</p>
+    <div class="stages" style="--ph:318px">
+      <div class="stage"><figure class="phone"><div class="scr"><img src="img/screen/before-a.jpg" alt=""></div></figure><div class="when"><span class="chip">STAGE 1</span><span class="en">11.20</span></div><h4>실제 서촌 길 위의 도트 마을</h4><ul class="dots"><li>OpenStreetMap 실제 도로 그대로</li><li>가게가 작고 배경에 묻힘</li></ul></div>
+      <div class="stage"><figure class="phone"><div class="scr"><img src="img/screen/before-b.jpg" alt=""></div></figure><div class="when"><span class="chip">STAGE 2</span><span class="en">11.25</span></div><h4>가게 중심의 작은 겨울 마을</h4><ul class="dots"><li>가상 마을로 재설계, 물건 모양 집</li><li>길이 단조롭고 눈밭이 비어 보임</li></ul></div>
+      <div class="stage"><figure class="phone"><div class="scr"><img src="img/screen/before-c.jpg" alt=""></div></figure><div class="when"><span class="chip">STAGE 3</span><span class="en">11.30</span></div><h4>바닥 리디자인과 마을 사람들</h4><ul class="dots"><li>불규칙한 길, 주택·놀이터·NPC</li><li>길 색이 따뜻해 가게와 경쟁함</li></ul></div>
+      <div class="stage"><figure class="phone"><div class="scr"><img src="img/screen/10-map-demo7.jpg" alt=""></div></figure><div class="when"><span class="chip red">NOW</span><span class="en">12.01</span></div><h4>통합 포장과 회베이지 석재</h4><ul class="dots"><li>8×4 석재, 경계석과 쌓인 눈</li><li>가게별 진입로, 전구 줄, 역·사직단</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 원칙 -->
+<section class="slide" data-n="19">
+  <div class="plate"><div class="no"><span><small>PAGE</small>10</span></div><div class="tt"><span class="en">Before / After</span><h2>고치면서 세운 원칙</h2><span class="part">2 / 2</span></div></div>
+  <div class="strip"></div>
+  <div class="body">
+    <div class="row" style="gap:34px;align-items:center">
+      <div class="row" style="gap:12px;--ph:400px;align-items:center">
+        <figure class="phone"><div class="scr"><img src="img/screen/before-a.jpg" alt=""></div><figcaption><b>BEFORE</b>11.20</figcaption></figure>
+        <span style="font-family:var(--f-px);color:var(--red);font-size:20px">▶</span>
+        <figure class="phone now"><div class="scr"><img src="img/screen/10-map-demo7.jpg" alt=""></div><figcaption><b>AFTER</b>12.01</figcaption></figure>
+      </div>
+      <ol class="rules grow">
+        <li><span><b>가게가 주인공</b> 배경은 가게보다 진하거나 복잡하지 않게, 시선 순서는 가게 → 아바타 → 길 → 나무·소품 → 바닥</span></li>
+        <li><span><b>길은 단순하게</b> 가로·세로 직선, 큰길 하나가 남북을 관통하고 의미 없는 막다른 길은 만들지 않음</span></li>
+        <li><span><b>여백을 남긴다</b> 빈 곳을 오브제로 메우지 않고, 나무는 2~5그루씩 숲 가장자리에만</span></li>
+        <li><span><b>명암은 덩어리로</b> 눈밭의 그림자는 길가·눈더미·물체 밑에만</span></li>
+        <li><span><b>고친 뒤엔 검수</b> 개발 콘솔 경고와 375·390·430px 화면으로 확인</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- 11 기술 구조 1 -->
+<section class="slide" data-n="20">
+  <div class="plate"><div class="no"><span><small>PAGE</small>11</span></div><div class="tt"><span class="en">System architecture</span><h2>기술 구조</h2><span class="part">1 / 2</span></div>
+    <div class="deco"><img src="img/spr/lamp.png" alt="" width="16"></div></div>
+  <div class="strip"></div>
+  <div class="body">
+    <table class="spec" style="font-size:16px">
+      <thead><tr><th>영역</th><th>기술</th><th>역할</th></tr></thead>
+      <tr><th>화면</th><td>React 18 + Vite 5</td><td>세로 모바일 우선 화면, 겹쳐 열리는 카드·저널 전환</td></tr>
+      <tr><th>지도 렌더</th><td>Canvas2D</td><td>정수 배율 도트 렌더링, 1칸 = 16px, 카메라·터치·확대</td></tr>
+      <tr><th>상태</th><td>zustand</td><td>단계(인트로·지도), 도장, 걷는 목표, 열린 카드·저널</td></tr>
+      <tr><th>저장</th><td>IndexedDB</td><td>도장·사진·기록을 기기 안에 저장, 실패하면 메모리로 대체</td></tr>
+      <tr><th>글꼴</th><td>Galmuri11 · Galmuri14 (OFL)</td><td>전부 도트 글꼴</td></tr>
+      <tr><th>사진</th><td><code>&lt;input type="file" accept="image/*" capture&gt;</code></td><td>앱 설치 없이 휴대폰 카메라 호출</td></tr>
+      <tr><th>배포</th><td>Vercel (GitHub main 자동 배포)</td><td>HTTPS 주소 (카메라 권한에 필요)</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 11 기술 구조 2 -->
+<section class="slide" data-n="21">
+  <div class="plate"><div class="no"><span><small>PAGE</small>11</span></div><div class="tt"><span class="en">System architecture</span><h2>데이터가 화면이 되기까지</h2><span class="part">2 / 2</span></div></div>
+  <div class="strip"></div>
+  <div class="body" style="padding:16px 24px">
+    <div class="arch">
+      <div class="r">
+        <div class="node pbox thin"><span class="lane">DATA</span><b>매장 정보</b><code>stores.js</code> 이름·주소·운영시간·링크·실제 위경도</div>
+        <div class="node pbox thin"><span class="lane">DATA</span><b>마을 설계도</b><code>villageLayout.js</code> 길·광장·가게 문·주택·나무·NPC 자리</div>
+        <div class="node pbox thin"><span class="lane">DATA</span><b>도장 그림</b><code>stampArt.js</code> 매장 ↔ 도장 이미지(안내/색)</div>
+      </div>
+      <div class="arrow">▼ 자동 변환 ▼</div>
+      <div class="r">
+        <div class="node pbox thin"><span class="lane">BUILD</span><b>길 그래프</b><code>layout.js</code> 교차로·진입점 분할, <code>map.js</code> 다익스트라</div>
+        <div class="node pbox thin"><span class="lane">BUILD</span><b>바닥 한 장</b><code>ground.js</code> 설원→포장→석재→경계석→눈, 736×1920 한 장</div>
+        <div class="node pbox thin"><span class="lane">BUILD</span><b>물체 배치</b><code>world.js</code> + <code>sprites.js</code> 코드 그림, 겹침 검사</div>
+      </div>
+      <div class="arrow">▼ 매 프레임 ▼</div>
+      <div class="r" style="--n:1"><div class="node dark pbox ink thin"><span class="lane" style="color:var(--sky)">RENDER</span><b>PixelMap.jsx</b>바닥 위에 보이는 물체만 y 순서로 그림 · 카메라 추적 · 탭·꾹·드래그·핀치 · 걷기 · 눈송이 · 엽서 연출</div></div>
+      <div class="arrow">▲ 상태 공유 (zustand store.js) ▼</div>
+      <div class="r">
+        <div class="node pbox thin"><span class="lane">UI</span><b>Hud · PaperMap · MoodPicker</b>머리말, 마을 지도, 추천</div>
+        <div class="node pbox thin"><span class="lane">UI</span><b>StoreSheet · StampScreen</b>매장 카드, 도장 인증</div>
+        <div class="node pbox thin"><span class="lane">UI</span><b>Journal</b>스탬프북, 기록, 완성, 공유 이미지</div>
+      </div>
+      <div class="arrow">▼ 저장 ▼</div>
+      <div class="r" style="--n:1"><div class="node pbox thin" style="background:var(--snow)"><span class="lane">SAVE</span><b>lib/db.js</b>IndexedDB 저장 창구. Firebase로 바꿀 때 이 파일만 고치면 되도록 한곳에 모음</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 고민한 점 1 -->
+<section class="slide" data-n="22">
+  <div class="plate"><div class="no"><span><small>PAGE</small>12</span></div><div class="tt"><span class="en">Boss fights</span><h2>기술적으로 고민한 점</h2><span class="part">1 / 2</span></div>
+    <div class="deco"><img src="img/spr/kidA-down.png" alt="" width="24"><img src="img/spr/kidB-down.png" alt="" width="24"></div></div>
+  <div class="strip"></div>
+  <div class="body">
+    <div class="quests">
+      <div class="quest pbox thin"><div class="qh"><span class="en">Q.01</span><h4>도트가 번지지 않게</h4></div><p>브라우저는 그림을 늘릴 때 부드럽게 보간해 도트가 흐려지고, 휴대폰마다 화면 배율도 다릅니다.</p><p class="fix">확대는 항상 정수 배율, 좌표는 정수로 반올림, 보간은 끔. 큰 가게 원본은 “원본 11.25px = 지도 1도트”로 미리 여러 단계 줄여 씀</p></div>
+      <div class="quest pbox thin"><div class="qh"><span class="en">Q.02</span><h4>휴대폰에서도 부드럽게</h4></div><p>눈밭·석재·경계석·눈을 매 프레임 그리면 휴대폰이 버거워합니다.</p><p class="fix">바닥은 처음 한 번만 큰 캔버스 한 장에 그리고, 매 프레임엔 보이는 물체만 y 순서로. 3D를 빼서 코드도 약 1.1MB → 261KB</p></div>
+      <div class="quest pbox thin"><div class="qh"><span class="en">Q.03</span><h4>길 따라 걷기</h4></div><p>아바타는 골목으로만 걸어야 하는데, 경로를 가게마다 손으로 정할 수는 없습니다.</p><p class="fix">마을 설계도에서 길 그래프를 자동으로 만들고 다익스트라로 최단 경로. 속도를 거리와 함께 늘려 어디든 3.2초 안에 도착</p></div>
+      <div class="quest pbox thin"><div class="qh"><span class="en">Q.04</span><h4>매번 같은 마을</h4></div><p>석재 색 변주나 마모를 무작위로 넣으면 새로고침마다 마을이 달라집니다.</p><p class="fix">고정 씨앗(<code>MAP_SEED</code>)과 좌표 해시로 “정해진 무작위”. 자연스럽지만 늘 같은 마을</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 고민한 점 2 -->
+<section class="slide" data-n="23">
+  <div class="plate"><div class="no"><span><small>PAGE</small>12</span></div><div class="tt"><span class="en">Boss fights</span><h2>기술적으로 고민한 점</h2><span class="part">2 / 2</span></div></div>
+  <div class="strip"></div>
+  <div class="body">
+    <div class="quests">
+      <div class="quest pbox thin"><div class="qh"><span class="en">Q.05</span><h4>배치 실수 자동 검사</h4></div><p>나무가 가게 문을 가리거나 걷는 길이 포장 밖으로 나가는 실수는 눈으로 찾기 어렵습니다.</p><p class="fix">가리는 나무는 자동 제외, 겹침·포장 밖 경로는 개발 콘솔 <code>[world]</code> <code>[ground]</code> 경고. <code>?debug=doors</code>로 출입문 확인</p></div>
+      <div class="quest pbox thin"><div class="qh"><span class="en">Q.06</span><h4>잘못 누르지 않는 터치</h4></div><p>작은 화면에서 가게를 스치기만 해도 먼 곳으로 걸어가 버리면 답답합니다.</p><p class="fix">탭 1번 말풍선, 2번 이동, 꾹은 정보만. 버튼은 44px 이상, 가려진 가게는 카메라가 안전 영역으로 옮김</p></div>
+      <div class="quest pbox thin"><div class="qh"><span class="en">Q.07</span><h4>저장이 실패해도 멈추지 않게</h4></div><p>사생활 보호 모드나 미리보기 창에서는 IndexedDB가 막힐 수 있습니다.</p><p class="fix">저장은 모두 <code>try/catch</code>, 실패하면 메모리에 보관. 미리보기(iframe) 안에선 막힌 다운로드·공유 버튼을 숨김</p></div>
+      <div class="quest pbox thin"><div class="qh"><span class="en">Q.08</span><h4>실제 기기 테스트</h4></div><p>휴대폰 카메라 호출은 HTTPS 주소에서만 안정적으로 동작합니다.</p><p class="fix">GitHub main에 올리면 Vercel이 자동 배포 → HTTPS로 바로 실기기 테스트. 발표용 <code>?demo=7</code> 주소</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 링크 -->
+<section class="slide" data-n="24">
+  <div class="plate"><div class="no"><span><small>PAGE</small>13</span></div><div class="tt"><span class="en">Start the game</span><h2>링크</h2></div>
+    <div class="deco"><img src="img/spr/avatar-right2.png" alt="" width="30"></div></div>
+  <div class="strip"></div>
+  <div class="body">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px">
+      <div class="lk pbox thin"><div><span class="kick">PLAY</span><h4>게임 시작하기</h4><div class="url">https://stamptour-cyan.vercel.app</div><p class="small" style="margin-top:8px">휴대폰으로 QR을 찍으면 바로 열립니다.</p></div><div class="qr" data-qr="https://stamptour-cyan.vercel.app"></div></div>
+      <div class="lk pbox thin"><div><span class="kick">SOURCE</span><h4>소스 코드</h4><div class="url">https://github.com/imwnji/stamptour</div><p class="small" style="margin-top:8px">React + Vite 프로젝트, main에 올리면 자동 배포</p></div><div class="qr" data-qr="https://github.com/imwnji/stamptour"></div></div>
+    </div>
+    <h3 class="h3" style="margin-top:26px">바로 체험하는 주소</h3>
+    <div class="pbox thin card" style="padding:12px 16px;display:grid;gap:6px;font-size:15px">
+      <div style="display:grid;grid-template-columns:160px 1fr;gap:12px"><code>?demo=7</code><span>도장 7개를 미리 채운 상태로 시작 (발표용)</span></div>
+      <div style="display:grid;grid-template-columns:160px 1fr;gap:12px"><code>?demo=17</code><span>17개를 모두 모은 상태. 완성 페이지와 공유 이미지 확인</span></div>
+      <div style="display:grid;grid-template-columns:160px 1fr;gap:12px"><code>?debug</code><span>최대로 축소하면 마을 전체를 한눈에 보기</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 한계와 계획 -->
+<section class="slide" data-n="25">
+  <div class="plate"><div class="no"><span><small>PAGE</small>14</span></div><div class="tt"><span class="en">Next stage</span><h2>한계와 향후 계획</h2></div>
+    <div class="deco"><img src="img/spr/fence.png" alt="" width="56"></div></div>
+  <div class="strip"></div>
+  <div class="body">
+    <div class="row" style="gap:30px">
+      <div class="col grow">
+        <h3 class="h3">지금의 한계</h3>
+        <ul class="dots">
+          <li><b>방문 인증이 자기 신고 방식.</b> 사진과 기록만 있으면 가지 않아도 도장을 찍을 수 있음</li>
+          <li><b>기록이 한 기기에만 남음.</b> 휴대폰을 바꾸거나 데이터를 지우면 저널이 사라짐</li>
+          <li><b>날씨는 늘 눈.</b> 지도의 눈과 저널 날씨 칸이 실제 날씨와 연결되어 있지 않음</li>
+          <li><b>지도는 실제 위치와 다름.</b> 실제 거리·방향은 네이버지도로 확인</li>
+          <li><b>매장 정보는 직접 입력.</b> 운영시간이 바뀌면 코드를 고쳐야 함</li>
+        </ul>
+      </div>
+      <div class="col" style="width:520px">
+        <h3 class="h3">다음 스테이지</h3>
+        <div class="rm pbox thin"><span class="lock">LOCKED · NEXT 01</span><h4>위치 기반 방문 인증</h4><p>GPS로 가게 반경 안에서만 도장 칸이 열리게. <code>stores.js</code>의 실제 위경도 사용</p></div>
+        <div class="rm pbox thin"><span class="lock">LOCKED · NEXT 02</span><h4>실시간 날씨</h4><p>실제 서촌 날씨에 따라 눈·맑음·비 연출, 저널 날씨 자동 기록</p></div>
+        <div class="rm pbox thin"><span class="lock">LOCKED · NEXT 03</span><h4>Firebase 동기화</h4><p>다른 기기에서도 같은 저널. <code>db.js</code>만 바꾸면 되도록 준비</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 크레딧 -->
+<section class="slide cover" data-n="26" style="background:var(--navy)">
+  <canvas class="snow" width="1280" height="720"></canvas>
+  <div class="plate" style="z-index:3"><div class="no"><span><small>PAGE</small>15</span></div><div class="tt"><span class="en">Credits</span><h2>크레딧</h2></div></div>
+  <div class="strip" style="z-index:3"></div>
+  <div style="position:absolute;z-index:3;left:48px;right:48px;top:150px">
+    <div class="team">
+      <div class="member pbox thin">
+        <div class="mh"><div class="pic"><img src="img/spr/avatar-down.png" alt=""></div><div><div class="nm">김원지</div><div class="sid">2024000224</div></div></div>
+        <span class="rl red">기획 · 디자인 · 개발 총괄</span>
+        <ul class="dots">
+          <li>기획서를 서비스로 구체화하고, 3D 1안 제작 후 2D 도트 마을로 방향 전환</li>
+          <li>전체 개발: Canvas2D 도트 마을, 아바타·NPC, 길찾기, 매장 카드·도장 인증, 윈터 저널, 저장</li>
+          <li>디자인: 도트 UI·문구류 부품, 마을 지도 설계와 네 차례 리디자인</li>
+          <li>매장 정보 입력, Vercel 배포, 실기기 테스트</li>
+          <li>설명 자료(매뉴얼 PDF) 제작</li>
+        </ul>
+      </div>
+      <div class="member pbox thin">
+        <div class="mh"><div class="pic"><img src="img/spr/kidB-down.png" alt=""></div><div><div class="nm">박세은</div><div class="sid">202041026</div></div></div>
+        <span class="rl">기획 · 기능 개발 · 테스트</span>
+        <ul class="dots">
+          <li>서비스 컨셉 아이디어 제안, 기획 회의 참여</li>
+          <li>스탬프 투어 대상 서촌 매장 후보 선정</li>
+          <li>매장을 꾹 누르면 이동 없이 정보 카드만 보는 기능 구현</li>
+          <li>웹 테스트와 디자인 피드백, 아바타 크기 확대 아이디어 도입</li>
+        </ul>
+      </div>
+      <div class="member pbox thin">
+        <div class="mh"><div class="pic"><img src="img/spr/kidC-down.png" alt=""></div><div><div class="nm">주민지</div><div class="sid">202254001</div></div></div>
+        <span class="rl">디자인 검토</span>
+        <ul class="dots">
+          <li>화면 레이아웃과 시각 요소 배치 검토</li>
+          <li>스탬프 디자인 방향 제안, 스탬프 시안 3종 제작</li>
+          <li>UI 디자인 초안에 대한 의견 제시</li>
+        </ul>
+      </div>
+    </div>
+    <p style="font-size:13px;color:#B9C5D6;margin-top:16px;line-height:1.7"><b style="color:#fff;font-weight:500">글꼴</b> Galmuri (SIL Open Font License) · <b style="color:#fff;font-weight:500">지도 데이터</b> © OpenStreetMap contributors (ODbL, 초기 실제 도로 버전에 사용) · <b style="color:#fff;font-weight:500">매장 정보</b> 네이버지도 · SW융합프로젝트 조별 과제, 2026.12</p>
+    <div style="text-align:center;margin-top:22px"><div class="en" style="font-size:32px;color:var(--amber);letter-spacing:.08em">Thank you for playing</div></div>
+  </div>
+  <div class="ground" style="height:110px">
+    <div class="road" style="bottom:18px"></div>
+    <img src="img/spr/pine.png" alt="" style="left:50px;width:46px;bottom:52px">
+    <img src="img/spr/cat-sit.png" alt="" style="left:900px;width:26px;bottom:42px">
+    <img src="img/spr/avatar-right2.png" alt="" style="left:1100px;width:42px;bottom:38px">
+    <img src="img/spr/round-tree.png" alt="" style="left:1190px;width:44px;bottom:52px">
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(() => {
+  // 제목 위 영문 라벨 글자를 빨강·초록·노랑 순서로 (·, / 같은 구분 기호는 회색, 순서에 넣지 않음)
+  document.querySelectorAll('.plate .tt .en').forEach((el) => {
+    const cls = ['xr', 'xg', 'xy']; let k = 0
+    const text = el.textContent; el.textContent = ''
+    for (const ch of text) {
+      if (!ch.trim()) { el.append(ch); continue }
+      const s = document.createElement('span')
+      s.className = /[·\/&]/.test(ch) ? 'xs' : cls[k++ % 3]
+      s.textContent = ch; el.append(s)
+    }
+  })
+  const slides = [...document.querySelectorAll('.slide')]
+  const N = slides.length
+  // 바닥: 돌길 + 진행도만큼 걸어간 아바타 + 쪽 번호 (표지·크레딧 제외)
+  slides.forEach((s, i) => {
+    if (s.classList.contains('cover')) return
+    const f = document.createElement('div'); f.className = 'foot'
+    const x = 48 + Math.round((1280 - 48 * 2 - 220) * i / (N - 1))
+    f.innerHTML = '<div class="road"></div>' +
+      `<img class="who" src="img/spr/avatar-right${i % 2 ? 0 : 2}.png" alt="" style="left:${x}px">` +
+      `<span class="meta">SEOCHON WINTER JOURNAL · <b>${String(i + 1).padStart(2, '0')}</b> / ${N}</span>`
+    s.appendChild(f)
+  })
+  // 눈송이 (고정 씨앗 → 인쇄해도 늘 같은 자리)
+  let seed = 7
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  document.querySelectorAll('canvas.snow').forEach((cv) => {
+    const g = cv.getContext('2d'); g.fillStyle = 'rgba(255,255,255,.85)'
+    for (let k = 0; k < 90; k++) { const s = rnd() < .25 ? 4 : 2; g.fillRect(Math.round(rnd() * 1280), Math.round(rnd() * 600), s, s) }
+  })
+  document.querySelectorAll('[data-qr]').forEach((el) => {
+    try { new QRCode(el, { text: el.dataset.qr, width: 256, height: 256, colorDark: '#272A40', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); el.removeAttribute('title') } catch {}
+  })
+})()
+</script>
+</body>
+</html>
